@@ -1,0 +1,34 @@
+{
+  "phase": "foreground",
+  "observations": [
+    {
+      "sample": 0,
+      "pid_present": true,
+      "qa_notification_keys": 0,
+      "qa_foreground": true,
+      "fcm_receiver_count": 0
+    },
+    {
+      "sample": 1,
+      "pid_present": true,
+      "qa_notification_keys": 0,
+      "qa_foreground": true,
+      "fcm_receiver_count": 0
+    },
+    {
+      "sample": 2,
+      "pid_present": true,
+      "qa_notification_keys": 0,
+      "qa_foreground": true,
+      "fcm_receiver_count": 0
+    },
+    {
+      "sample": 3,
+      "pid_present": true,
+      "qa_notification_keys": 0,
+      "qa_foreground": true,
+      "fcm_receiver_count": 0
+    }
+  ],
+  "trigger_exit": 0
+}

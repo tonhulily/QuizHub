@@ -1,0 +1,735 @@
+{
+  "phase": "follow-direction-read-only",
+  "classification": "authenticated GET consistency probe; no social mutations",
+  "timestamp_utc": "2026-11-28T17:26:40.787967+00:00",
+  "source_sha": "8c25719b3ed566886734a344dbfe84dfacb68d1b",
+  "host": "snsqb.duckdns.org",
+  "selected_accounts": [
+    {
+      "alias": "son",
+      "role": "STUDENT"
+    },
+    {
+      "alias": "nam",
+      "role": "STUDENT"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "AUTH-son",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "authorized student login",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 225
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "access_token",
+            "account_state",
+            "avatar_url",
+            "cover_url",
+            "frame_url",
+            "profile_completed",
+            "refresh_token",
+            "role",
+            "token_type",
+            "user_id",
+            "username",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:37.606069+00:00"
+    },
+    {
+      "case_id": "IDENTITY-son",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "student identity with numeric user ID",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:37.764220+00:00"
+    },
+    {
+      "case_id": "AUTH-nam",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "authorized student login",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 225
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "access_token",
+            "account_state",
+            "avatar_url",
+            "cover_url",
+            "frame_url",
+            "profile_completed",
+            "refresh_token",
+            "role",
+            "token_type",
+            "user_id",
+            "username",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:38.374106+00:00"
+    },
+    {
+      "case_id": "IDENTITY-nam",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "student identity with numeric user ID",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:38.741833+00:00"
+    },
+    {
+      "case_id": "PROFILE-son-TO-nam",
+      "method": "GET",
+      "path": "/users/{id}",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "public target profile relationship fields",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "major",
+            "profile_completed",
+            "relationships",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:38.930267+00:00"
+    },
+    {
+      "case_id": "STATS-son-TO-nam",
+      "method": "GET",
+      "path": "/users/{id}/relationship-stats",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "viewer-relative following/followed_by booleans",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "counts",
+            "relationship_with_me",
+            "user_id"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:39.314485+00:00"
+    },
+    {
+      "case_id": "FOLLOW-son-LIST-PAGE-1",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized complete following page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:26:39.691863+00:00"
+    },
+    {
+      "case_id": "FOLLOW-son-LIST-COMPLETE",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages read; exact target membership known",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:26:39.691917+00:00"
+    },
+    {
+      "case_id": "PROFILE-STATS-INVARIANT-son-TO-nam",
+      "method": "GET",
+      "path": "/users/{id}",
+      "status": "FAIL",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "profile.is_following=stats.following; profile.is_followed=stats.followed_by",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "counts",
+            "relationship_with_me",
+            "user_id"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:39.691943+00:00",
+      "observed_booleans": {
+        "profile_is_following": true,
+        "profile_is_followed": false,
+        "stats_following": false,
+        "stats_followed_by": true
+      }
+    },
+    {
+      "case_id": "STATS-FOLLOWLIST-INVARIANT-son-TO-nam",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "relationship-stats.following equals exact full following-list membership",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "counts",
+            "relationship_with_me",
+            "user_id"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:39.691976+00:00",
+      "observed_booleans": {
+        "stats_following": false,
+        "following_list_contains_target": false
+      }
+    },
+    {
+      "case_id": "PROFILE-nam-TO-son",
+      "method": "GET",
+      "path": "/users/{id}",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "public target profile relationship fields",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "major",
+            "profile_completed",
+            "relationships",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:39.845020+00:00"
+    },
+    {
+      "case_id": "STATS-nam-TO-son",
+      "method": "GET",
+      "path": "/users/{id}/relationship-stats",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "viewer-relative following/followed_by booleans",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "counts",
+            "relationship_with_me",
+            "user_id"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:40.217105+00:00"
+    },
+    {
+      "case_id": "FOLLOW-nam-LIST-PAGE-1",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized complete following page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 2
+      },
+      "timestamp_utc": "2026-11-28T17:26:40.425047+00:00"
+    },
+    {
+      "case_id": "FOLLOW-nam-LIST-COMPLETE",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages read; exact target membership known",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 2
+      },
+      "timestamp_utc": "2026-11-28T17:26:40.425131+00:00"
+    },
+    {
+      "case_id": "PROFILE-STATS-INVARIANT-nam-TO-son",
+      "method": "GET",
+      "path": "/users/{id}",
+      "status": "FAIL",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "profile.is_following=stats.following; profile.is_followed=stats.followed_by",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "counts",
+            "relationship_with_me",
+            "user_id"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:40.425185+00:00",
+      "observed_booleans": {
+        "profile_is_following": false,
+        "profile_is_followed": true,
+        "stats_following": true,
+        "stats_followed_by": false
+      }
+    },
+    {
+      "case_id": "STATS-FOLLOWLIST-INVARIANT-nam-TO-son",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "relationship-stats.following equals exact full following-list membership",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "counts",
+            "relationship_with_me",
+            "user_id"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:40.425218+00:00",
+      "observed_booleans": {
+        "stats_following": true,
+        "following_list_contains_target": true
+      }
+    },
+    {
+      "case_id": "LOGOUT-son",
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "logout probe-created session",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:40.634953+00:00"
+    },
+    {
+      "case_id": "LOGOUT-nam",
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "logout probe-created session",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:26:40.784168+00:00"
+    }
+  ],
+  "summary": {
+    "PASS": 16,
+    "FAIL": 2,
+    "BLOCKED": 0,
+    "WAITING": 0,
+    "NOT RUN": 0
+  },
+  "residual_side_effects": [
+    "backend may retain inactive test-device registration metadata after logout"
+  ]
+}

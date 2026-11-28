@@ -1,0 +1,27 @@
+Native REAL API — Firebase plugin registration repair (2026-11-28)
+
+Source: tracked archive `origin/main` SHA `82ef14f38e086d6b558b392fc54a328c3d7f26a2`, byte-identical to tested QA runtime/dependency files at `37a9bf02404965d768a446fba4d5f8c1c5266e37`. `lib/main.dart` SHA-256: `698936a54a37d52b700263afd498487c12160182a15829c90bf2c585ad396b70`.
+
+Cause found in the previously installed APK: its DEX had Firebase Core/Messaging classes, but its `GeneratedPluginRegistrant` referenced 11 other plugins and no Firebase plugin constructors. The checkout's plugin metadata also omitted Firebase Core, Messaging and App Installations. This points to stale native plugin registration metadata, not a mock backend or a runtime-source difference.
+
+Regenerated the package graph and Android plugin metadata in an isolated tracked-source mirror, using the existing lock-matched package configuration/cache (147 packages; no `pub get`, dependency install or SDK install). The focused metadata self-check used Flutter SDK source 3.47.9 and exited 0:
+
+```sh
+QUIZHUB_ROOT="$PWD" QUIZHUB_PLUGIN_SDK="$PWD/.qa-tools/sdk-3.47.9/flutter" QUIZHUB_NATIVE_SOURCE="$PWD/qa-artifacts/2026-11-28-native-main/source" FLUTTER_TEST_DISABLE_FS_GUARD=true .qa-tools/sdk-3.47.9/flutter/bin/cache/dart-sdk/bin/dart --packages="$PWD/.qa-tools/sdk-3.47.9/flutter/packages/flutter_tools/.dart_tool/package_config.json" "$PWD/.qa-tools/pub-cache/hosted/pub.dev/test-1.31.1/bin/test.dart" --reporter expanded "$PWD/qa/native/generate_plugin_metadata_test.dart"
+```
+
+Result: “Generated and verified all 15 Android plugin entries and package paths”; exit 0. Generated registrant SHA-256: `1e0b500677e5ee4edd3c1c814ad763daafa5c673888226c62639935cc81808d3`. It registers `FirebaseInstallationsPlugin`, `FlutterFirebaseCorePlugin`, and `FlutterFirebaseMessagingPlugin`.
+
+Fresh isolated debug APK build used Flutter 3.41.6 with cached Gradle/dependencies in offline mode. From `qa-artifacts/2026-11-28-native-main/source`, the literal command was:
+
+```sh
+../../../.qa-tools/flutter/bin/flutter build apk -t lib/main.dart --debug --no-pub --target-platform android-arm64 --dart-define=API_BASE_URL=https://snsqb.duckdns.org/api/v1 --verbose
+```
+
+The isolated `android/gradlew` wrapper added Gradle `--offline`. Command exit 0; Gradle reported `BUILD SUCCESSFUL` (475 tasks: 470 executed, 5 up-to-date). Exact output: ignored `qa-artifacts/2026-11-28-native-main/logs/flutter-build.log`. The mirror measured 1,428,810,551 bytes (~1.33 GiB) before removal; only source archive and app build inputs were copied, not SDK/cache/artifact trees.
+
+Artifact preserved at ignored `qa-artifacts/2026-11-28-native-main/artifacts/fixed-qa.apk`; 96,115,856 bytes; SHA-256 `c8a4b48d3ad644c80a436168cea96182adbaf9afd2567487c33cc24a4406e9a8`. APK manifest package `vn.edu.hust.quizhub.qa.retest`; launcher `vn.edu.hust.quizhub.MainActivity`; `apksigner verify` passed. DEX inspection found all three Firebase plugin symbols; coordinator additionally ran `apkanalyzer dex code --class io.flutter.plugins.GeneratedPluginRegistrant` (exit 0) and confirmed all three Firebase constructors. Coordinator confirmed old QA APK uninstall exit 0 and new APK install exit 0.
+
+Coordinator smoke retest: Home/feed rendered after login; one force-stop/relaunch while Sơn was logged in returned to Home with session retained. A separate restart after Nam logged out returned to the manual form without a saved card; old-APK restart observations are separate. PID-filtered Flutter logcat query exited 0 and showed Firebase initialized plus FCM permission authorized; no push delivery test was run. Push settings initially had master and four categories ON. Only the master was toggled OFF, saved and observed disabled on reopen, then toggled ON, saved and visually reread ON; individual category values were never changed. See `resume-observations.txt`; this remains narrow UI smoke, not complete AUTH, API or FCM acceptance.
+
+The isolated `source/` mirror measured 1,428,810,551 bytes before cleanup. After copying the verified APK, its exact directory was removed (command exit 0; target absent). Preserved APK is 96,115,856 bytes and build logs 1,045,672 bytes. No original SDK/cache was removed.

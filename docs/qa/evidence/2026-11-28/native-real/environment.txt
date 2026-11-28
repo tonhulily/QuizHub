@@ -1,0 +1,11 @@
+Native REAL API packaging/retest environment — 2026-11-28
+
+Checkout: qa/khanhson2005. QA runtime SHA `37a9bf02404965d768a446fba4d5f8c1c5266e37`; `lib/main.dart`, Android/iOS sources and pubspec files were byte-identical to source archive `origin/main` SHA `82ef14f38e086d6b558b392fc54a328c3d7f26a2`. Main Dart SHA-256 `698936a54a37d52b700263afd498487c12160182a15829c90bf2c585ad396b70`; lockfile SHA-256 `16323c9bda2fb99ee663aed235886b72e2b6d75a20e4a05f371b871a1b25c768`.
+
+Build target: `lib/main.dart`; real API `https://snsqb.duckdns.org/api/v1`; Android arm64 debug; package `vn.edu.hust.quizhub.qa.retest`. Existing tools only: Flutter 3.41.6/Dart 3.11.4, JDK 17, Android SDK, Gradle 8.14 and cached dependencies. No SDK/dependency install and no pub get. Metadata self-check used existing Flutter 3.47.9 tool-source test harness (15 Android plugins, exit 0); APK compile itself used Flutter 3.41.6. Full command/result and registration evidence: [packaging evidence](firebase-plugin-packaging.txt).
+
+Final APK SHA-256 `c8a4b48d3ad644c80a436168cea96182adbaf9afd2567487c33cc24a4406e9a8`, 96,115,856 bytes. Preserved ignored artifact `qa-artifacts/2026-11-28-native-main/artifacts/fixed-qa.apk`; build log `qa-artifacts/2026-11-28-native-main/logs/flutter-build.log`. Manifest package/launcher and APK signature verified. The APK used only a QA application ID. Coordinator observed old QA APK uninstall and fresh APK install each exit 0.
+
+Device: Mobile MCP label RMX3370 as emulator; Android 13/API 33, 1080×2400, density 480 dpi, font scale 1.0. Serial omitted. App remains installed by user request. No device operation was performed by the packaging worker.
+
+The earlier APK SHA `3bb1bafb541dea004c8327bfe10cc0894bc7c7e7d4f94d787a9a8197084455b1` was superseded after its native registrant was found to omit Firebase constructors. It must not be used for the retest. The isolated build `source/` mirror was deleted after preserving the final APK; only the ~1 MiB build log and 96 MiB APK remain under the ignored build artifact folder. Original SDK/cache trees were not copied or deleted.

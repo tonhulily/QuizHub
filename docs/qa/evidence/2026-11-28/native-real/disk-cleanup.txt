@@ -1,0 +1,19 @@
+Native REAL API setup disk cleanup — 2026-11-28
+
+Cause: an isolated mirror was populated by recursive copy into a path under `qa-artifacts/`; the copy recursively included `.qa-tools` and nested `qa-artifacts`, creating duplicated SDK/cache and artifact trees. No further build was run for cleanup.
+
+Before removal, the exact target resolved to `/home/khanhson2005/projects/QuizHub/qa-artifacts/2026-11-28-native-real/setup`, existed as a real directory (not a symlink), and had `du -sb` size 35,078,479,635 bytes. Components observed: nested `.qa-tools` 15,669,380,964 bytes; nested `qa-artifacts` 17,799,741,809 bytes; build output 1,324,991,757 bytes. Process search found no build process referencing this setup path.
+
+Action: removed only `qa-artifacts/2026-11-28-native-real/setup/`. Post-check confirmed the path is absent. No source, `.qa-tools` original, reports, selected evidence, or device state was changed. The already-installed QA app remains installed; this removed its build mirror and local APK, not the device package.
+
+Filesystem usage on `/`-mounted workspace volume: before 103,292,092,416 bytes used / 922,816,729,088 bytes available; after 66,698,518,528 bytes used / 959,410,302,976 bytes available. Net space returned: 36,593,573,888 bytes by `df -B1`. Final `du -sb qa-artifacts/2026-11-28-native-real` reports 0 bytes; report/evidence files remain under `docs/qa/`.
+
+Windows C: free space was measured afterward at 4.66 GiB. `sudo -n fstrim -v /` exited 1 because a password was required. The explicit root fallback `timeout45s /mnt/c/Windows/System32/wsl.exe -d Ubuntu -u root -- /usr/sbin/fstrim -v /` exited 0 and reported `/:925.5GiB (993757605888 bytes) trimmed`; this is the filesystem trim range, not bytes proven recovered. A subsequent C: read still showed 4.66 GiB free.
+
+Historical checkpoint at this point: host compaction had not been run. The Ubuntu VHD was read as 102.06 GiB, `Archive`/not sparse; current Windows process was not Administrator and `Optimize-VHD` was unavailable. The then-current C: measurement was 4.66 GiB free. Do not treat this checkpoint as the latest host-space status.
+
+## Later host-space observations — 2026-11-29
+
+User-provided Diskpart transcript shows a compaction attempt failed with `ERROR: The process cannot access the file because it is being used by another process.` The VHD length remained 109,585,629,184 bytes and that measurement still showed C: free 4.66 GiB; this attempt did not reclaim measurable host space. Details of the subsequent offline cleanup were not observed in this QA session, and the exact successful compact command is unknown.
+
+A later coordinator `df -h /mnt/c` observation showed 37 GiB free (approximately 38 GiB before the fresh APK build). This is the observed current host-space result; it does not establish which cleanup action produced the increase. Do not attribute the increase to a particular command or report a measured compaction delta.

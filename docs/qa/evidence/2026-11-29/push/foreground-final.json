@@ -1,0 +1,59 @@
+{
+  "source_sha": "9536566b42659c117a88099c3a82c8f922f2d089",
+  "api_host": "https://snsqb.duckdns.org/api/v1",
+  "command": "/home/khanhson2005/.nvm/versions/node/v24.14.1/bin/node /home/khanhson2005/projects/QuizHub/qa/api/native_push_trigger.mjs --phase foreground --hold-seconds 30 --output qa-artifacts/2026-11-29-push/foreground-final.json",
+  "phase": "foreground",
+  "marker": "QA_NATIVE_PUSH_foreground_2a852c17-1110-4a3f-a919-d543aaa6d4b3",
+  "hold_seconds": 30,
+  "server_accepted": true,
+  "sent_window": true,
+  "fcm_delivery_proven": false,
+  "cleanup_verified": true,
+  "interrupted": false,
+  "results": [
+    {
+      "step": "LOGIN-SON",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "step": "LOGIN-NAM",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "step": "DIRECT",
+      "status": "PASS",
+      "http_status": 201,
+      "reused_or_created": true
+    },
+    {
+      "step": "SEND",
+      "status": "ATTEMPTED",
+      "transport": "stomp"
+    },
+    {
+      "step": "SERVER_ACCEPTANCE",
+      "status": "PASS",
+      "marker_found": true
+    },
+    {
+      "step": "CLEANUP",
+      "status": "PASS",
+      "delete_http_status": 200,
+      "verify_http_status": 200,
+      "revoked_or_absent": true,
+      "marker_content_absent": true
+    },
+    {
+      "step": "LOGOUT-SON",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "step": "LOGOUT-NAM",
+      "status": "PASS",
+      "http_status": 200
+    }
+  ]
+}

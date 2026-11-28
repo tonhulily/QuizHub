@@ -1,0 +1,72 @@
+Native REAL API observations — 2026-11-28
+
+## APK ban đầu (đã được thay thế)
+
+- QA checkout source `37a9bf02404965d768a446fba4d5f8c1c5266e37`; API host `https://snsqb.duckdns.org/api/v1`; package `vn.edu.hust.quizhub.qa.retest`. APK ban đầu SHA-256 `3bb1bafb541dea004c8327bfe10cc0894bc7c7e7d4f94d787a9a8197084455b1`.
+- App mở được; submit login form trống hiện lỗi bắt buộc cho cả hai trường. Lượt nhập đầu sau đó qua ADB bị Telex/focus tự đổi; không coi là login hợp lệ hay AUTH-01 PASS.
+- UI hiện QuizHub header rồi lỗi Firebase `[core/no-app] No Firebase App '[DEFAULT]' has been created` và overflow 99.289 px. `NR-HOME-01` khi đó BLOCKED bởi APK đóng gói sai; không phải kết luận lỗi production. [Ảnh lỗi được giữ](NR-HOME-FIREBASE.png).
+- Khi body Home lỗi, Search vẫn mở xu hướng với 10 chip. Chọn một chip QA cũ mở filter “Tất cả / Bài viết / Người dùng / Câu hỏi” và empty state “Chưa có dữ liệu”; `NR-SEARCH-01` PARTIAL, không PASS acceptance.
+- `NR-CHAT-01` narrow UI smoke PASS trên hội thoại có sẵn: gửi marker QA, thu hồi cho mọi người, tombstone còn khi mở lại. Không xác nhận delivery/receipt ở thiết bị nhận hoặc hard-delete. [Ảnh context](NR-CHAT-REVOKED-context.png).
+- `NR-PROFILE-PUBLIC` PARTIAL: xem profile student, bio/counters/mã SV; không mutate quan hệ đang pending. `NR-MEDIA-CANCEL` PARTIAL: camera và DocumentsUI mở; không chụp/chọn media, permission allow/deny chưa chạy.
+- Diagnostic sau đó xác nhận `GeneratedPluginRegistrant` trong APK này có 11 plugin khác và không có Firebase constructors. Xem [evidence sửa đóng gói](firebase-plugin-packaging.txt).
+
+## APK đóng gói lại và retest smoke
+
+- Runtime QA source `37a9bf02404965d768a446fba4d5f8c1c5266e37` byte-identical với archive `origin/main` `82ef14f38e086d6b558b392fc54a328c3d7f26a2`; build mới explicit target `lib/main.dart`, package QA riêng.
+- APK mới SHA-256 `c8a4b48d3ad644c80a436168cea96182adbaf9afd2567487c33cc24a4406e9a8`. Coordinator xác nhận uninstall APK cũ exit 0 và install APK mới exit 0. Home/feed launch success sau cài; một lần launch cạnh thời điểm install chưa xong được thay thế bởi launch sau cài thành công.
+- `NR-HOME-FIX` smoke hẹp: sau login Sơn đã hiện header, 5 tab và feed items; một force-stop/monkey khi Sơn đang đăng nhập trở lại Home/feed, session còn. Restart khác diễn ra sau khi Nam logout và trở về manual form, không có saved card; restart trên APK cũ là lượt riêng. Firebase log query `adb logcat -d --pid=$QA_PID -s flutter:I '*:S'` exit 0 ghi `[Firebase] Initialized successfully` 23:38:21 và `[FCM] Permission AuthorizationStatus.authorized` 23:38:25. Không có bằng chứng FCM delivery. [Ảnh home context, không phải bug proof](NR-HOME-FIXED-context.png).
+- `NR-AUTH-SWITCH` narrow smoke: logout Sơn về saved-account card; chọn “Dùng tài khoản khác”, tắt Remember, nhập credential Nam tách riêng rồi vào Home; menu xác nhận identity Nam. Logout về manual form, không còn saved card. Đây không chứng minh toàn bộ AUTH-01 hoặc server invalid/revocation behavior. Một lượt coordinate/focus sai báo email invalid/password empty đã được nhập lại riêng, không phân loại backend failure.
+- `NR-POST-MEDIA-01` narrow owner UI smoke trên APK mới: logged-out restart về manual form, không có saved card; login Sơn bằng bốn bước Next/Done chính xác (mỗi ADB input exit 0). Tạo post Only Me với marker `QA_NATIVE_1128_PRIVATE_2346`; dùng DocumentsUI chọn riêng fixture QA `photo_1.png` (70 byte) đã staged bằng mkdir/push/media scan, từng lệnh exit 0. Bài đăng hiện text và ảnh 1/4, detail có khóa; Like tăng lên 1, comment marker hiện sau submit rồi comment của mình bị xóa qua UI-confirm, sheet quay về empty; unlike làm count biến mất. Edit text thêm `_EDITED`, save Friends; mở lại xác nhận Friends/1 ảnh. Đổi Public, save và detail hiện globe/text mới. Xóa post qua menu-confirm; Home và pull-refresh không còn marker. Xóa file fixture rồi đúng thư mục QA; từng lệnh exit 0, `test ! -e` xác nhận cleanup. Không chọn media cá nhân, không chụp. [Comment context](NR-COMMENT-CREATED-context.png) và [edited post context](NR-POST-EDITED-context.png) không phải bug proof. PASS chỉ cho flow UI phía chủ bài; privacy denial cross-account, backend hard-delete/orphan media **NOT RUN**.
+- AUTH-01 vẫn chưa hoàn tất đủ assertions. Search/chat/profile/media smoke cũ không được nâng thành acceptance.
+- Menu mở được; profile student hiển thị bio/counters. Notification tab hiển thị “Bạn đã đọc tất cả” / “Chưa có thông báo”.
+- Push settings ban đầu thấy master ON và bốn categories ON. Chỉ master được tắt; Back mở discard dialog, chọn Stay giữ chỉnh sửa, Save hiện “Đã lưu”; reopen thấy master OFF và category controls disabled. Bật master, Save hiện “Đã lưu”; lần reopen cuối thấy master ON, bốn category vẫn ON, Save/Hủy disabled. Individual categories không được đổi. `NR-PUSH-MASTER` narrow UI save/reopen/restore cho master **PASS**. Nhánh chọn bỏ thay đổi chưa chạy; chưa đối chiếu quiet-time fields/API baseline và không có FCM delivery assertion. [Ảnh context](NR-PUSH-RESTORED-context.png).
+- Coordinator dừng UI khi người dùng chuyển sang Messenger cá nhân; không lưu ảnh/nội dung từ ứng dụng đó. Một số raw hierarchy output nhất thời trong phiên có giá trị trường credential hoặc text màn cá nhân; không lưu các output này vào evidence và không lặp lại giá trị.
+
+Thiết bị Mobile MCP gắn nhãn RMX3370 là emulator; Android 13/API 33, 1080×2400, density 480 dpi, font scale 1.0. Serial đã lược bỏ; không suy luận subtype thiết bị.
+
+## Bổ sung native — 2026-11-29
+
+Build đang test: QA runtime `37a9bf02404965d768a446fba4d5f8c1c5266e37`, byte-identical source archive `origin/main` `82ef14f38e086d6b558b392fc54a328c3d7f26a2`; APK đã sửa registrant SHA-256 `c8a4b48d3ad644c80a436168cea96182adbaf9afd2567487c33cc24a4406e9a8`. API thật `https://snsqb.duckdns.org/api/v1`; Mobile MCP gắn nhãn thiết bị RMX3370, Android 13/API 33. Không đổi acceptance matrix: 24 NOT RUN, 1 WAITING, 0 PASS, 0 FAIL.
+
+### NR-NETWORK-RECOVERY — narrow offline/retry smoke
+
+- UI/ADB tắt Wi-Fi và mobile data, mỗi lệnh exit 0; readback 0/0 (baseline 1/1). Search mới IT4409 hiện “Mất kết nối” / “Thử lại”. Ảnh [offline context](NR-NETWORK-OFFLINE-context.png).
+- Mạng tự phục hồi; readback 1/1. Bấm Retry trả hai bộ “RESOLVED IT4409”. Ảnh [recovered context](NR-NETWORK-RECOVERED-context.png). Đây không chứng minh toàn bộ search acceptance.
+
+### NR-PRACTICE-READ — chỉ xem
+
+Lớp 171151, “Ch5 WebSocket & Redis”, 5 câu; các chip 1/2/5 hiển thị, tiến độ giữ 0/5. Không trả lời câu hỏi, không ghi rating; cleanup trạng thái server không được kiểm tra. **PARTIAL/read-only**, [ảnh context](NR-PRACTICE-READ-context.png).
+
+### NR-PERMISSION-DENIAL — inconclusive
+
+ADB `pm revoke` gặp `SecurityException` (không có exit code được ghi nhận). Settings UI cho thấy permission OFF và readback `granted=false`; sau restart, log có `authorized` và readback true nhưng không quan sát dialog denial. Quyền cuối cùng đang granted. Negative flow chưa kết luận, không đánh dấu PASS hay bug.
+
+### NR-PROFILE-RESTORE — restore được xác minh
+
+Bio Sơn đang có sẵn được nối đúng suffix `_QA_NATIVE_1129`, UI hiện toast save và readback; cleanup bằng native edit bị hủy. API PUT khôi phục toàn bộ baseline writable; GET cho exact match `true` HTTP 200, logout HTTP 200. Native UI cache còn suffix đến force-stop/start khi Wi-Fi/data đang bật (readback 1/1); profile sau restart hiện bio ban đầu, suffix vắng. [Ảnh context](NR-PROFILE-RESTORED-context.png). Không có kết luận rộng hơn về profile.
+
+### NR-FEED-SCROLL — partial
+
+Chín lần swipe lên 1500 px mở các bài cũ có ngày 16/11 và 10/11, không thấy UI error. Post IDs/cursors không được xác minh; **PARTIAL**.
+
+### NR-SEARCH-PROFILE — điều hướng hẹp
+
+Search query `nam` mở hồ sơ công khai Trần Phương Nam. Không đủ để kết luận vòng đời Search acceptance. Query `nam` và `it4409` có thể được app lưu trong search history; baseline history không được chụp trước khi test nên việc khôi phục/xóa không xác minh được. Đây là residual risk của phiên kiểm thử, không phải lỗi API đã xác nhận.
+
+### NR-FOLLOW-DIRECTION — quan sát mismatch, chỉ đọc
+
+- Khi Sơn xem profile Nam, nút UI bị cắt ở “Đang th...”, accessibility label đầy đủ “Đang theo dõi”. API GET `/users/{userId}` cho target Nam trả nested `relationships.is_following=true`, `is_followed=false`; GET `/users/{userId}/relationship-stats`: `following=false`, `followed_by=true`; full following list của Sơn không chứa Nam.
+- Khi Nam xem profile Sơn: `is_following=false`, `is_followed=true`; stats `following=true`, `followed_by=false`; full following list của Nam chứa Sơn.
+- Search query là `nam`. Probe API sống dùng source `8c25719b3ed566886734a344dbfe84dfacb68d1b`: `python3 qa/api/follow_direction_probe.py --output qa-artifacts/2026-11-29-real-api/follow-direction.json` (credential qua stdin) exit 1 với 16 PASS, 2 FAIL, 0 WAITING/BLOCKED. Cả hai fail là invariant đối chiếu relationship flags trong GET `/users/{id}` với `/users/{id}/relationship-stats`, theo cả hai chiều; stats so với full following list PASS hai chiều và pagination hoàn tất. Login/logout HTTP 200; không có social mutation, pending request Nam→Sơn vẫn nguyên. Hai assertion lỗi thuộc cùng stable issue `QH-QA-017`, đã dedupe 16 issue và giao Quốc Anh (profile integration Như). Đây là **bug xác nhận bằng probe API thật và UI**; không sửa runtime. Ảnh lỗi [NR-FOLLOW-DIRECTION-FAIL.png](NR-FOLLOW-DIRECTION-FAIL.png) cho thấy nút bị cắt ở “Đang th...” với accessibility label đầy đủ “Đang theo dõi”; không hiển thị email/DOB. [JSON probe](../../2026-11-29/real-api/follow-direction.json).
+
+### NR-CHAT-NEW — native gửi/thu hồi trên APK đã sửa
+
+Từ Home mở Chat list, hội thoại Nam hiển thị tombstone cũ và unread count 5; count này không phải bằng chứng FCM. Trong hội thoại gửi marker chính xác `QA_NATIVE_CHAT_1129_0026`; UI hiện bubble trùng marker và “Đã gửi”. Long-press 1500 ms → “Thu hồi với mọi người”: bubble marker biến mất, tombstone hiện. Sau Back khỏi bàn phím/list và mở lại hội thoại, marker vẫn vắng và tombstone còn; unread count biến mất. [Ảnh context](NR-CHAT-NEW-REVOKED-context.png). Đây là **PASS narrow native send/revoke smoke** trên APK c8a4, độc lập `NR-CHAT-01` trên APK cũ. Không có recipient-device receipt, FCM delivery hoặc hard-delete assertion.
+
+Không nâng các smoke này thành full acceptance PASS. FCM driver từ source `9536566b42659c117a88099c3a82c8f922f2d089`, API thật, chạy các lượt sạch `foreground` và `background` 30 giây. Mỗi lượt đăng nhập hai tài khoản HTTP 200, direct conversation HTTP 201, marker được server chấp nhận, xóa và verify message HTTP 200, logout cả hai HTTP 200; runner exit 0 và `cleanup_verified=true`. Trong mỗi cửa sổ lấy mẫu có 4 mẫu cách nhau 8 giây: foreground vẫn foreground cả 4; background vẫn không foreground cả 4; PID còn, receiver count 0 và QA notification keys 0 ở tất cả mẫu. Đây là **WAITING delivery**, không chứng minh push producer đã được gọi hoặc delivery thất bại; contract BE chat→push chưa xác nhận. JSON: [foreground result](../../2026-11-29/push/foreground-final.json), [foreground samples](../../2026-11-29/push/foreground-final-observation.json), [background result](../../2026-11-29/push/background-final.json), [background samples](../../2026-11-29/push/background-final-observation.json).
+
+Lượt `killed` cũng được BE chấp nhận và cleanup runner verified, nhưng process vẫn còn trong cả 4 mẫu. `adb am kill` exit 0 không dừng PID; `run-as <QA package> kill -9` exit 1 và PID vẫn còn, nên killed-state precondition không đạt: **BLOCKED**, không tính là delivery test. [JSON trigger](../../2026-11-29/push/killed.json), [samples](../../2026-11-29/push/killed-observation.json). Trước đó foreground 45 giây bị app trở về Home trước khi đủ cửa sổ; lượt này được thay bởi lượt sạch 30 giây nêu trên. Lượt background đầu có mẫu foreground tạm thời; dùng lượt sạch 30 giây làm kết quả cuối. Tổng cộng 6 marker QA trong phiên đêm: 5 trigger API được server-accepted rồi cleanup/verified, và 1 native UI send/revoke đã thu hồi. Conversation không bị xóa, pending request Nam→Sơn giữ nguyên. Không có token, payload cá nhân hoặc serial được lưu. Sau cùng coordinator đưa app QA về foreground bằng `am start -W` exit 0; app vẫn cài theo yêu cầu.
+
+### Trạng thái thiết bị sau cleanup
+
+Coordinator xác nhận Wi-Fi ON, mobile data ON, airplane mode OFF (mỗi readback exit 0); quyền `POST_NOTIFICATIONS` granted=true (`dumpsys` exit 0). QA fixture directory `/sdcard/Download/QuizHub-QA-20261128` đã vắng (`test ! -e` exit 0). Cuối phiên `.qa-tools/android-sdk/platform-tools/adb shell am start -W -n vn.edu.hust.quizhub.qa.retest/vn.edu.hust.quizhub.MainActivity` mở app QA ở Home (exit 0, Status ok), `adb kill-server` exit 0, Windows `tasklist` xác nhận không còn `adb.exe` (exit 0), WSL `pgrep adb` exit 1. App QA vẫn cài theo yêu cầu; chưa xác nhận thiết bị đã eject.

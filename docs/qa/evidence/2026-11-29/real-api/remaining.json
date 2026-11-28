@@ -1,0 +1,1800 @@
+{
+  "phase": "real-student-remaining",
+  "classification": "student API smoke; not whole acceptance",
+  "timestamp_utc": "2026-11-28T17:16:06.350181+00:00",
+  "source_sha": "9536566b42659c117a88099c3a82c8f922f2d089",
+  "host": "snsqb.duckdns.org",
+  "selected_accounts": [
+    {
+      "alias": "nhu",
+      "role": "STUDENT"
+    },
+    {
+      "alias": "dung",
+      "role": "STUDENT"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "REM-AUTH-nhu",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "test student login",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 225
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "access_token",
+            "account_state",
+            "avatar_url",
+            "cover_url",
+            "frame_url",
+            "profile_completed",
+            "refresh_token",
+            "role",
+            "token_type",
+            "user_id",
+            "username",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:15:59.811555+00:00"
+    },
+    {
+      "case_id": "REM-IDENTITY-nhu",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "student role and numeric user ID",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:00.209357+00:00"
+    },
+    {
+      "case_id": "REM-AUTH-dung",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "test student login",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 225
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "access_token",
+            "account_state",
+            "avatar_url",
+            "cover_url",
+            "frame_url",
+            "profile_completed",
+            "refresh_token",
+            "role",
+            "token_type",
+            "user_id",
+            "username",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:00.603225+00:00"
+    },
+    {
+      "case_id": "REM-IDENTITY-dung",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "student role and numeric user ID",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:00.959859+00:00"
+    },
+    {
+      "case_id": "REM-PROFILE-BASELINE",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "profile bio is a string and can be restored",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:01.310300+00:00"
+    },
+    {
+      "case_id": "REM-PROFILE-UPDATE",
+      "method": "PUT",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "change bio while preserving all baseline writable fields",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:01.688113+00:00"
+    },
+    {
+      "case_id": "REM-PROFILE-VERIFY",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "read back temporary bio",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:02.065223+00:00"
+    },
+    {
+      "case_id": "REM-PROFILE-ASSERT",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all writable fields match temporary baseline",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:02.065307+00:00"
+    },
+    {
+      "case_id": "REM-RESOLVED-SEARCH-IT4409",
+      "method": "GET",
+      "path": "/search",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "search for public RESOLVED sessions",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ]
+        },
+        "count": 2
+      },
+      "timestamp_utc": "2026-11-28T17:16:02.398889+00:00",
+      "query_params": {
+        "type": "SESSION",
+        "limit": "50",
+        "query": "it4409"
+      }
+    },
+    {
+      "case_id": "REM-PUBLIC-RESOLVED-FIXTURE",
+      "method": "GET",
+      "path": "/search",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "public resolved practice-set fixture with numeric session ID",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ]
+        },
+        "count": 2
+      },
+      "timestamp_utc": "2026-11-28T17:16:02.398962+00:00",
+      "query_params": {
+        "type": "SESSION",
+        "query": "it4409"
+      }
+    },
+    {
+      "case_id": "REM-OWN-RESOLVED-LIST",
+      "method": "GET",
+      "path": "/sessions/my-submissions",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "check whether a resolved search fixture is owned by this student",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "contents",
+            "pagination"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:02.721267+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-OWN-RESOLVED-DETAIL",
+      "method": "GET",
+      "path": "/sessions/my-submissions/{sessionId}",
+      "status": "WAITING",
+      "http_status": null,
+      "business_code": null,
+      "expected": "own resolved detail requires a matching owned session",
+      "observed": {
+        "shape": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:02.721320+00:00"
+    },
+    {
+      "case_id": "REM-PRACTICE",
+      "method": "GET",
+      "path": "/sessions/{id}/questions",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "read public resolved practice set",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "content",
+            "created_at",
+            "my_reaction",
+            "questions",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "title",
+            "total_questions"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.012231+00:00"
+    },
+    {
+      "case_id": "REM-PUBLIC-DETAIL",
+      "method": "GET",
+      "path": "/sessions/{id}/questions",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "practice detail includes session ID and question list",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "content",
+            "created_at",
+            "my_reaction",
+            "questions",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "title",
+            "total_questions"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.012306+00:00"
+    },
+    {
+      "case_id": "REM-QUESTION-STATS",
+      "method": "GET",
+      "path": "/questions/{id}/statistics",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "read public question statistics",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "correct_rate",
+            "option_distribution",
+            "rating_summary",
+            "total_answer"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.408737+00:00"
+    },
+    {
+      "case_id": "REM-RATINGS",
+      "method": "GET",
+      "path": "/questions/{id}/ratings",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "read public question ratings",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "pagination"
+          ]
+        },
+        "count": 2
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.802156+00:00",
+      "query_params": {
+        "limit": "10"
+      }
+    },
+    {
+      "case_id": "REM-ANSWER",
+      "method": "POST",
+      "path": "/questions/{id}/answer",
+      "status": "WAITING",
+      "http_status": null,
+      "business_code": null,
+      "expected": "WAITING: answer is a permanent one-time interaction without cleanup",
+      "observed": {
+        "shape": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.802207+00:00"
+    },
+    {
+      "case_id": "REM-RATE",
+      "method": "POST",
+      "path": "/questions/{id}/rate",
+      "status": "WAITING",
+      "http_status": null,
+      "business_code": null,
+      "expected": "WAITING: rating is a persistent public interaction without cleanup",
+      "observed": {
+        "shape": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.802218+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-1-PAGE-1",
+      "method": "GET",
+      "path": "/friendships",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_friends"
+          ]
+        },
+        "count": 1
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.997657+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-1-ASSERT",
+      "method": "GET",
+      "path": "/friendships",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_friends"
+          ]
+        },
+        "count": 1
+      },
+      "timestamp_utc": "2026-11-28T17:16:03.997816+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-2-PAGE-1",
+      "method": "GET",
+      "path": "/friendships",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_friends"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.140480+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-2-ASSERT",
+      "method": "GET",
+      "path": "/friendships",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_friends"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.140579+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-3-PAGE-1",
+      "method": "GET",
+      "path": "/friendships/requests/sent",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_sent"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.306104+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-3-ASSERT",
+      "method": "GET",
+      "path": "/friendships/requests/sent",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_sent"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.306160+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-4-PAGE-1",
+      "method": "GET",
+      "path": "/friendships/requests/received",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_pending"
+          ]
+        },
+        "count": 1
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.473169+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-4-ASSERT",
+      "method": "GET",
+      "path": "/friendships/requests/received",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_pending"
+          ]
+        },
+        "count": 1
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.473233+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-5-PAGE-1",
+      "method": "GET",
+      "path": "/friendships/requests/sent",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_sent"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.612069+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-5-ASSERT",
+      "method": "GET",
+      "path": "/friendships/requests/sent",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_sent"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.612192+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-6-PAGE-1",
+      "method": "GET",
+      "path": "/friendships/requests/received",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_pending"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.755821+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-6-ASSERT",
+      "method": "GET",
+      "path": "/friendships/requests/received",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_pending"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.755895+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-7-PAGE-1",
+      "method": "GET",
+      "path": "/blocks",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_blocked"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.920338+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-7-ASSERT",
+      "method": "GET",
+      "path": "/blocks",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_blocked"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:04.920418+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-8-PAGE-1",
+      "method": "GET",
+      "path": "/blocks",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_blocked"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.051810+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-8-ASSERT",
+      "method": "GET",
+      "path": "/blocks",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_blocked"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.051854+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-9-PAGE-1",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 1
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.202884+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-9-ASSERT",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "WAITING",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages have recognized items/pagination and end with has_next=false",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 1
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.202945+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-10-PAGE-1",
+      "method": "GET",
+      "path": "/follows/followers",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_followers"
+          ]
+        },
+        "count": 2
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.361835+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-10-ASSERT",
+      "method": "GET",
+      "path": "/follows/followers",
+      "status": "WAITING",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages have recognized items/pagination and end with has_next=false",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_followers"
+          ]
+        },
+        "count": 2
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.361902+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-11-PAGE-1",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.509242+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-11-ASSERT",
+      "method": "GET",
+      "path": "/follows/following",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_following"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.509354+00:00"
+    },
+    {
+      "case_id": "REM-REL-BASELINE-12-PAGE-1",
+      "method": "GET",
+      "path": "/follows/followers",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "recognized relation page",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_followers"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.674323+00:00",
+      "query_params": {
+        "limit": "50"
+      }
+    },
+    {
+      "case_id": "REM-REL-BASELINE-12-ASSERT",
+      "method": "GET",
+      "path": "/follows/followers",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all pages loaded; target absent",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "items",
+            "next_cursor",
+            "pagination",
+            "total_followers"
+          ]
+        },
+        "count": 0
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.674393+00:00"
+    },
+    {
+      "case_id": "REM-REL-MUTATIONS-SKIP",
+      "method": "POST",
+      "path": "/friendships/request",
+      "status": "WAITING",
+      "http_status": null,
+      "business_code": null,
+      "expected": "skip mutations unless all A/B friendship, request, block, and follow lists are readable and clear",
+      "observed": {
+        "shape": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.674418+00:00"
+    },
+    {
+      "case_id": "REM-PROFILE-CLEANUP",
+      "method": "PUT",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "restore all baseline writable fields",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:05.859459+00:00"
+    },
+    {
+      "case_id": "REM-PROFILE-CLEANUP-VERIFY",
+      "method": "GET",
+      "path": "/users/me",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "all baseline writable fields restored",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:06.001813+00:00"
+    },
+    {
+      "case_id": "REM-LOGOUT-nhu",
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "logout test session",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:06.197899+00:00"
+    },
+    {
+      "case_id": "REM-LOGOUT-dung",
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": "PASS",
+      "http_status": 200,
+      "business_code": "1000",
+      "expected": "logout test session",
+      "observed": {
+        "shape": {
+          "type": "object",
+          "keys": [
+            "code",
+            "data",
+            "message"
+          ]
+        },
+        "business_code": "1000",
+        "message": {
+          "type": "string",
+          "length": 7
+        },
+        "data": {
+          "type": "NoneType"
+        }
+      },
+      "timestamp_utc": "2026-11-28T17:16:06.350148+00:00"
+    }
+  ],
+  "summary": {
+    "PASS": 41,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "WAITING": 6,
+    "NOT RUN": 0
+  },
+  "profile_restored": true,
+  "social_cleanup_confirmed": true,
+  "block_cleanup_confirmed": true,
+  "cleanup_confirmed": true,
+  "cleanup_scope": "profile and A/B relationship state; test sessions are logged out",
+  "residual_side_effects": [
+    "backend may retain inactive test-device registration metadata after logout"
+  ]
+}

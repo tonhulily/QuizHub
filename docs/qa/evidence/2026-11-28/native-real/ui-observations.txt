@@ -1,0 +1,16 @@
+Native REAL API UI observations — 2026-11-28
+
+QA runtime source `37a9bf02404965d768a446fba4d5f8c1c5266e37`; package `vn.edu.hust.quizhub.qa.retest`; API `https://snsqb.duckdns.org/api/v1`. Runtime source/dependencies matched tracked main archive `82ef14f38e086d6b558b392fc54a328c3d7f26a2`.
+
+The first APK (`3bb1bafb…4455b1`) installed/launched; empty login form showed both required errors. A later ADB-text attempt was affected by Telex/focus changes and is not a valid credential-entry result. Its home body then showed Firebase `[core/no-app]` and overflow. Diagnostic found Firebase constructors absent from that APK's generated registrant; the package issue and old-run observations are recorded in [resume observations](resume-observations.txt). The selected failing screenshot is retained: [NR-HOME-FIREBASE.png](NR-HOME-FIREBASE.png).
+
+The replacement APK is `c8a4b48d3ad644c80a436168cea96182adbaf9afd2567487c33cc24a4406e9a8`; package/manifest/signature verified, APK SHA checked again after copying to `qa-artifacts/2026-11-28-native-main/artifacts/fixed-qa.apk`. Coordinator observed old QA uninstall exit 0 and replacement install exit 0.
+
+- `NR-HOME-FIX` smoke: Sơn's QA login UI reached header, five tabs and real feed content. One force-stop/relaunch while Sơn was logged in returned to Home/feed with session retained. A separate restart after Nam logged out returned to manual form without a saved account card; the old-APK restart was a separate observation. PID-filtered logcat exit 0 included Firebase initialized and FCM permission authorized. No push delivery was tested. [Passing Home context, not bug proof](NR-HOME-FIXED-context.png).
+- `NR-AUTH-SWITCH` narrow smoke: logout to saved-account card, choose another account, disable Remember, manually enter the second QA account and confirm identity from its menu; logout returns to manual form with no saved account card. Full AUTH acceptance remains partial. One initial focus/coordinate error was corrected by entering fields separately and was not treated as backend failure.
+- Push settings: master and four categories initially ON. Only the master was toggled OFF, saved and observed OFF after reopening with categories disabled; it was toggled ON and saved, then reopening showed master ON and all four unchanged categories ON with Save/Cancel disabled. This is a narrow settings UI smoke; discard confirmation branch, quiet-time/API baseline and FCM delivery were not tested. [Passing settings context, not bug proof](NR-PUSH-RESTORED-context.png).
+- Other observations from the first APK: search chip/filter smoke PARTIAL; chat send/revoke/reopen tombstone narrow PASS; profile and media cancellation PARTIAL. They were not rerun on the replacement APK and are not retests for that build.
+
+Device: Mobile MCP labels RMX3370 as emulator; Android 13/API 33, 1080×2400, density 480 dpi, font scale 1.0. Serial omitted; do not infer subtype. No API acceptance runner result or FCM delivery result. Full case dispositions are in [native report](../../reports/2026-11-28-native-real-student.md).
+
+Privacy note: transient raw hierarchy outputs in the session contained a credential field and, after app switching, Messenger screen text. Those outputs were not saved; no credential value or personal message content is reproduced here. No personal-app screenshot was retained.
