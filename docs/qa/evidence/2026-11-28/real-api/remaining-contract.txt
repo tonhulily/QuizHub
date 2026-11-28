@@ -1,0 +1,61 @@
+Remaining student API probe — contract and run notes
+Date: 2026-11-28
+API host: https://snsqb.duckdns.org/api/v1
+Local live OpenAPI snapshot: qa-artifacts/2026-11-28/live-openapi.json
+Snapshot SHA-256: e10d1c6555d61ab2d34daa5b90da84d1ce5661e61d981d7e8d29115511c25404
+
+This file documents the runner contract only. No authenticated or mutating request
+was sent while preparing it; there are no live API results here.
+
+Runner: qa/api/real_student_remaining_probe.py
+Input: stdin JSON with base_url (optional) and exactly two distinct accounts
+selected from the authorized aliases `son`, `nam`, `nhu`, and `dung`. Each
+account must resolve to a STUDENT. Prefer Nhu/Dung: Son/Nam already have a
+baseline pending friendship request (Nam -> Son) and must not be mutated as a
+pair. The runner records only selected aliases and verified roles, never
+credentials or user IDs.
+Never put that JSON in command arguments or evidence. Supply it from a local
+ignored/secure input file on stdin. Output is a redacted case summary JSON only.
+
+- Cases and contract basis:
+  Search GET /search?query=it4409&type=SESSION&limit=50 first (native search
+  surfaced two RESOLVED IT4409 seed sets), then the default SESSION search. If
+  neither contains a usable fixture, try GET /sessions/practice-catalog?limit=20;
+  its live contract says it lists resolved practice sets. If no fixture appears
+  or a discovery route is unknown (404/405), classify as WAITING, not an app
+  failure. Public search results do not prove ownership: the runner checks for
+  an exact RESOLVED match in own submissions before reading own detail, otherwise
+  that separate case is WAITING. Practice reads use
+  GET /sessions/{sessionId}/questions.
+- Read GET /questions/{id}/statistics and GET /questions/{id}/ratings for one
+  question from the fixture. Answer and rating writes are WAITING because answers
+  are single-use and ratings are persistent; neither has a cleanup operation.
+- PUT /users/me changes only bio to a unique marker while resending non-null
+  writable fields captured from the successful baseline GET. It compares all
+  known writable fields and key presence, including null/absent baselines, then
+  restores/verifies the same snapshot. It skips if bio restoration is uncertain
+  or the marker would exceed the 500-character limit.
+- Friendship accept, decline, block and unblock run only when both selected students'
+  friendship, sent/received request, block, following and follower lists match
+  the app's `CursorPage` shape (`items`, `pagination.has_next`, and `pagination.after`
+  for every non-final page), all pages are consumed, and each ends with
+  `has_next=false` showing no relationship between the pair. Unknown schemas,
+  missing/repeated cursors, or over 100 pages mean WAITING. Cleanup targets the
+  A/B state created after that complete clear baseline, including the automatic
+  recipient-follow from acceptance, and verifies all relationship lists again
+  with the same full-pagination guard.
+- Friendship/block notifications, if emitted, can remain after relationship
+  cleanup. The runner reports this residual side effect; it does not mark existing
+  notifications read because that read-state cannot be restored safely.
+- Login/logout uses unique test device IDs and logs out each successful session;
+  backend may still retain inactive device-registration metadata. This is reported
+  as a possible residual side effect rather than claimed as cleaned.
+- The target HTTPS base URL is pinned to the app's configured API origin; an
+  input override to any other host is rejected before credentials are used.
+
+Run after review of the target SHA and accounts:
+  python3 qa/api/real_student_remaining_probe.py --output qa-artifacts/2026-11-28-native-real/api/remaining.json < /secure/local/student-accounts.json
+
+The command's final summary and output file are not acceptance-matrix results.
+Record the exact command, exit code, source SHA, and whether cleanup was confirmed
+before reporting any case as PASS. Do not call a clean exit alone a full PASS.
