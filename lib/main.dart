@@ -36,7 +36,7 @@ Future<void> main() async {
     debugPrintStack(stackTrace: stackTrace);
   }
 
-  await setupLocator();
+  await setupLocator(firebaseMessagingEnabled: firebaseInitialized);
 
   // Chỉ theo dõi và đồng bộ FID nếu Firebase đã khởi tạo.
   if (firebaseInitialized) {

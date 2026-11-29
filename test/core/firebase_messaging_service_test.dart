@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'package:quizhub/core/firebase/firebase_messaging_service.dart';
+import 'package:quizhub/core/firebase/firebase_messaging_gateway.dart';
 import 'package:quizhub/data/models/push_notification_payload.dart';
 
 import '../helpers/fake_firebase_messaging_gateway.dart';
@@ -388,6 +389,26 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(service.currentToken, isNull);
+    });
+  });
+
+  group('FirebaseMessagingGateway', () {
+    test('disabled gateway không truy cập Firebase instance', () async {
+      final gateway = DisabledFirebaseMessagingGateway();
+
+      expect(gateway.onMessage, emitsDone);
+      expect(gateway.onMessageOpenedApp, emitsDone);
+      expect(gateway.onRegistered, emitsDone);
+
+      expect(
+        await gateway.requestPermission(),
+        AuthorizationStatus.denied,
+      );
+
+      expect(await gateway.getInitialMessage(), isNull);
+
+      await gateway.register();
+      gateway.registerBackgroundHandler();
     });
   });
 }
