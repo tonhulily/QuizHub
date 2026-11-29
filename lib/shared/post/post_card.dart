@@ -377,43 +377,54 @@ class _PostCardState extends State<PostCard> {
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-      child: Row(
-        children: [
-          if (p.reactCount > 0) ...[
-            Container(
-              width: 22,
-              height: 22,
-              decoration: const BoxDecoration(
-                color: AppColors.like,
-                shape: BoxShape.circle,
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: p.reactCount > 0
+              ? WrapAlignment.spaceBetween
+              : WrapAlignment.end,
+          spacing: DesignTokens.spacingSM,
+          runSpacing: DesignTokens.spacingSM,
+          children: [
+            if (p.reactCount > 0)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: const BoxDecoration(
+                      color: AppColors.like,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      AppIcons.likeFill,
+                      size: 14,
+                      color: AppColors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    TimeFormat.compact(p.reactCount),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-              child: const Icon(
-                AppIcons.likeFill,
-                size: 14,
-                color: AppColors.white,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              TimeFormat.compact(p.reactCount),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-          const Spacer(),
-          if (p.commentCount > 0)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _openComments,
-              child: Text(
-                '${TimeFormat.compact(p.commentCount)} bình luận',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+            if (p.commentCount > 0)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _openComments,
+                child: Text(
+                  '${TimeFormat.compact(p.commentCount)} bình luận',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -474,27 +485,33 @@ class _ActionButton extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(DesignTokens.radiusSM),
       onTap: onTap,
-      child: SizedBox(
-        height: 40,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedSwitcher(
-              duration: DesignTokens.animFast,
-              transitionBuilder: (child, anim) =>
-                  ScaleTransition(scale: anim, child: child),
-              child: Icon(icon, key: ValueKey(icon), size: 24, color: color),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: color,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: DesignTokens.spacingXS,
+            children: [
+              AnimatedSwitcher(
+                duration: DesignTokens.animFast,
+                transitionBuilder: (child, anim) =>
+                    ScaleTransition(scale: anim, child: child),
+                child: Icon(icon, key: ValueKey(icon), size: 24, color: color),
               ),
-            ),
-          ],
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
