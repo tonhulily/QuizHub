@@ -191,6 +191,27 @@ void main() {
     expect(find.byType(Game1View), findsOneWidget);
   });
 
+  // QH-QA-016: máy 360dp ngang, Minigame 2 tràn ở hàng chip thưởng + "Chọn phiên".
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('màn Minigame không tràn ở 360dp, chữ ×$scale', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 800)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(_app(const MinigameHubView()));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('MINIGAME 4'), 200);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Chọn phiên'), findsOneWidget);
+      expect(find.text('Điểm cộng khi đoán chính xác'), findsOneWidget);
+    });
+  }
+
   testWidgets('Game 1: nhập sai thì báo lỗi, chốt xong lớp hiện đã đoán', (
     tester,
   ) async {
