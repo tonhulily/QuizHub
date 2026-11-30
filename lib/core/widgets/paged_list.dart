@@ -101,8 +101,10 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
                   padding: widget.padding,
                   children: [
                     if (widget.header != null) widget.header!,
-                    SizedBox(
-                      height: MediaQuery.sizeOf(context).height * 0.4,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: MediaQuery.sizeOf(context).height * 0.4,
+                      ),
                       child:
                           widget.emptyView ??
                           const EmptyView(title: 'Chưa có dữ liệu'),
