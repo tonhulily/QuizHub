@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quizhub/core/design_system/app_theme.dart';
 import 'package:quizhub/data/repositories/report_repository.dart';
 import 'package:quizhub/shared/report/report_sheet.dart';
 
 Future<void> _show(WidgetTester tester, ReportTarget target) async {
   await tester.pumpWidget(
     MaterialApp(
+      theme: AppTheme.lightTheme,
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(

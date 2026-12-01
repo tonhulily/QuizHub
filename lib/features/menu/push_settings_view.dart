@@ -366,39 +366,41 @@ class _SettingsCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: AppColors.white,
+  Widget build(BuildContext context) => Material(
+    color: AppColors.white,
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(ComponentTokens.cardRadius),
-      border: Border.all(color: AppColors.borderLight),
+      side: const BorderSide(color: AppColors.borderLight),
     ),
-    padding: const EdgeInsets.fromLTRB(
-      DesignTokens.spacingMD,
-      DesignTokens.spacingMD,
-      DesignTokens.spacingSM,
-      DesignTokens.spacingSM,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 3),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        DesignTokens.spacingMD,
+        DesignTokens.spacingMD,
+        DesignTokens.spacingSM,
+        DesignTokens.spacingSM,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
-            subtitle!,
+            title,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 3),
+            Text(
+              subtitle!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+          const SizedBox(height: 8),
+          ...children,
         ],
-        const SizedBox(height: 8),
-        ...children,
-      ],
+      ),
     ),
   );
 }
