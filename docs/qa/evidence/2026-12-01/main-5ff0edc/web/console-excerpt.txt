@@ -1,0 +1,8 @@
+WEB-BOOT-01 / QH-QA-013 — local student preview retest
+Tested source: b1d745a98ce297a6a80895fb0969134fc2d59ea6 (merge main 5ff0edc3ae41a448de5d071f9dd5eebaabfa582a)
+Environment: Linux x86_64; Flutter 3.47.9 / Dart 3.13.7; Chromium chromium-1226; http://127.0.0.1:4174/#/main; local static preview only, no API host/backend credentials.
+Build: Flutter web preview build exit 0 (71.6s); command details in qa-artifacts/2026-12-01-main-5ff0edc.0IZFsp/web/retest-blocked.txt.
+Browser: inline Node + Playwright static server and Chromium, exit 0. At 1280x900: title QuizHub, body innerText length 0 (canvas UI is not represented by DOM innerText), no pageerrors; local assets returned HTTP 200. Visual screenshot confirms the Home composer and preview post/images render. At 360x800: screenshot visibly shows the complete Home header, tabs, composer, feed post/image grid, and actions; canvas fills viewport; no pageerrors.
+Console: Firebase initialization logs `Unsupported operation: DefaultFirebaseOptions have not been configured for web`. No [core/no-app] message or pageerror observed; this warning does not block preview rendering. A 404 resource and image CORS errors from i.pravatar.cc were also logged.
+Result: PASS — student preview Home rendered at desktop and mobile viewport; confirmed visually by screenshots. DOM innerText was empty because Flutter draws the UI on canvas and is not a valid visual blankness check.
+Minigame Game 2 / QH-QA-016 web smoke: NOT RUN. Extra navigation was not attempted within this retest.

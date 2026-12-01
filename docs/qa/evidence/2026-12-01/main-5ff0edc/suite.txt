@@ -1,0 +1,33 @@
+Source SHA: b1d745a98ce297a6a80895fb0969134fc2d59ea6
+QA parent: f4aa99ac2dffa69d208999c3f6cdf5c354ad7eb7
+Main snapshot: 5ff0edc3ae41a448de5d071f9dd5eebaabfa582a
+Environment: Linux x86_64 / WSL2; Flutter 3.47.9, Dart 3.13.7; local fixtures, widget tests and fake adapters; no real API host or native device.
+
+Executed (exit code):
+- `dart --disable-dart-dev <Flutter 3.47.9 flutter_tools.snapshot> pub get --offline --enforce-lockfile` — 0.
+- `dart --disable-dart-dev <Flutter 3.47.9 flutter_tools.snapshot> build bundle --no-pub --debug --target-platform android-arm64 -t lib/main.dart` — 0; Android Dart kernel SHA-256 `d75445165f199cbecc8553489c1cd6d347175366b2e2e47bfe2d47cc1e333249`. Bundle compile only; no install/device run.
+- `dart --disable-dart-dev <Flutter 3.47.9 flutter_tools.snapshot> test --no-pub --concurrency=2 --reporter expanded test` — 1; 440 passed, 3 failed.
+- `dart --disable-dart-dev <Flutter 3.47.9 flutter_tools.snapshot> analyze --no-pub` — 1; 35 diagnostics in QA-only `qa/native/generate_plugin_metadata_test.dart`, which imports Flutter tool internals outside their package config.
+- Same analyzer with `analyze --no-pub lib test` — 0; 2 scoped items, no issues.
+- `dart --disable-dart-dev <Flutter 3.47.9 flutter_tools.snapshot> test --no-pub --concurrency=1 --reporter expanded test/qa/ui_layout_regression_test.dart` — 1; 4 passed, 3 failed.
+- Targeted local regression set — 0; 89/89 passed. Files: `test/core/firebase_messaging_service_test.dart`, `test/core/ink_visibility_test.dart`, `test/features/accessible_layout_test.dart`, `test/features/follow_direction_test.dart`, `test/features/minigame_ui_test.dart`, `test/features/push_settings_view_test.dart`, `test/features/report_sheet_test.dart`, `test/features/exam_ui_test.dart`, `test/qa/exam_export_regression_test.dart`, `test/data/search_repository_test.dart`, `test/features/global_search_cubit_test.dart`, `test/data/preview_posts_test.dart`.
+
+Full/focused layout failures (harness/widget evidence only):
+- `closing comments sheet while reaction is pending is safe`
+- `comments: long root/reply text and input fit narrow sheet`
+- `exam generator: required-field feedback remains reachable`; tap resolved to y=642.8 outside 320x640 root, then expected validation text was absent.
+The first two failed tests are UI harness interactions; no product/API/native conclusion is drawn from them.
+
+Strict lock cross-check on Flutter 3.41.6 / Dart 3.11.4, exact isolated manifest copies:
+- QA_BEFORE f4aa99a lock: `pub get --offline --enforce-lockfile` — exit 0.
+- tested SHA b1d745a lock: same strict command — exit 65, five SDK pins would downgrade: intl, matcher, meta, test_api, vector_math.
+- tested SHA without `--enforce-lockfile`: exit 0; relaxed resolution changed five entries in the isolated copy only. Requirements.md line 9 documents Flutter 3.41.x and line 118 instructs regular `flutter pub get`; this does not establish failure of regular pub get on 3.41.6.
+
+Issue mapping from observed local runs:
+- QH-QA-005: Strict lock is compatible with 3.47.9 (exit 0), Android arm64 Dart bundle compile succeeds (exit 0, hash above); 3.41.6 strict lock fails only on tested SHA (65), while regular offline pub get succeeds (0). This addresses the prior AppTheme compile gate on the current source, but is bundle compilation, not install/native acceptance.
+- QH-QA-010/011/012: focused 320x640 dp / text scale 2 checks pass in accessible_layout plus QA layout assertions: conversation long row/unread filter/empty search (no exception), PostCard counts/actions/expand/share. The overall added layout regression file still exits 1 due to three separate failing interactions listed above. These are local widget observations; no device confirmation.
+- QH-QA-016: targeted minigame UI checks pass within 89/89 at 360x800 dp, text scale 1 and 1.3; Game 2 reward and `Chọn phiên` labels and Game 4 after scroll were visible without exception. This is widget evidence for the earlier observed UI artifact, not native-device acceptance; native NOT RUN.
+- QH-QA-017: fake repository/UI tests pass within 89/89, covering both inverted directions, pending state, refresh/retry and local follow/unfollow; not a real API retest. API/native NOT RUN.
+- QH-QA-013: browser retest PASS on exact SHA. Web build exit 0; Chromium navigation to `http://127.0.0.1:4174/#/main` exit 0. Captured screenshot visually shows Home navigation, composer, preview post and images. Firebase configuration warning appeared, then no `[core/no-app]` or pageerror. Screenshot is context evidence, not bug proof; no API/native acceptance. See `web/home-rendered-context.png` and `web/console-excerpt.txt`.
+
+Raw logs remain in ignored `qa-artifacts/2026-12-01-main-5ff0edc.0IZFsp/`; this tracked excerpt omits credentials and full output.
