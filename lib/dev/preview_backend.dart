@@ -198,6 +198,8 @@ class PreviewBackend implements HttpClientAdapter {
     person: _person,
     me: _me,
     isBlocked: _blocked.contains,
+    isFollowing: _following.contains,
+    isFollowed: _followers.contains,
     preferences: _preferences,
   );
 

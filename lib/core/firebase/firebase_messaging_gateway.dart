@@ -56,3 +56,31 @@ class FirebaseMessagingGatewayImpl implements FirebaseMessagingGateway {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
 }
+
+/// Gateway rỗng dành cho môi trường không hỗ trợ Firebase.
+/// Các thao tác messaging trở thành no-op.
+class DisabledFirebaseMessagingGateway
+    implements FirebaseMessagingGateway {
+  @override
+  Stream<RemoteMessage> get onMessage => const Stream.empty();
+
+  @override
+  Stream<RemoteMessage> get onMessageOpenedApp => const Stream.empty();
+
+  @override
+  Stream<String> get onRegistered => const Stream.empty();
+
+  @override
+  Future<AuthorizationStatus> requestPermission() async {
+    return AuthorizationStatus.denied;
+  }
+
+  @override
+  Future<void> register() async {}
+
+  @override
+  Future<RemoteMessage?> getInitialMessage() async => null;
+
+  @override
+  void registerBackgroundHandler() {}
+}

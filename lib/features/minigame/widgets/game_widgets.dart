@@ -229,28 +229,30 @@ class GameCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(description, style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 8),
-                  Row(
+                  // Wrap: màn hẹp / chữ to thì nút hành động xuống dòng
+                  // thay vì tràn (QH-QA-016).
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Expanded(
-                        child: QbankChip(
-                          label: reward,
-                          icon: AppIcons.trophy,
-                          color: AppColors.warningDark,
-                          background: AppColors.warningLight,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        actionLabel,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: AppColors.primary600,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const Icon(
-                        AppIcons.chevronRight,
-                        size: 14,
-                        color: AppColors.primary600,
+                      _RewardChip(label: reward),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            actionLabel,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: AppColors.primary600,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Icon(
+                            AppIcons.chevronRight,
+                            size: 14,
+                            color: AppColors.primary600,
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -262,6 +264,38 @@ class GameCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Chip phần thưởng trên [GameCard]. Khác [QbankChip] ở chỗ nhãn dài được
+/// xuống dòng trong giới hạn chiều ngang thay vì tràn.
+class _RewardChip extends StatelessWidget {
+  final String label;
+  const _RewardChip({required this.label});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: AppColors.warningLight,
+      borderRadius: BorderRadius.circular(DesignTokens.radiusFull),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(AppIcons.trophy, size: 13, color: AppColors.warningDark),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: AppColors.warningDark,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Nhãn kết quả của một lượt dự đoán.
