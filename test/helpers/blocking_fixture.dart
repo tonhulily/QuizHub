@@ -76,7 +76,11 @@ class UnfilteredSocialApi implements HttpClientAdapter {
     } else if (RegExp(r'^/users/\d+/relationship-stats$').hasMatch(p)) {
       final id = int.parse(p.split('/')[2]);
       data = {
-        'relationship_with_me': {'blocked': blocked.contains(id)},
+        'relationship_with_me': {
+          'blocked': blocked.contains(id),
+          'following': false,
+          'followed_by': false,
+        },
       };
     } else if (RegExp(r'^/users/\d+/posts$').hasMatch(p)) {
       final id = int.parse(p.split('/')[2]);

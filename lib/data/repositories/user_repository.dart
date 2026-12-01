@@ -1,4 +1,5 @@
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/services/blocked_users.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/storage/credential_storage.dart';
@@ -47,12 +48,32 @@ class UserRepository {
   /// `GET /users/{id}`
   Future<ProfileModel> getUser(int userId) async {
     _blocks?.requireVisible(userId);
-    final profile = await _api.get<ProfileModel>(
+    final data = await _api.get<Map<String, dynamic>>(
       ApiEndpoints.user(userId),
-      parser: (d) => ProfileModel.fromJson(J.asMap(d) ?? const {}),
+      parser: (d) => J.asMap(d) ?? const {},
     );
     _blocks?.requireVisible(userId);
-    return profile;
+    // QH-QA-017: profile trả sai chiều follow; stats khớp danh sách following.
+    // Chỉ thay hai cờ follow, giữ nguyên quan hệ bạn bè và lời mời đang chờ.
+    final follow = await _api.get<Map<String, dynamic>>(
+      ApiEndpoints.userRelationshipStats(userId),
+      parser: (d) => J.asMap(J.asMap(d)?['relationship_with_me']) ?? const {},
+    );
+    _blocks?.requireVisible(userId);
+    if (follow['following'] is! bool || follow['followed_by'] is! bool) {
+      throw const ApiException(
+        type: ApiErrorType.server,
+        message: 'Chưa xác định được trạng thái theo dõi. Vui lòng thử lại.',
+      );
+    }
+    return ProfileModel.fromJson({
+      ...data,
+      'relationships': {
+        ...?J.asMap(data['relationships']),
+        'is_following': follow['following'],
+        'is_followed': follow['followed_by'],
+      },
+    });
   }
 
   /// `PUT /users/me` - chỉ gửi những field có giá trị.

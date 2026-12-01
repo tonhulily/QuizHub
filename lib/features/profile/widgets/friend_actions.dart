@@ -31,6 +31,7 @@ class FriendActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      key: ObjectKey(profile),
       create: (_) => UserRelationCubit(
         getIt<FriendRepository>(),
         getIt<SocialEvents>(),
