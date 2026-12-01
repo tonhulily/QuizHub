@@ -326,10 +326,12 @@ class _ConversationsViewState extends State<ConversationsView>
                                   if (items.isEmpty &&
                                       !state.loadingMore &&
                                       !state.refreshing)
-                                    SizedBox(
-                                      height:
-                                          MediaQuery.sizeOf(context).height *
-                                          .42,
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight:
+                                            MediaQuery.sizeOf(context).height *
+                                            .42,
+                                      ),
                                       child: EmptyView(
                                         icon: _query.isNotEmpty
                                             ? AppIcons.search
