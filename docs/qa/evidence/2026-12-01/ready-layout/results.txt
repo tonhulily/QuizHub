@@ -1,0 +1,35 @@
+QuizHub ready-for-retest layout evidence — 2026-12-01
+
+Tested source SHA: `b1d745a98ce297a6a80895fb0969134fc2d59ea6`
+Main source SHA: `5ff0edc3ae41a448de5d071f9dd5eebaabfa582a`
+Checkout: isolated `qa-artifacts/2026-12-01-main-5ff0edc.0IZFsp/source`; tracked worktree clean.
+Environment: Linux 6.18.54.1-microsoft-standard-WSL2 x86_64; Flutter 3.47.9 stable; Dart 3.13.7. Test widget view is 320×640 dp (physicalSize 320×640, devicePixelRatio 1), text scale 2.0. Fixture/fake local widget run; no API host, no native device.
+
+Runner: `.qa-tools/sdk-3.47.9/flutter/bin/cache/dart-sdk/bin/dart --disable-dart-dev .qa-tools/sdk-3.47.9/flutter/bin/cache/flutter_tools.snapshot test --no-pub --concurrency=1 --reporter expanded --plain-name '<case>' <test-file>`
+Environment: existing `PUB_CACHE=.qa-tools/pub-cache`, `XDG_CONFIG_HOME=.qa-tools/config`, `XDG_CACHE_HOME=.qa-tools/cache`, `CI=true`, `FLUTTER_SUPPRESS_ANALYTICS=true`. Runner required loopback `127.0.0.1` for its test harness; sandbox denied it initially, then the authorized run completed.
+
+1. QH-QA-010 exact QA case:
+   Case: `conversation list: search/filter remain usable with long rows`
+   Command: runner above with `--plain-name 'conversation list: search/filter remain usable with long rows' test/qa/ui_layout_regression_test.dart`
+   Exit 0; 1 test passed. Observed search field and “Chưa đọc” filter, entered a no-results query and observed “Không tìm thấy cuộc trò chuyện”; `tester.takeException() == null`. This exact QA case does not tap the filters.
+   Log SHA-256: `d97223324e456228346346c16bb3b9e1c39cc6fee5463c8f77722dde9c35e325` (`qa-artifacts/2026-12-01-ready-layout/qa010.log`).
+
+2. QH-QA-012 exact QA case:
+   Case: `feed: long author/post text does not cover available actions`
+   Command: runner above with `--plain-name 'feed: long author/post text does not cover available actions' test/qa/ui_layout_regression_test.dart`
+   Exit 0; 1 test passed. Observed long author, “Xem thêm”, expanded post and reachable “Bình luận”, with `tester.takeException() == null`. Fixture values are `reactCount=3`, `commentCount=2`; this case does not assert count text.
+   Log SHA-256: `4a7f9c4e66d97c14ae026a1849244f606d3f9761b77911ce169acf1556f9c88d` (`qa-artifacts/2026-12-01-ready-layout/qa012.log`).
+
+3. QH-QA-010 matching regression:
+   Case: `conversation list: search/filter remain usable with long rows`
+   Command: runner above with `--plain-name 'conversation list: search/filter remain usable with long rows' test/features/accessible_layout_test.dart`
+   Exit 0; 1 test passed. Observed hit-testable unread/all filters, empty unread state, restored row, no-results search, and no exception. These interactions are asserted by this regression case.
+   Log SHA-256: `b296c41b148b0370ac8a2a69ce336713211bdc9449bb137a7be29cb7af0af302` (`qa-artifacts/2026-12-01-ready-layout/accessible010.log`).
+
+4. QH-QA-012 matching regression:
+   Case: `feed: long author/post text does not cover available actions`
+   Command: runner above with `--plain-name 'feed: long author/post text does not cover available actions' test/features/accessible_layout_test.dart`
+   Exit 0; 1 test passed. Fixture values are `reactCount=3`, `commentCount=2`; observed “Xem thêm”, reachable comments and hit-testable share action; share callback count was 1; no exception. Counts are not asserted as text.
+   Log SHA-256: `de6bb32b1e8a2887a3e44ef4d7cbd77a62c56ee66ba1bafdb3e38230de7869d6` (`qa-artifacts/2026-12-01-ready-layout/accessible012.log`).
+
+No screenshots captured. Result is local widget evidence, not native-device or API evidence.
