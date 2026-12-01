@@ -1,0 +1,41 @@
+Evidence retest local QuizHub — 2026-12-01
+
+Source đã test: `5a1c1c76908aa6d51028b0ff5a10fb540f307d1d`
+Merge source: `2692eee1b9d5cf26005da3c9b3e826ffd07e117d`
+Môi trường: Linux 6.18.54.1-microsoft-standard-WSL2 x86_64; Flutter 3.41.6 stable (`db50e20168db8fee486b9abf32fc912de3bc5b6a`), Dart 3.11.4. Kiểm tra local bằng fixture/mock; không có API host hoặc thiết bị native.
+
+Các lệnh dùng `.qa-tools/flutter/bin/flutter test --no-pub --concurrency=1 --reporter expanded`.
+
+1. QH-QA-001..004, 006..008:
+   `flutter test --no-pub --concurrency=1 --reporter expanded test/features/question_bank_ui_test.dart test/qa/exam_export_regression_test.dart test/features/exam_ui_test.dart test/features/async_close_lifecycle_test.dart test/core/fcm_pending_queue_test.dart`
+   Exit 0; 47 test đạt. Các file có thêm test ngoài phạm vi issue. Log: `qa-artifacts/2026-12-01/suite/focused.log`; SHA-256 `aa0610c6fbae074f40ecd6f6ae169250c35d546581c1fd5a795e4fcbc0faf111`.
+
+2. QH-QA-009: fixture sửa host được lưu trong `qa-artifacts/2026-12-01/search_notifications_ui_test.dart`, sao chép nguyên byte từ fixture QA ngày 15/11. Lệnh:
+   `flutter test --no-pub --concurrency=1 --reporter expanded qa-artifacts/2026-12-01/search_notifications_ui_test.dart`
+   Exit 0; 3 test đạt. Fixture SHA-256 `e30ea8e7a5bf998eb3aa5b6821e32ee6bd36465c848ef96dcc813ef28ff635f5`. Log SHA-256 `61b8dd4538e5681c4bf606d0cef0cac26c7874096370bcc1a78223ec34f5447e`.
+
+3. QH-QA-010/012, layout suite:
+   `flutter test --no-pub --concurrency=1 --reporter expanded test/qa/ui_layout_regression_test.dart`
+   Exit 1; 2 test đạt / 5 lỗi. Conversation overflow 161 px. PostCard overflow 71, 67, 179 và 123 px ở `lib/shared/post/post_card.dart:380` và `:479`. Hai test comments không hit-test được; form exam thử tap tại y=642.8, ngoài root cao 640 px. Log: `qa-artifacts/2026-12-01/suite/layout.log`; SHA-256 `e4d04bd7cf85265eab8b7aca81e90d7913343456fa228c25dd7d22f3103ebdef`.
+
+4. QH-QA-011, empty state tách riêng:
+   `timeout 60s /home/khanhson2005/projects/QuizHub/.qa-tools/flutter/bin/flutter test --no-pub --concurrency=1 --reporter expanded --plain-name 'conversation list: search/filter' qa-artifacts/2026-12-01/layout_filter_011_test.dart`
+   Exit 0. Harness giữ lỗi danh sách đầu tiên (161 px) riêng, sau đó nhập chuỗi không có kết quả và xác nhận text empty state hiện, hit-test được, `tester.takeException()` là null. Log lần xác nhận giới hạn 60 giây: `qa-artifacts/2026-12-01/suite/layout-filter-asserted-bounded.log`; SHA-256 `a4b930a13c77fce3c9e77932cab2e30dcccc951f7ce3296ee63d3f41a5355d25`. Harness SHA-256 `ed14b856eeca04aea5fce80237c767cce0b0d59d496cb73cdfb40a9b673a69e6`.
+
+5. QH-QA-014, assertion fake-adapter chặn redirect khác origin:
+   `flutter test --no-pub --concurrency=1 --reporter expanded --plain-name 'blocks a redirect to another origin' test/core/api_client_test.dart`
+   Exit 0; 1 test đạt. Log SHA-256 `9f180eb1f94a52c1155fcafd76b766be3effc379636573f14bac0d2e166c06da`.
+
+6. QH-QA-015, assertion fake-adapter refresh timeout:
+   `flutter test --no-pub --concurrency=1 --reporter expanded --plain-name 'requests waiting on a refresh that times out all get noConnection' test/core/api_client_test.dart`
+   Exit 0; 1 test đạt. Log SHA-256 `b3619c796208d9a721ec8ac534d54f472c60eba108ba7c83136a0e5e3c0e4735`.
+
+7. QH-QA-016, hub minigame diagnostic ban đầu:
+   `flutter test --no-pub --concurrency=1 --reporter expanded --plain-name 'màn Minigame: thứ hạng' qa-artifacts/2026-12-01/minigame_016_test.dart`
+   Exit 1; viewport 360×800 dp, text scale 1; ba GameCard trong hub ghi overflow 137, 244 và 126 px ở `lib/features/question_bank/widgets/qbank_widgets.dart:36`. Log SHA-256 `cf64fcc76b0838cb402998caffbdf2ebb59a04ff78ea96dc06525cafabee5c40`; harness SHA-256 `f5fed136990208d19bd73d3ee4f51b538492d0494c9d1bb7a1954dee719b0361`.
+
+8. QH-QA-016, Game 2 cô lập:
+   `timeout 60s /home/khanhson2005/projects/QuizHub/.qa-tools/flutter/bin/flutter test --no-pub --concurrency=1 --reporter expanded qa-artifacts/2026-12-01/game2_card_016_test.dart`
+   Exit 1; riêng GameCard số 2 tại 360×800 dp / text scale 1 xác nhận `RenderFlex overflowed by 244 pixels on the right` ở hàng reward/action. Log SHA-256 `fdc17f58daa16d1d2fceeb4c85f16fbad255744bc8843daaeeee97a0972a1448`; harness SHA-256 `608f46af7c19501066747f40a668b355e71f388241ca00426b41cf8c57b767bf`. Đây là widget local; native retest chưa chạy.
+
+Không chụp ảnh. Kết quả trên không bao gồm kiểm thử API/backend hoặc thiết bị native.

@@ -1,0 +1,26 @@
+Tested source SHA: 5a1c1c76908aa6d51028b0ff5a10fb540f307d1d (archive snapshot)
+Environment: Linux x86_64; Flutter 3.47.9 stable; Dart 3.13.7; isolated source at qa-artifacts/2026-12-01/sdk-source; existing .qa-tools/pub-cache; no API host/device.
+
+Commands (run from isolated source; XDG_CONFIG_HOME, XDG_CACHE_HOME, PUB_CACHE pointed to existing .qa-tools):
+1. flutter pub get --enforce-lockfile --offline — exit 65. Resolver says five dependencies would change (intl 0.20.2→0.20.3, matcher 0.12.19→0.12.20, meta 1.17.0→1.19.0, test_api 0.7.10→0.7.12, vector_math 2.2.0→2.4.4), then “Unable to satisfy pubspec.yaml using pubspec.lock”.
+2. flutter pub get — exit 69 in sandbox: socket error contacting pub.dev.
+3. Same flutter pub get with network escalation — exit 69: socket error finding matcher at pub.dev.
+4. flutter test --no-pub --reporter expanded test/features/exam_ui_test.dart test/qa/exam_export_regression_test.dart — exit 1 before test compilation. objective_c 9.5.0 build hook binary reported invalid kernel format (expected 138, found 127), reserved exit code 253. Test bodies did not run.
+5. Same test command plus --no-test-assets — exit 1 with same objective_c kernel error.
+
+Snapshot lock SHA-256: 16323c9bda2fb99ee663aed235886b72e2b6d75a20e4a05f371b871a1b25c768 before/after pub get attempts; no diff. Checkout root pubspec.lock SHA-256 is the same. Because pub get could not resolve, no lock-refreshed test was achieved. CupertinoPageTransitionsBuilder outcome is inconclusive: test compiler was not reached; this run neither confirms nor clears QH-QA-005.
+
+Prior original symptom, observed in 2026-11-19 baseline: Flutter 3.47.9 compile reports Method not found: CupertinoPageTransitionsBuilder at lib/core/design_system/app_theme.dart:196:35 and :197:31; widget test body did not run. Historical details: docs/qa/evidence/2026-11-19/quoc-anh/compile-gate.txt.
+
+Recovery:
+- Verified all resolver-selected versions already exist under `.qa-tools/pub-cache/hosted/pub.dev/`: intl-0.20.3, matcher-0.12.20, meta-1.19.0, test_api-0.7.12, vector_math-2.4.4.
+- `/bin/bash` initially had no `dart` on PATH. Prepended Flutter 3.47.9 embedded Dart SDK; `dart --version` => 3.13.7 stable.
+- Renamed only isolated snapshot `.dart_tool` to `.dart_tool.pre-recovery-2026-12-01`; `flutter pub get --offline` then exit 0, changed the five lock entries above. Root lock stayed unchanged.
+- Focused tests after recovery with requested command => exit 1: both files failed to load because OS denied Flutter test server bind on 127.0.0.1, errno 1. Retry with loopback escalation still denied bind.
+- `flutter analyze --no-pub lib/core/design_system/app_theme.dart` => exit 0, `No issues found!` on Flutter 3.47.9 / Dart 3.13.7.
+- Raw recovery logs: `qa-artifacts/2026-12-01/sdk/logs/pub-get-offline-recovery.log`, `targeted-tests-recovery.log`, and `analyze-app-theme.log`. Prior raw logs retained.
+
+Additional compiler checks after offline lock refresh:
+- `flutter build bundle --no-pub --debug --target-platform android-arm64 -t lib/main.dart` initially exit 1 because Android SDK was not discovered. Coordinator reran with ANDROID_HOME/ANDROID_SDK_ROOT set to existing `.qa-tools/android-build-sdk`: exit 0. `build/flutter_assets/kernel_blob.bin` size 88,196,320 bytes, SHA-256 `f37746f4fb43d34604bfd0e37398b882c06f215de912dabf90f986ae775d5cf7`. Raw coordinator logs: `qa-artifacts/2026-12-01/sdk-verify/pub.log`, `build-android.log`. No APK install.
+- On this delegate's isolated refreshed-lock archive, `flutter build web --no-pub -t lib/main.dart` under 90-second bound timed out in wasm dry-run (exit 124). Retried `flutter build web --no-pub --no-wasm-dry-run -t lib/main.dart`: exit 0, built `build/web`, compile duration 57.4 sec. Raw logs: `qa-artifacts/2026-12-01/sdk/logs/build-web-3.47.9.log` and `build-web-3.47.9-no-wasm-dry-run.log`.
+- `flutter build bundle` Android result above independently confirms app compiler success; both compile paths used refreshed dependency resolution. Checked-in lock remains incompatible with Flutter 3.47.9 strict resolver (enforce exit 65), separate from the successful refreshed-lock compile.

@@ -1,0 +1,48 @@
+00:00 +0: loading /home/khanhson2005/projects/QuizHub/qa-artifacts/2026-12-01/follow-direction/source/test/features/follow_direction_test.dart
+00:00 +0: profile dùng stats false/false và giữ nguyên PENDING
+[API] -> GET /users/2
+[API] <- 200 /users/2
+00:00 +0 -1: profile dùng stats false/false và giữ nguyên PENDING [E]
+  Expected: ['GET /users/2', 'GET /users/2/relationship-stats']
+    Actual: MappedListIterable<RequestOptions, String>:['GET /users/2']
+     Which: at location [1] is MappedListIterable<RequestOptions, String>:['GET /users/2'] which shorter than expected
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/features/follow_direction_test.dart 130:11     main.<fn>
+
+00:00 +0 -1: profile dùng stats false/true và giữ nguyên PENDING
+[API] -> GET /users/2
+[API] <- 200 /users/2
+00:00 +0 -2: profile dùng stats false/true và giữ nguyên PENDING [E]
+  Expected: <false>
+    Actual: <true>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/features/follow_direction_test.dart 126:11     main.<fn>
+
+00:00 +0 -2: profile dùng stats true/false và giữ nguyên PENDING
+[API] -> GET /users/2
+[API] <- 200 /users/2
+00:00 +0 -3: profile dùng stats true/false và giữ nguyên PENDING [E]
+  Expected: <true>
+    Actual: <false>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/features/follow_direction_test.dart 126:11     main.<fn>
+
+00:00 +0 -3: profile dùng stats true/true và giữ nguyên PENDING
+[API] -> GET /users/2
+[API] <- 200 /users/2
+00:00 +0 -4: profile dùng stats true/true và giữ nguyên PENDING [E]
+  Expected: ['GET /users/2', 'GET /users/2/relationship-stats']
+    Actual: MappedListIterable<RequestOptions, String>:['GET /users/2']
+     Which: at location [1] is MappedListIterable<RequestOptions, String>:['GET /users/2'] which shorter than expected
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/features/follow_direction_test.dart 130:11     main.<fn>
+
+00:00 +0 -4: Some tests failed.

@@ -1,0 +1,13 @@
+# QH-QA-017 — retest follow direction — 2026-12-01
+
+- **Kết quả local synthetic:** **FAIL / mismatch tái hiện** trên source QA SHA `5a1c1c76908aa6d51028b0ff5a10fb540f307d1d` (sau merge main `2692eee1b9d5cf26005da3c9b3e826ffd07e117d`). **API thật và native: BLOCKED** — không có fixture/tài khoản Sơn/Nam hoặc credential được cấp trong lượt này. Không gửi request tới backend.
+- **Môi trường:** Linux x86_64; Flutter 3.41.6 stable / Dart 3.11.4; Flutter test binding; Dio fake adapter trả profile flags cố ý đảo ngược và stats `following/followed_by` tổng hợp; pending request vẫn được giữ nguyên. Không API host/thiết bị.
+- **Source/test:** app code không sửa. Dùng archive source đúng SHA trong ignored `qa-artifacts/2026-12-01/follow-direction/source`; scratch test lấy từ `b7756d7:test/features/follow_direction_test.dart`, SHA-256 `486c22926453d97b36f8f497286201193719cfaf28657e46d24d709070357213`. Regression file chỉ nằm trong source archive, không thay test tracked.
+
+## Thực thi và quan sát
+
+1. Command: `dart --disable-dart-dev flutter_tools.snapshot test test/features/follow_direction_test.dart --no-pub --plain-name 'profile dùng stats'` — **exit 1**, 4/4 test case thất bại. Fake API cung cấp cặp stats đối nghịch với profile, nhưng client chỉ gọi `GET /users/2`, không gọi `GET /users/2/relationship-stats`. Với stats `following=false, followed_by=true`, model nhận `isFollowing=true` (mong đợi false); với `following=true, followed_by=false`, model nhận `isFollowing=false` (mong đợi true). Các cặp đồng nhất cũng thất bại vì thiếu request stats. Log đã lưu tại [repository-test.txt](../evidence/2026-12-01/follow-direction/repository-test.txt).
+2. Command: cùng Flutter snapshot và file, `--plain-name 'UI chiều'` — **exit 1**, cả hai widget assertion không tìm thấy label kỳ vọng (`Theo dõi` / `Đang theo dõi`). Vì UI test harness không cho label kiểm chứng được, không kết luận UI label/action đã được quan sát; bằng chứng FAIL ở trên chỉ xác nhận đường dữ liệu repository.
+3. Backend/native: **BLOCKED / NOT RUN**, do không có credential/fixture authorized. Báo cáo API ngày 2026-11-29 đã ghi nhận mismatch thật giữa `is_following/is_followed` và stats; bằng chứng lịch sử [student API report](2026-11-29-student-api-remaining.md) giữ trạng thái tách biệt và không được xem là retest hôm nay.
+
+**Phạm vi kết luận:** local synthetic regression xác nhận client trên SHA này không lấy stats làm nguồn hai chiều follow trong `UserRepository.getUser`; giữ pending trong fake profile không bị mutation. Chưa xác nhận API thật, hành động UI, hay native sau merge. Không cập nhật trạng thái tracker trong lượt này.
