@@ -8,6 +8,7 @@ import '../core/firebase/firebase_installation_service.dart';
 import '../core/services/device_service.dart';
 import '../core/firebase/firebase_fid_sync_service.dart';
 import '../core/firebase/firebase_messaging_service.dart';
+import '../core/firebase/firebase_messaging_gateway.dart';
 import '../core/services/post_events.dart';
 import '../core/services/social_events.dart';
 import '../core/services/chat_realtime.dart';
@@ -54,6 +55,7 @@ Future<void> setupLocator({
   String? apiBaseUrl,
   String? chatWebSocketUrl,
   SharedPreferences? preferences,
+  bool firebaseMessagingEnabled = true,
 }) async {
   // ---- Storage ----
   final prefs = preferences ?? await SharedPreferences.getInstance();
@@ -92,7 +94,11 @@ Future<void> setupLocator({
     dispose: (value) => value.dispose(),
   );
   getIt.registerLazySingleton<FirebaseMessagingService>(
-    () => FirebaseMessagingService(),
+    () => FirebaseMessagingService(
+      messaging: firebaseMessagingEnabled
+          ? null
+          : DisabledFirebaseMessagingGateway(),
+    ),
     dispose: (value) => value.dispose(),
   );
   getIt.registerLazySingleton<ApiClient>(

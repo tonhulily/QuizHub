@@ -47,6 +47,7 @@ Future<void> main() async {
     httpAdapter: backend,
     chatRealtime: backend.chat.realtime,
     blockStorageScope: 'preview',
+    firebaseMessagingEnabled: firebaseInitialized,
   );
   if (firebaseInitialized) {
     // Chỉ khởi tạo FCM client, không đồng bộ FID với backend thật.
