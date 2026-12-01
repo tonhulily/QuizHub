@@ -137,46 +137,50 @@ class _StateLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final iconSize = compact ? 32.0 : 42.0;
-    return Center(
-      child: SingleChildScrollView(
-        primary: false,
-        child: Padding(
-          padding: EdgeInsets.all(compact ? 16 : 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: EdgeInsets.all(compact ? 14 : 20),
-                decoration: BoxDecoration(
-                  color: iconBackground,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: iconSize, color: iconColor),
-              ),
-              SizedBox(height: compact ? 12 : 20),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-              ),
-              if (message != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  message!,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-              if (action != null) ...[
-                SizedBox(height: compact ? 12 : 20),
-                action!,
-              ],
-            ],
+    final content = Padding(
+      padding: EdgeInsets.all(compact ? 16 : 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: EdgeInsets.all(compact ? 14 : 20),
+            decoration: BoxDecoration(
+              color: iconBackground,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: iconSize, color: iconColor),
           ),
-        ),
+          SizedBox(height: compact ? 12 : 20),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
+          ),
+          if (message != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              message!,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          if (action != null) ...[SizedBox(height: compact ? 12 : 20), action!],
+        ],
       ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedHeight) return Center(child: content);
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(child: content),
+          ),
+        );
+      },
     );
   }
 }

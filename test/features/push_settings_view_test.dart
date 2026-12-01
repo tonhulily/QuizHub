@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quizhub/core/design_system/app_theme.dart';
 import 'package:get_it/get_it.dart';
 import 'package:quizhub/data/models/push_settings.dart';
 import 'package:quizhub/data/repositories/push_settings_repository.dart';
@@ -39,6 +40,7 @@ Future<void> _open(WidgetTester tester, PushSettings settings) async {
   getIt.registerSingleton<PushSettingsRepository>(_Repo(settings));
   await tester.pumpWidget(
     MaterialApp(
+      theme: AppTheme.lightTheme,
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(

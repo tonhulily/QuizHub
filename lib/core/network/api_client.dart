@@ -220,6 +220,18 @@ class ApiClient {
           // Location (giữ nguyên method + body). FormData đã finalize nên
           // không gửi lại được.
           final next = _redirectTarget(e);
+          // Không gửi lại Authorization + body sang origin khác (server hoặc
+          // proxy bị cấu hình sai / bị chiếm có thể dẫn token đi nơi khác).
+          if (next != null &&
+              !_isSameOrigin(e.requestOptions.uri, Uri.parse(next))) {
+            debugPrint('[API] blocked cross-origin redirect -> $next');
+            throw const ApiException(
+              type: ApiErrorType.server,
+              message:
+                  'Máy chủ chuyển hướng tới địa chỉ không an toàn nên yêu cầu '
+                  'đã bị chặn. Vui lòng thử lại sau.',
+            );
+          }
           if (next != null && hops >= _maxRedirects) {
             // Server cứ chuyển hướng mãi (thường do 1 node/proxy cấu hình sai)
             throw const ApiException(
@@ -258,6 +270,15 @@ class ApiClient {
     final location = res!.headers.value('location');
     if (location == null || location.isEmpty) return null;
     return res.requestOptions.uri.resolve(location).toString();
+  }
+  
+  bool _isSameOrigin(Uri from, Uri to) {
+    if (from.host != to.host) return false;
+    if (from.scheme == to.scheme) return from.port == to.port;
+    return from.scheme == 'http' &&
+        to.scheme == 'https' &&
+        to.port == 443 &&
+        from.port == 80;
   }
 
   Map<String, dynamic>? _cleanQuery(Map<String, dynamic>? query) {

@@ -264,4 +264,197 @@ void main() {
     expect(expired.length, 1);
     expect(tokens.hasTokens, false);
   });
+
+  test(
+    'blocks a redirect to another origin (no Authorization/body leak)',
+    () async {
+      final adapter = FakeAdapter(
+        (o, _) => ResponseBody.fromString(
+          '',
+          308,
+          headers: {
+            'location': ['https://other.test/capture'],
+          },
+        ),
+      );
+      final api = ApiClient(
+        tokens: MemoryTokens(access: 'dummy-access', refresh: 'r'),
+        events: SessionEvents(),
+        baseUrl: 'https://api.test/api/v1',
+        adapter: adapter,
+      );
+
+      await expectLater(
+        api.post<void>(
+          '/posts',
+          body: {'marker': 'dummy-body'},
+          parser: (_) {},
+        ),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.type,
+            'type',
+            ApiErrorType.server,
+          ),
+        ),
+      );
+      expect(adapter.calls.length, 1);
+      expect(adapter.calls.single.uri.host, 'api.test');
+      expect(adapter.calls.any((c) => c.uri.host == 'other.test'), false);
+    },
+  );
+
+  test('still follows a same-host http -> https upgrade redirect', () async {
+    final adapter = FakeAdapter((o, i) {
+      if (i == 1) {
+        return ResponseBody.fromString(
+          '',
+          308,
+          headers: {
+            'location': ['https://api.test/api/v1/ping'],
+          },
+        );
+      }
+      return json(200, {'code': '0000', 'message': 'ok', 'data': 'pong'});
+    });
+    final api = ApiClient(
+      tokens: MemoryTokens(),
+      events: SessionEvents(),
+      baseUrl: 'http://api.test/api/v1',
+      adapter: adapter,
+    );
+
+    final res = await api.get<String>('/ping', parser: (d) => d as String);
+    expect(res, 'pong');
+    expect(adapter.calls.length, 2);
+  });
+
+  test(
+    'requests waiting on a refresh that times out all get noConnection',
+    () async {
+      final tokens = MemoryTokens(access: 'old', refresh: 'rt');
+      final events = SessionEvents();
+      var expired = 0;
+      events.onSessionExpired.listen((_) => expired++);
+
+      final adapter = FakeAdapter((o, i) {
+        if (o.path == '/auth/refresh') {
+          throw DioException(
+            requestOptions: o,
+            type: DioExceptionType.connectionTimeout,
+          );
+        }
+        return json(401, {'code': '9998', 'message': 'expired', 'data': null});
+      });
+      final api = ApiClient(tokens: tokens, events: events, adapter: adapter);
+      final results = await Future.wait([
+        api
+            .get<void>('/a', parser: (_) {})
+            .then<Object?>((_) => null)
+            .catchError((Object e) => e),
+        api
+            .get<void>('/b', parser: (_) {})
+            .then<Object?>((_) => null)
+            .catchError((Object e) => e),
+      ]);
+
+      for (final r in results) {
+        expect(r, isA<ApiException>());
+        expect((r as ApiException).type, ApiErrorType.noConnection);
+      }
+      expect(adapter.calls.where((c) => c.path == '/auth/refresh').length, 1);
+      expect(tokens.accessToken, 'old');
+      await Future<void>.delayed(Duration.zero);
+      expect(expired, 0);
+    },
+  );
+
+  test('follows a relative Location on the same origin', () async {
+    final adapter = FakeAdapter((o, i) {
+      if (i == 1) {
+        return ResponseBody.fromString(
+          '',
+          308,
+          headers: {
+            'location': ['/api/v1/ping'],
+          },
+        );
+      }
+      return json(200, {'code': '0000', 'message': 'ok', 'data': 'pong'});
+    });
+    final api = ApiClient(
+      tokens: MemoryTokens(),
+      events: SessionEvents(),
+      baseUrl: 'https://api.test/api/v1',
+      adapter: adapter,
+    );
+
+    expect(await api.get<String>('/ping', parser: (d) => d as String), 'pong');
+    expect(adapter.calls.length, 2);
+    expect(adapter.calls.last.uri.host, 'api.test');
+  });
+
+  for (final c in {
+    'https -> http downgrade on the same host': 'http://api.test/api/v1/ping',
+    'a different port on the same host': 'https://api.test:8443/api/v1/ping',
+    'a sibling subdomain': 'https://evil.api.test/api/v1/ping',
+  }.entries) {
+    test('blocks a redirect with ${c.key}', () async {
+      final adapter = FakeAdapter(
+        (o, _) => ResponseBody.fromString(
+          '',
+          307,
+          headers: {
+            'location': [c.value],
+          },
+        ),
+      );
+      final api = ApiClient(
+        tokens: MemoryTokens(access: 'dummy-access', refresh: 'r'),
+        events: SessionEvents(),
+        baseUrl: 'https://api.test/api/v1',
+        adapter: adapter,
+      );
+
+      await expectLater(
+        api.put<void>('/ping', body: {'k': 'dummy-body'}, parser: (_) {}),
+        throwsA(isA<ApiException>()),
+      );
+      expect(adapter.calls.length, 1); // không gửi lại request nào
+    });
+  }
+
+  test('two requests waiting on a rejected refresh both get unauthorized, '
+      'session expires once', () async {
+    final tokens = MemoryTokens(access: 'old', refresh: 'bad');
+    final events = SessionEvents();
+    var expired = 0;
+    events.onSessionExpired.listen((_) => expired++);
+    final adapter = FakeAdapter((o, i) {
+      if (o.path == '/auth/refresh') {
+        return json(401, {'code': '9998', 'message': 'bad', 'data': null});
+      }
+      return json(401, {'code': '9998', 'message': 'expired', 'data': null});
+    });
+    final api = ApiClient(tokens: tokens, events: events, adapter: adapter);
+    final results = await Future.wait([
+      api
+          .get<void>('/a', parser: (_) {})
+          .then<Object?>((_) => null)
+          .catchError((Object e) => e),
+      api
+          .get<void>('/b', parser: (_) {})
+          .then<Object?>((_) => null)
+          .catchError((Object e) => e),
+    ]);
+
+    for (final r in results) {
+      expect(r, isA<ApiException>());
+      expect((r as ApiException).type, ApiErrorType.unauthorized);
+    }
+    expect(adapter.calls.where((c) => c.path == '/auth/refresh').length, 1);
+    expect(tokens.accessToken, isNull);
+    await Future<void>.delayed(Duration.zero);
+    expect(expired, 1);
+  });
 }

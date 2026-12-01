@@ -23,7 +23,7 @@ class AuthInterceptor extends Interceptor {
   final TokenStorage _tokens;
   final SessionEvents _events;
 
-  Future<bool>? _refreshing;
+  Future<_RefreshResult>? _refreshing;
 
   AuthInterceptor({
     required Dio dio,
@@ -107,12 +107,9 @@ class AuthInterceptor extends Interceptor {
 
   Future<_RefreshResult> _refreshOnce() async {
     final inflight = _refreshing;
-    if (inflight != null) {
-      final ok = await inflight;
-      return ok ? _RefreshResult.success : _RefreshResult.invalid;
-    }
+    if (inflight != null) return inflight;
 
-    final completer = Completer<bool>();
+    final completer = Completer<_RefreshResult>();
     _refreshing = completer.future;
     var result = _RefreshResult.invalid;
     try {
@@ -151,7 +148,7 @@ class AuthInterceptor extends Interceptor {
       await _tokens.clear();
       _events.notifySessionExpired();
     }
-    completer.complete(result == _RefreshResult.success);
+    completer.complete(result);
     _refreshing = null;
     return result;
   }
