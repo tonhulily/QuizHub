@@ -557,6 +557,8 @@ class ChatDemoServer {
         },
         'relationship_with_me': {
           'blocked': owner != target && _blocked(owner, target),
+          'following': false,
+          'followed_by': false,
         },
       };
     }

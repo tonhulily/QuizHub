@@ -10,6 +10,24 @@
 Bản xem trước: `flutter run -d <device-id> -t lib/main_preview.dart`.
 Chặn hoặc theo dõi một tài khoản mẫu từ hồ sơ để tạo dữ liệu cho các danh sách.
 
+## QH-QA-017: chiều theo dõi trên hồ sơ
+
+- FE tải `GET /users/{id}/relationship-stats` cùng hồ sơ: dùng
+  `relationship_with_me.following` cho trạng thái mình theo dõi họ,
+  `followed_by` cho họ theo dõi mình. Giữ nguyên `is_friend` và
+  `friend_request_status` của profile, không đảo toàn bộ trường quan hệ.
+- Chờ xác nhận stats trước khi hiện hồ sơ/nút; stats lỗi hoặc thiếu boolean thì
+  trang hồ sơ hiện lỗi và Thử lại, không suy đoán trạng thái từ response profile.
+- Tái kiểm tra cả hai chiều của cặp QA: Sơn xem Nam phải là Theo dõi;
+  Nam xem Sơn phải là Đang theo dõi theo baseline đã ghi nhận. Chỉ đọc và so sánh
+  với toàn bộ following list; giữ pending Nam→Sơn. Không dùng cặp QA để thử ghi quan hệ.
+- Trên tài khoản test được phép thay đổi: Theo dõi gọi POST, Đang theo dõi gọi DELETE;
+  lỗi thao tác giữ nhãn cũ. Kéo làm mới/mở lại hồ sơ phải lấy stats mới.
+- Hồi quy local: `flutter test --no-pub test/features/follow_direction_test.dart`.
+  Đây là fake API/widget test, chưa phải native/live retest của QH-QA-017.
+- Thay đổi FE này không sửa invariant của API: backend vẫn cần làm cho
+  `/users/{id}.relationships` nhất quán với stats và following list.
+
 ## Chặn xuyên các màn FE
 
 1. Mở bài/hồ sơ/chat của một người, gõ một đoạn tin nháp rồi quay về. Từ hồ sơ, chọn Chặn.

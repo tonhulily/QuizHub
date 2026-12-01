@@ -253,12 +253,16 @@ class _ConversationsViewState extends State<ConversationsView>
                   DesignTokens.spacingMD,
                   DesignTokens.spacingSM,
                 ),
-                child: Row(
-                  children: [
-                    _filterChip('Tất cả', !_unreadOnly, false),
-                    const SizedBox(width: DesignTokens.spacingSM),
-                    _filterChip('Chưa đọc', _unreadOnly, true),
-                  ],
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(
+                    spacing: DesignTokens.spacingSM,
+                    runSpacing: DesignTokens.spacingSM,
+                    children: [
+                      _filterChip('Tất cả', !_unreadOnly, false),
+                      _filterChip('Chưa đọc', _unreadOnly, true),
+                    ],
+                  ),
                 ),
               ),
               ChatConnectionBanner(
@@ -326,10 +330,12 @@ class _ConversationsViewState extends State<ConversationsView>
                                   if (items.isEmpty &&
                                       !state.loadingMore &&
                                       !state.refreshing)
-                                    SizedBox(
-                                      height:
-                                          MediaQuery.sizeOf(context).height *
-                                          .42,
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight:
+                                            MediaQuery.sizeOf(context).height *
+                                            .42,
+                                      ),
                                       child: EmptyView(
                                         icon: _query.isNotEmpty
                                             ? AppIcons.search

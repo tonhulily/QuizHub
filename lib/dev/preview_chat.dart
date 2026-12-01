@@ -13,6 +13,8 @@ class PreviewChat {
   final Map<String, dynamic> Function(int) person;
   final Map<String, dynamic> me;
   final bool Function(int) isBlocked;
+  final bool Function(int)? isFollowing;
+  final bool Function(int)? isFollowed;
   final SharedPreferences? preferences;
 
   /// Chỉ bật trong fixture kiểm tra typing/read; app preview không tự trả lời.
@@ -27,6 +29,8 @@ class PreviewChat {
     required this.person,
     required this.me,
     required this.isBlocked,
+    this.isFollowing,
+    this.isFollowed,
     this.preferences,
     this.autoReply = false,
   }) {
@@ -280,7 +284,11 @@ class PreviewChat {
           'followers_count': 9,
           'following_count': 12,
         },
-        'relationship_with_me': {'blocked': isBlocked(id)},
+        'relationship_with_me': {
+          'blocked': isBlocked(id),
+          'following': isFollowing?.call(id) ?? false,
+          'followed_by': isFollowed?.call(id) ?? false,
+        },
       };
     }
     if (path == '/conversations' && method == 'GET') {

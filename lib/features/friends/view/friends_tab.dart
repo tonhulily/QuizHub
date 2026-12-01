@@ -514,8 +514,10 @@ class _Message extends StatelessWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.5,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.sizeOf(context).height * 0.5,
+          ),
           child: EmptyView(
             icon: icon,
             title: title,
