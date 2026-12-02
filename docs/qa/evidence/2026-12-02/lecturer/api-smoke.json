@@ -1,0 +1,580 @@
+{
+  "classification": "real live API read-only lecturer smoke; not whole acceptance",
+  "tested_sha": "9a3f2d7100a635a43aa48c434fa92192b67b98b6",
+  "api_host": "snsqb.duckdns.org",
+  "timestamp_utc": "2026-12-02T14:34:01.621569+00:00",
+  "accounts": [
+    "lecturer01",
+    "lecturer02",
+    "lecturer03",
+    "lecturer04",
+    "lecturer05"
+  ],
+  "results": [
+    {
+      "alias": "lecturer01",
+      "login": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000",
+        "shape": "object",
+        "keys": [
+          "access_token",
+          "account_state",
+          "avatar_url",
+          "cover_url",
+          "frame_url",
+          "profile_completed",
+          "refresh_token",
+          "role",
+          "token_type",
+          "user_id",
+          "username",
+          "verified"
+        ]
+      },
+      "role": "LECTURER",
+      "reads": {
+        "AUTH-ME": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "gender",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        },
+        "LECT-CLASSES": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 3
+        },
+        "LECT-CLASS-DETAILS": [
+          {
+            "detail": {
+              "http_status": 200,
+              "success_envelope": true,
+              "business_code": "1000",
+              "shape": "object",
+              "keys": [
+                "active_semester",
+                "class_code",
+                "course_class_id",
+                "created_at",
+                "lecturer_id",
+                "lecturer_name",
+                "semester_id",
+                "semester_name",
+                "subject_code",
+                "subject_id",
+                "subject_name",
+                "total_students"
+              ]
+            },
+            "roster_count": null
+          },
+          {
+            "detail": {
+              "http_status": 200,
+              "success_envelope": true,
+              "business_code": "1000",
+              "shape": "object",
+              "keys": [
+                "active_semester",
+                "class_code",
+                "course_class_id",
+                "created_at",
+                "lecturer_id",
+                "lecturer_name",
+                "semester_id",
+                "semester_name",
+                "subject_code",
+                "subject_id",
+                "subject_name",
+                "total_students"
+              ]
+            },
+            "roster_count": null
+          },
+          {
+            "detail": {
+              "http_status": 200,
+              "success_envelope": true,
+              "business_code": "1000",
+              "shape": "object",
+              "keys": [
+                "active_semester",
+                "class_code",
+                "course_class_id",
+                "created_at",
+                "lecturer_id",
+                "lecturer_name",
+                "semester_id",
+                "semester_name",
+                "subject_code",
+                "subject_id",
+                "subject_name",
+                "total_students"
+              ]
+            },
+            "roster_count": null
+          }
+        ],
+        "LECT-PENDING": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "EXAMS-MINE": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "SUBJECTS": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 2
+        }
+      },
+      "logout": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000"
+      }
+    },
+    {
+      "alias": "lecturer02",
+      "login": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000",
+        "shape": "object",
+        "keys": [
+          "access_token",
+          "account_state",
+          "avatar_url",
+          "cover_url",
+          "frame_url",
+          "profile_completed",
+          "refresh_token",
+          "role",
+          "token_type",
+          "user_id",
+          "username",
+          "verified"
+        ]
+      },
+      "role": "LECTURER",
+      "reads": {
+        "AUTH-ME": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "gender",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        },
+        "LECT-CLASSES": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 2
+        },
+        "LECT-CLASS-DETAILS": [
+          {
+            "detail": {
+              "http_status": 200,
+              "success_envelope": true,
+              "business_code": "1000",
+              "shape": "object",
+              "keys": [
+                "active_semester",
+                "class_code",
+                "course_class_id",
+                "created_at",
+                "lecturer_id",
+                "lecturer_name",
+                "semester_id",
+                "semester_name",
+                "subject_code",
+                "subject_id",
+                "subject_name",
+                "total_students"
+              ]
+            },
+            "roster_count": null
+          },
+          {
+            "detail": {
+              "http_status": 200,
+              "success_envelope": true,
+              "business_code": "1000",
+              "shape": "object",
+              "keys": [
+                "active_semester",
+                "class_code",
+                "course_class_id",
+                "created_at",
+                "lecturer_id",
+                "lecturer_name",
+                "semester_id",
+                "semester_name",
+                "subject_code",
+                "subject_id",
+                "subject_name",
+                "total_students"
+              ]
+            },
+            "roster_count": null
+          }
+        ],
+        "LECT-PENDING": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "EXAMS-MINE": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "SUBJECTS": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 2
+        }
+      },
+      "logout": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000"
+      }
+    },
+    {
+      "alias": "lecturer03",
+      "login": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000",
+        "shape": "object",
+        "keys": [
+          "access_token",
+          "account_state",
+          "avatar_url",
+          "cover_url",
+          "frame_url",
+          "profile_completed",
+          "refresh_token",
+          "role",
+          "token_type",
+          "user_id",
+          "username",
+          "verified"
+        ]
+      },
+      "role": "LECTURER",
+      "reads": {
+        "AUTH-ME": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "gender",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        },
+        "LECT-CLASSES": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 0
+        },
+        "LECT-CLASS-DETAILS": [],
+        "LECT-PENDING": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "EXAMS-MINE": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "SUBJECTS": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 2
+        }
+      },
+      "logout": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000"
+      }
+    },
+    {
+      "alias": "lecturer04",
+      "login": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000",
+        "shape": "object",
+        "keys": [
+          "access_token",
+          "account_state",
+          "avatar_url",
+          "cover_url",
+          "frame_url",
+          "profile_completed",
+          "refresh_token",
+          "role",
+          "token_type",
+          "user_id",
+          "username",
+          "verified"
+        ]
+      },
+      "role": "LECTURER",
+      "reads": {
+        "AUTH-ME": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "gender",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        },
+        "LECT-CLASSES": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 0
+        },
+        "LECT-CLASS-DETAILS": [],
+        "LECT-PENDING": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "EXAMS-MINE": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "SUBJECTS": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 2
+        }
+      },
+      "logout": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000"
+      }
+    },
+    {
+      "alias": "lecturer05",
+      "login": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000",
+        "shape": "object",
+        "keys": [
+          "access_token",
+          "account_state",
+          "avatar_url",
+          "cover_url",
+          "frame_url",
+          "profile_completed",
+          "refresh_token",
+          "role",
+          "token_type",
+          "user_id",
+          "username",
+          "verified"
+        ]
+      },
+      "role": "LECTURER",
+      "reads": {
+        "AUTH-ME": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "object",
+          "keys": [
+            "avatar_url",
+            "badges_count",
+            "bio",
+            "class_name",
+            "cover_url",
+            "created_at",
+            "email",
+            "followers_count",
+            "following_count",
+            "frame_url",
+            "friends_count",
+            "full_name",
+            "gamification_points",
+            "gender",
+            "hidden_chat_pin_configured",
+            "major",
+            "profile_completed",
+            "role",
+            "school_faculty",
+            "student_lecturer_code",
+            "timezone",
+            "total_proposed_questions",
+            "user_id",
+            "verified"
+          ]
+        },
+        "LECT-CLASSES": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 0
+        },
+        "LECT-CLASS-DETAILS": [],
+        "LECT-PENDING": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "EXAMS-MINE": {
+          "http_status": 404,
+          "success_envelope": false,
+          "business_code": "1012"
+        },
+        "SUBJECTS": {
+          "http_status": 200,
+          "success_envelope": true,
+          "business_code": "1000",
+          "shape": "array",
+          "count": 2
+        }
+      },
+      "logout": {
+        "http_status": 200,
+        "success_envelope": true,
+        "business_code": "1000"
+      }
+    }
+  ],
+  "api_base_url": "https://snsqb.duckdns.org/api/v1",
+  "run": {
+    "command": "python3 qa-artifacts/2026-12-02-lecturer-api/readonly_probe.py",
+    "exit_code": 0,
+    "runtime": "Python 3.12.3, standard library urllib/json",
+    "completed_at_utc": "2026-12-02T14:34:01.621569+00:00",
+    "input": "five supplied QA lecturer emails and shared password entered via TTY; password hidden; credentials not retained"
+  }
+}

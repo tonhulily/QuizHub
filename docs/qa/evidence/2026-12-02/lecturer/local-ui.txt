@@ -1,0 +1,21 @@
+Lecturer local UI/widget evidence — 2026-12-02
+
+Source branch `qa/khanhson2005`, tested SHA `9a3f2d7100a635a43aa48c434fa92192b67b98b6`.
+
+Environment used Flutter 3.41.6 stable, Dart 3.11.4, Linux x86_64 / WSL. Tests use local widget fixtures and fake repositories. No live API, credentials, or device were used. This focused suite does not establish native acceptance.
+
+The command uses task-local XDG paths and skips package resolution.
+`XDG_CONFIG_HOME="$PWD/qa-artifacts/2026-12-02-lecturer-native/xdg-config-3416-batch" XDG_CACHE_HOME="$PWD/qa-artifacts/2026-12-02-lecturer-native/xdg-cache-3416-batch" PUB_CACHE="$PWD/.qa-tools/pub-cache" CI=true FLUTTER_SUPPRESS_ANALYTICS=true FLUTTER_SKIP_UPDATE_CHECK=true timeout 240s ./.qa-tools/flutter/bin/flutter test --no-pub --reporter expanded test/features/question_bank_ui_test.dart test/features/exam_ui_test.dart test/qa/exam_export_regression_test.dart`
+
+Result exit 0 with 41/41 tests passed. Observed passing case titles follow.
+- `màn hình luyện tập: nguồn câu hỏi ẩn với lecturer`
+- `màn hình form: báo cho sinh viên giảng viên không thấy nguồn`
+- `màn hình đề của tôi: lọc theo môn mình dạy`
+- `màn hình chi tiết đề: giảng viên có nút AI gợi ý`
+- `export launcher PlatformException shows feedback without escaping`
+
+The test files also exercised question-bank practice/form flows, exam generation and preview, and export error handling with fakes. Full console log is ignored at `qa-artifacts/2026-12-02-lecturer-native/lecturer-ui-batch-3416.log`.
+
+Environment qualification
+- Read-only ADB command `timeout 20s ./.qa-tools/android-sdk/platform-tools/adb devices -l` exited 0 with no device entries. No install, launch, or package change was performed. Native UI status remains NOT RUN.
+- Flutter 3.47.9 command `XDG_CONFIG_HOME="$PWD/qa-artifacts/2026-12-02-lecturer-native/xdg-config-3479" XDG_CACHE_HOME="$PWD/qa-artifacts/2026-12-02-lecturer-native/xdg-cache-3479" PUB_CACHE="$PWD/.qa-tools/pub-cache" CI=true FLUTTER_SUPPRESS_ANALYTICS=true FLUTTER_SKIP_UPDATE_CHECK=true timeout 180s ./.qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded test/features/exam_ui_test.dart` — exit 1 before tests. Resolved `flutter_test` lacks `FlutterView.displayCornerRadii` required by this SDK. Flutter 3.41.6 batch above is the completed local result.

@@ -1,0 +1,1478 @@
+{
+  "classification": "live lecturer API follow-up; identifiers, PII, content, URLs and tokens omitted",
+  "tested_sha": "9a3f2d7100a635a43aa48c434fa92192b67b98b6",
+  "timestamp_utc": "2026-12-02T14:38:04.428717+00:00",
+  "client_defaults_at_tested_sha": {
+    "exam_repository_limit": 10,
+    "my_submissions_limit": 10,
+    "search_limit": 10,
+    "practice_catalog_default": "server-defined / no client repo method",
+    "pending_route_query": "none on reviewable list call",
+    "client_exam_paths": [
+      "/exams/my-exams",
+      "/exams/{id}",
+      "/exams/{id}/export"
+    ],
+    "current_openapi_exam_paths": [
+      "/lecturer/exams/my-exams",
+      "/lecturer/exams/{examId}",
+      "/lecturer/exams/{examId}/export"
+    ]
+  },
+  "accounts": [
+    {
+      "alias": "lecturer01",
+      "role": "LECTURER",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/lecturer/course-classes/my-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 3,
+          "row_keys": [
+            "active_semester",
+            "class_code",
+            "course_class_id",
+            "created_at",
+            "lecturer_id",
+            "lecturer_name",
+            "semester_id",
+            "semester_name",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "total_students"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-enrolled-course-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": [],
+          "can_propose_count": 0,
+          "eligible_class_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-submissions?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "status_counts": {}
+        },
+        {
+          "method": "GET",
+          "path": "/subjects",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 2,
+          "row_keys": [
+            "code",
+            "name",
+            "subject_id"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/exams/my-exams?limit=10",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": [],
+          "default_query_limit": null,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/my-exams?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 3,
+          "row_keys": [
+            "created_at",
+            "download_url",
+            "exam_id",
+            "question_count",
+            "statistic",
+            "subject_name",
+            "title"
+          ],
+          "default_query_limit": 10,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/pending",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/sessions/reviewable",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 1,
+          "row_keys": [
+            "author",
+            "class_code",
+            "content",
+            "course_class_id",
+            "created_at",
+            "semester_id",
+            "semester_name",
+            "session_id",
+            "status",
+            "subject_code",
+            "subject_id",
+            "title",
+            "topic"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/question-bank/{subjectId}/summary",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "statistic",
+            "subject_id",
+            "topics",
+            "total_questions"
+          ],
+          "subject_from_own_taught_class": true
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/question-bank/{subjectId}/summary",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "statistic",
+            "subject_id",
+            "topics",
+            "total_questions"
+          ],
+          "subject_from_own_taught_class": true
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=SESSION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=QUESTION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/practice-catalog?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 10,
+          "row_keys": [
+            "comment_count",
+            "content",
+            "created_at",
+            "my_reaction",
+            "question_counts",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_name",
+            "title"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/{sessionId}/questions",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "content",
+            "created_at",
+            "my_reaction",
+            "questions",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "title",
+            "total_questions"
+          ],
+          "data_count": 3,
+          "catalog_session": true,
+          "question_count": 3
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/statistics",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "correct_rate",
+            "option_distribution",
+            "rating_summary",
+            "total_answer"
+          ],
+          "catalog_question": true
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/ratings?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "catalog_question": true
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true
+        }
+      ],
+      "fixture_disposition": {
+        "qa_exam_fixture_count": 0,
+        "proposal": "not run: no enrolled class explicitly reported can_propose=true",
+        "review_detail": "not opened; may change proposal state"
+      },
+      "route_disposition": {
+        "old_exam_route_called": true,
+        "current_exam_route_called": true,
+        "old_pending_constant_called": true,
+        "current_reviewable_route_called": true,
+        "exam_list_query": "limit=10",
+        "reviewable_query": "(none)",
+        "client_source_exam_route": "/exams/my-exams",
+        "current_openapi_exam_route": "/lecturer/exams/my-exams"
+      }
+    },
+    {
+      "alias": "lecturer02",
+      "role": "LECTURER",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/lecturer/course-classes/my-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 2,
+          "row_keys": [
+            "active_semester",
+            "class_code",
+            "course_class_id",
+            "created_at",
+            "lecturer_id",
+            "lecturer_name",
+            "semester_id",
+            "semester_name",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "total_students"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-enrolled-course-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": [],
+          "can_propose_count": 0,
+          "eligible_class_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-submissions?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "status_counts": {}
+        },
+        {
+          "method": "GET",
+          "path": "/subjects",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 2,
+          "row_keys": [
+            "code",
+            "name",
+            "subject_id"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/exams/my-exams?limit=10",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": [],
+          "default_query_limit": null,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/my-exams?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 2,
+          "row_keys": [
+            "created_at",
+            "download_url",
+            "exam_id",
+            "question_count",
+            "statistic",
+            "subject_name",
+            "title"
+          ],
+          "default_query_limit": 10,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/pending",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/sessions/reviewable",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 2,
+          "row_keys": [
+            "author",
+            "class_code",
+            "content",
+            "course_class_id",
+            "created_at",
+            "semester_id",
+            "semester_name",
+            "session_id",
+            "status",
+            "subject_code",
+            "subject_id",
+            "title",
+            "topic"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/question-bank/{subjectId}/summary",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "statistic",
+            "subject_id",
+            "topics",
+            "total_questions"
+          ],
+          "subject_from_own_taught_class": true
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/question-bank/{subjectId}/summary",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "statistic",
+            "subject_id",
+            "topics",
+            "total_questions"
+          ],
+          "subject_from_own_taught_class": true
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=SESSION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=QUESTION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/practice-catalog?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 10,
+          "row_keys": [
+            "comment_count",
+            "content",
+            "created_at",
+            "my_reaction",
+            "question_counts",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_name",
+            "title"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/{sessionId}/questions",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "content",
+            "created_at",
+            "my_reaction",
+            "questions",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "title",
+            "total_questions"
+          ],
+          "data_count": 3,
+          "catalog_session": true,
+          "question_count": 3
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/statistics",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "correct_rate",
+            "option_distribution",
+            "rating_summary",
+            "total_answer"
+          ],
+          "catalog_question": true
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/ratings?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "catalog_question": true
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true
+        }
+      ],
+      "fixture_disposition": {
+        "qa_exam_fixture_count": 0,
+        "proposal": "not run: no enrolled class explicitly reported can_propose=true",
+        "review_detail": "not opened; may change proposal state"
+      },
+      "route_disposition": {
+        "old_exam_route_called": true,
+        "current_exam_route_called": true,
+        "old_pending_constant_called": true,
+        "current_reviewable_route_called": true,
+        "exam_list_query": "limit=10",
+        "reviewable_query": "(none)",
+        "client_source_exam_route": "/exams/my-exams",
+        "current_openapi_exam_route": "/lecturer/exams/my-exams"
+      }
+    },
+    {
+      "alias": "lecturer03",
+      "role": "LECTURER",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/lecturer/course-classes/my-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-enrolled-course-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": [],
+          "can_propose_count": 0,
+          "eligible_class_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-submissions?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "status_counts": {}
+        },
+        {
+          "method": "GET",
+          "path": "/subjects",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 2,
+          "row_keys": [
+            "code",
+            "name",
+            "subject_id"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/exams/my-exams?limit=10",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": [],
+          "default_query_limit": null,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/my-exams?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "default_query_limit": 10,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/pending",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/sessions/reviewable",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=SESSION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=QUESTION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/practice-catalog?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 10,
+          "row_keys": [
+            "comment_count",
+            "content",
+            "created_at",
+            "my_reaction",
+            "question_counts",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_name",
+            "title"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/{sessionId}/questions",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "content",
+            "created_at",
+            "my_reaction",
+            "questions",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "title",
+            "total_questions"
+          ],
+          "data_count": 3,
+          "catalog_session": true,
+          "question_count": 3
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/statistics",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "correct_rate",
+            "option_distribution",
+            "rating_summary",
+            "total_answer"
+          ],
+          "catalog_question": true
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/ratings?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "catalog_question": true
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true
+        }
+      ],
+      "fixture_disposition": {
+        "qa_exam_fixture_count": 0,
+        "proposal": "not run: no enrolled class explicitly reported can_propose=true",
+        "review_detail": "not opened; may change proposal state"
+      },
+      "route_disposition": {
+        "old_exam_route_called": true,
+        "current_exam_route_called": true,
+        "old_pending_constant_called": true,
+        "current_reviewable_route_called": true,
+        "exam_list_query": "limit=10",
+        "reviewable_query": "(none)",
+        "client_source_exam_route": "/exams/my-exams",
+        "current_openapi_exam_route": "/lecturer/exams/my-exams"
+      }
+    },
+    {
+      "alias": "lecturer04",
+      "role": "LECTURER",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/lecturer/course-classes/my-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-enrolled-course-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": [],
+          "can_propose_count": 0,
+          "eligible_class_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-submissions?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "status_counts": {}
+        },
+        {
+          "method": "GET",
+          "path": "/subjects",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 2,
+          "row_keys": [
+            "code",
+            "name",
+            "subject_id"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/exams/my-exams?limit=10",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": [],
+          "default_query_limit": null,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/my-exams?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "default_query_limit": 10,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/pending",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/sessions/reviewable",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=SESSION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=QUESTION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/practice-catalog?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 10,
+          "row_keys": [
+            "comment_count",
+            "content",
+            "created_at",
+            "my_reaction",
+            "question_counts",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_name",
+            "title"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/{sessionId}/questions",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "content",
+            "created_at",
+            "my_reaction",
+            "questions",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "title",
+            "total_questions"
+          ],
+          "data_count": 3,
+          "catalog_session": true,
+          "question_count": 3
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/statistics",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "correct_rate",
+            "option_distribution",
+            "rating_summary",
+            "total_answer"
+          ],
+          "catalog_question": true
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/ratings?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "catalog_question": true
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true
+        }
+      ],
+      "fixture_disposition": {
+        "qa_exam_fixture_count": 0,
+        "proposal": "not run: no enrolled class explicitly reported can_propose=true",
+        "review_detail": "not opened; may change proposal state"
+      },
+      "route_disposition": {
+        "old_exam_route_called": true,
+        "current_exam_route_called": true,
+        "old_pending_constant_called": true,
+        "current_reviewable_route_called": true,
+        "exam_list_query": "limit=10",
+        "reviewable_query": "(none)",
+        "client_source_exam_route": "/exams/my-exams",
+        "current_openapi_exam_route": "/lecturer/exams/my-exams"
+      }
+    },
+    {
+      "alias": "lecturer05",
+      "role": "LECTURER",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/lecturer/course-classes/my-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-enrolled-course-classes",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 0,
+          "row_keys": [],
+          "can_propose_count": 0,
+          "eligible_class_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/my-submissions?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "status_counts": {}
+        },
+        {
+          "method": "GET",
+          "path": "/subjects",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_count": 2,
+          "row_keys": [
+            "code",
+            "name",
+            "subject_id"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/exams/my-exams?limit=10",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": [],
+          "default_query_limit": null,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/exams/my-exams?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": [],
+          "default_query_limit": 10,
+          "qa_fixture_count": 0
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/pending",
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/lecturer/sessions/reviewable",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=SESSION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/search?query=QA&type=QUESTION&limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination",
+            "total_hits"
+          ],
+          "data_count": 0,
+          "fixed_nonpersonal_query": true,
+          "row_keys": []
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/practice-catalog?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "contents",
+            "pagination"
+          ],
+          "data_count": 10,
+          "row_keys": [
+            "comment_count",
+            "content",
+            "created_at",
+            "my_reaction",
+            "question_counts",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_name",
+            "title"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sessions/{sessionId}/questions",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "content",
+            "created_at",
+            "my_reaction",
+            "questions",
+            "react_count",
+            "session_code",
+            "session_id",
+            "subject_code",
+            "subject_id",
+            "subject_name",
+            "title",
+            "total_questions"
+          ],
+          "data_count": 3,
+          "catalog_session": true,
+          "question_count": 3
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/statistics",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "correct_rate",
+            "option_distribution",
+            "rating_summary",
+            "total_answer"
+          ],
+          "catalog_question": true
+        },
+        {
+          "method": "GET",
+          "path": "/questions/{questionId}/ratings?limit=10",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "data_count": 0,
+          "catalog_question": true
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true
+        }
+      ],
+      "fixture_disposition": {
+        "qa_exam_fixture_count": 0,
+        "proposal": "not run: no enrolled class explicitly reported can_propose=true",
+        "review_detail": "not opened; may change proposal state"
+      },
+      "route_disposition": {
+        "old_exam_route_called": true,
+        "current_exam_route_called": true,
+        "old_pending_constant_called": true,
+        "current_reviewable_route_called": true,
+        "exam_list_query": "limit=10",
+        "reviewable_query": "(none)",
+        "client_source_exam_route": "/exams/my-exams",
+        "current_openapi_exam_route": "/lecturer/exams/my-exams"
+      }
+    }
+  ],
+  "run": {
+    "command": "python3 qa-artifacts/2026-12-02-lecturer-api/followup_probe.py",
+    "exit_code": 0,
+    "input": "five supplied QA lecturer emails and shared password via hidden TTY input; no credential values retained",
+    "runtime": "Python 3, stdlib urllib/json only; HTTPS live QA API",
+    "request_time_utc": "2026-12-02T14:38:04.428717+00:00"
+  },
+  "api_host": "snsqb.duckdns.org",
+  "openapi": {
+    "current_fetch_command": "inline Python urllib.request GET https://snsqb.duckdns.org/api/v1/docs/openapi.json (read-only)",
+    "current_fetch_exit_code": 0,
+    "current_http_status": 200,
+    "current_openapi_version": "3.1.0",
+    "current_path_count": 160,
+    "current_sha256": "4cc3e1747798bfc7a3c3aecdb7e14fa0416ea6f042f522f56cfe77cf415b4688",
+    "prior_snapshot": "qa-artifacts/2026-11-28/live-openapi.json",
+    "prior_snapshot_sha256": "e10d1c6555d61ab2d34daa5b90da84d1ce5661e61d981d7e8d29115511c25404",
+    "prior_openapi_version": "3.1.0",
+    "prior_path_count": 160,
+    "contract_observation": "Prior and current snapshots expose GET /lecturer/exams/my-exams and GET /lecturer/sessions/reviewable; neither exposes legacy GET /exams/my-exams or GET /sessions/pending. Current endpoint parameter schemas are recorded in api-smoke.json."
+  },
+  "commands": {
+    "probe": {
+      "command": "python3 qa-artifacts/2026-12-02-lecturer-api/followup_probe.py",
+      "exit_code": 0,
+      "input": "five supplied QA lecturer emails and shared password via hidden TTY input; no credential values retained",
+      "runtime": "Python 3, stdlib urllib/json only; HTTPS live QA API",
+      "request_time_utc": "2026-12-02T14:38:04.428717+00:00"
+    },
+    "openapi_fetch": {
+      "command": "Python stdlib urllib.request GET documented OpenAPI JSON; print status/hash/version/path and selected parameter schemas",
+      "exit_code": 0,
+      "http_status": 200
+    }
+  },
+  "not_run_dispositions": {
+    "exam_detail_export": "No own QA-labelled exam fixture returned by current exam list (zero across five lecturers); detail/export not requested. No exam was created because there is no delete route.",
+    "proposal_crud": "No enrolled class explicitly returned can_propose=true for any account; no proposal created.",
+    "review_detail": "Not opened because contract warns it may transition a proposal to REVIEWING.",
+    "exam_generation": "Not run; would create persistent exam and no delete route was documented.",
+    "charged_ai": "Not run; would call charged AI operations.",
+    "admin_academic": "Not run; all supplied accounts authenticated as LECTURER, no ADMIN fixture.",
+    "homework": "No homework/assignment flow surfaced in current app repositories or selected live API contract; not run."
+  },
+  "targeted_exam_comparison": {
+    "timestamp_utc": "2026-12-02T14:43:23.863800+00:00",
+    "command": "python3 - <<'PY' (inline probe; credentials entered via hidden TTY prompts)",
+    "exit_code": 0,
+    "api_base_url": "https://snsqb.duckdns.org/api/v1",
+    "account_alias": "lecturer01",
+    "role": "LECTURER",
+    "login": {
+      "http_status": 200,
+      "business_code": "1000",
+      "success_envelope": true,
+      "data_shape": "object",
+      "data_keys": [
+        "access_token",
+        "account_state",
+        "avatar_url",
+        "cover_url",
+        "frame_url",
+        "profile_completed",
+        "refresh_token",
+        "role",
+        "token_type",
+        "user_id",
+        "username",
+        "verified"
+      ]
+    },
+    "exam_list_limit": 20,
+    "checks": [
+      {
+        "case": "EXAM-LIST-OLD_CLIENT",
+        "method": "GET",
+        "path": "/exams/my-exams?limit=20",
+        "result": {
+          "http_status": 404,
+          "business_code": "1012",
+          "success_envelope": false
+        }
+      },
+      {
+        "case": "EXAM-LIST-CURRENT_CONTRACT",
+        "method": "GET",
+        "path": "/lecturer/exams/my-exams?limit=20",
+        "result": {
+          "http_status": 200,
+          "business_code": "1000",
+          "success_envelope": true,
+          "data_shape": "object",
+          "data_keys": [
+            "items",
+            "pagination"
+          ],
+          "count": 3
+        }
+      },
+      {
+        "http_status": 404,
+        "business_code": "1012",
+        "success_envelope": false,
+        "case": "EXAM-DETAIL-OLD_CLIENT",
+        "method": "GET",
+        "path": "/exams/{examId}",
+        "owned_by_account01": true
+      },
+      {
+        "http_status": 200,
+        "business_code": "1000",
+        "success_envelope": true,
+        "data_shape": "object",
+        "data_keys": [
+          "created_at",
+          "difficulty_matrix",
+          "exam_id",
+          "question_count",
+          "questions",
+          "statistic",
+          "subject_name",
+          "title",
+          "topic_matrix"
+        ],
+        "count": 20,
+        "case": "EXAM-DETAIL-CURRENT_CONTRACT",
+        "method": "GET",
+        "path": "/lecturer/exams/{examId}",
+        "owned_by_account01": true
+      }
+    ],
+    "export": "not run; generated links/artifacts not needed for this route comparison",
+    "generation": "not run",
+    "old_list_count": 0,
+    "owned_exam_count_returned": 3,
+    "logout": {
+      "http_status": 200,
+      "business_code": "1000",
+      "success_envelope": true
+    },
+    "runtime": "Python 3.12.3, standard library urllib/json",
+    "run_exit_code": 0,
+    "exam_detail_observation": "Current route returned 20 question records; response content, title, and numeric exam identifier were not saved. Legacy route returned 404/1012."
+  }
+}
