@@ -377,7 +377,7 @@ void main() {
     });
 
     test('xuất đề gửi đúng tham số', () async {
-      backend.routes['GET /exams/5/export'] = (o) => _ok({
+      backend.routes['GET /lecturer/exams/5/export'] = (o) => _ok({
         'download_url': 'https://x.test/de.pdf',
         'file_size_mb': 1.25,
         'questions_count': 40,
@@ -388,6 +388,36 @@ void main() {
       expect(query['include_answer_key'], true);
       expect(query['paper_size'], 'A4');
       expect(r.downloadUrl, 'https://x.test/de.pdf');
+    });
+
+    // QH-QA-018: route đề thi cũ `/exams/...` trả 404/1012 trên server.
+    test('đề thi gọi route /lecturer/exams theo OpenAPI hiện hành', () async {
+      final detail = {'exam_id': 7, 'title': 'Đề 7', 'questions': []};
+      backend.routes['GET /lecturer/exams/my-exams'] = (o) => _ok({
+        'items': [
+          {'exam_id': 7, 'title': 'Đề 7'},
+        ],
+        'pagination': {'after': null, 'has_next': false},
+      });
+      backend.routes['GET /lecturer/exams/7'] = (o) => _ok(detail);
+      backend.routes['POST /lecturer/exams/generate'] = (o) => _ok(detail);
+
+      final page = await exams.myExams(limit: 50);
+      expect(page.items.single.examId, 7);
+      expect((await exams.detail(7)).examId, 7);
+      await exams.generate(
+        const GenerateExamInput(subjectId: 1, questionCount: 5, classIds: [1]),
+      );
+
+      expect(
+        [for (final r in backend.requests) '${r.method} ${r.path}'],
+        [
+          'GET /lecturer/exams/my-exams',
+          'GET /lecturer/exams/7',
+          'POST /lecturer/exams/generate',
+        ],
+      );
+      expect(backend.requests.first.queryParameters['limit'], 20);
     });
 
     test('AI apply gửi edit_log_id và quyết định', () async {

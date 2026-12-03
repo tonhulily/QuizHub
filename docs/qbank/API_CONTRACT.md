@@ -77,10 +77,10 @@ hạn lưu tạm (ảnh phải upload qua `/medias/...` ngay trước khi nộp)
 | Màn hình | Thao tác | Endpoint | Hàm |
 |---|---|---|---|
 | Exam Generator | Lớp học phần mình dạy (bắt buộc chọn ít nhất 1) | `GET /lecturer/course-classes/my-classes` | `myClasses()` |
-| Exam Generator → Preview | Sinh đề: môn, số câu, tỉ lệ độ khó, trọng số chủ đề, lớp | `POST /exams/generate` | `generate()` |
-| My Exams | Danh sách đề, lọc môn, `limit` tối đa 20 | `GET /exams/my-exams` | `myExams()` |
-| Exam Detail | Câu hỏi theo thứ tự, đáp án, độ khó, chủ đề | `GET /exams/{id}` | `detail()` |
-| Export | PDF / Excel, kèm đáp án hay không, khổ giấy → link tải có hạn | `GET /exams/{id}/export` | `exportFile()` |
+| Exam Generator → Preview | Sinh đề: môn, số câu, tỉ lệ độ khó, trọng số chủ đề, lớp | `POST /lecturer/exams/generate` | `generate()` |
+| My Exams | Danh sách đề, lọc môn, `limit` tối đa 20 | `GET /lecturer/exams/my-exams` | `myExams()` |
+| Exam Detail | Câu hỏi theo thứ tự, đáp án, độ khó, chủ đề | `GET /lecturer/exams/{id}` | `detail()` |
+| Export | PDF / Excel, kèm đáp án hay không, khổ giấy → link tải có hạn | `GET /lecturer/exams/{id}/export` | `exportFile()` |
 
 ### 3.5 AI — `AiRepository`
 

@@ -33,7 +33,7 @@ class ExamStatistic extends Equatable {
   List<Object?> get props => [easy, medium, hard, unclassified];
 }
 
-/// Một đề trong danh sách (`ExamItem` của `GET /exams/my-exams`).
+/// Một đề trong danh sách (`ExamItem` của `GET /lecturer/exams/my-exams`).
 class ExamSummary extends Equatable {
   final int examId;
   final String title;
@@ -111,8 +111,8 @@ class ExamQuestion extends Equatable {
   ];
 }
 
-/// Chi tiết đề (`ExamDetailResponse`): trả về từ cả `GET /exams/{id}` và
-/// `POST /exams/generate`.
+/// Chi tiết đề (`ExamDetailResponse`): trả về từ cả `GET /lecturer/exams/{id}` và
+/// `POST /lecturer/exams/generate`.
 class ExamDetail extends Equatable {
   final int examId;
   final String title;
@@ -194,7 +194,8 @@ class GenerateExamInput extends Equatable {
   final int questionCount;
   final DifficultyRatio? difficulty;
 
-  /// Trọng số theo chủ đề / chương, vd {"Chương 1": 0.2}
+  /// Trọng số theo ID chủ đề (khoá là ID dạng chuỗi, `untagged` cho câu
+  /// chưa phân loại), tổng bằng 1.0, vd {"12": 0.2, "untagged": 0.3}
   final Map<String, double> topicWeights;
   final bool shuffleOptions;
   final bool includeAnswerKey;
