@@ -42,6 +42,8 @@ class AppIcons {
   static const audienceOnlyMe = PhosphorIconsFill.lock;
   static const photos = PhosphorIconsRegular.images;
   static const photosFill = PhosphorIconsFill.images;
+  static const zoomIn = PhosphorIconsRegular.magnifyingGlassPlus;
+  static const zoomOut = PhosphorIconsRegular.magnifyingGlassMinus;
   static const camera = PhosphorIconsRegular.camera;
   static const cameraFill = PhosphorIconsFill.camera;
   static const send = PhosphorIconsFill.paperPlaneRight;
