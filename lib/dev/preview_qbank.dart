@@ -843,7 +843,7 @@ class PreviewQbank {
 
     // ---- Đề thi (backend thật: chỉ giảng viên) ----
     if (path == '/lecturer/course-classes/my-classes') return _classes;
-    if (path == '/exams/generate' && m == 'POST') {
+    if (path == '/lecturer/exams/generate' && m == 'POST') {
       final subjectId = J.intOr(body['subject_id'], 10);
       final count = J.intOr(body['question_count'], 10);
       final id = _nextId++;
@@ -864,7 +864,7 @@ class PreviewQbank {
       _exams[id] = exam;
       return _examDetail(exam);
     }
-    if (path == '/exams/my-exams') {
+    if (path == '/lecturer/exams/my-exams') {
       final subjectId = J.asInt(q['subject_id']);
       final list =
           _exams.values
@@ -878,11 +878,12 @@ class PreviewQbank {
         'pagination': {'after': null, 'has_next': false},
       };
     }
-    if (seg.length >= 3 && seg[1] == 'exams') {
-      final id = int.tryParse(seg[2]);
+    // ['', 'lecturer', 'exams', '5', 'export']
+    if (seg.length >= 4 && seg[1] == 'lecturer' && seg[2] == 'exams') {
+      final id = int.tryParse(seg[3]);
       final exam = _exams[id];
       if (exam == null) return null;
-      if (seg.length == 4 && seg[3] == 'export') {
+      if (seg.length == 5 && seg[4] == 'export') {
         final ext = J.stringOr(q['format'], 'pdf') == 'pdf' ? 'pdf' : 'xlsx';
         return {
           'download_url': 'https://example.com/preview/exam-$id.$ext',

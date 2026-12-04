@@ -22,7 +22,7 @@ class ExamRepository {
         parser: (d) => J.list(d, CourseClassModel.fromJson),
       );
 
-  /// `POST /exams/generate` - bốc ngẫu nhiên câu `APPROVED` theo môn, số
+  /// `POST /lecturer/exams/generate` - bốc ngẫu nhiên câu `APPROVED` theo môn, số
   /// lượng, tỉ lệ độ khó, trọng số chủ đề. 400 nếu ngân hàng môn đó trống.
   Future<ExamDetail> generate(GenerateExamInput input) => _api.post<ExamDetail>(
     ApiEndpoints.examGenerate,
@@ -30,7 +30,7 @@ class ExamRepository {
     parser: (d) => ExamDetail.fromJson(J.asMap(d) ?? const {}),
   );
 
-  /// `GET /exams/my-exams`
+  /// `GET /lecturer/exams/my-exams`
   Future<CursorPage<ExamSummary>> myExams({
     String? after,
     int limit = 10,
@@ -45,13 +45,13 @@ class ExamRepository {
     parser: (d) => CursorPage.fromJson(d, ExamSummary.fromJson),
   );
 
-  /// `GET /exams/{id}`
+  /// `GET /lecturer/exams/{id}`
   Future<ExamDetail> detail(int examId) => _api.get<ExamDetail>(
     ApiEndpoints.exam(examId),
     parser: (d) => ExamDetail.fromJson(J.asMap(d) ?? const {}),
   );
 
-  /// `GET /exams/{id}/export` - server dựng file rồi trả link tải có hạn
+  /// `GET /lecturer/exams/{id}/export` - server dựng file rồi trả link tải có hạn
   /// (`ExportResult.expiresAt`): mở ngay, đừng lưu link.
   Future<ExportResult> exportFile(
     int examId, {
