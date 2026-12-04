@@ -20,6 +20,7 @@ import '../../../di/locator.dart';
 import '../../../shared/media/image_picking.dart';
 import '../cubit/profile_cubit.dart';
 import '../widgets/info_grid.dart';
+import '../widgets/profile_header.dart';
 import '../../../core/design_system/app_icons.dart';
 
 /// Chỉnh sửa hồ sơ. [forceComplete] = true khi tài khoản mới đăng nhập lần đầu:
@@ -72,7 +73,11 @@ class _EditProfileViewState extends State<EditProfileView> {
   }
 
   Future<void> _pick(MediaPurpose purpose) async {
-    final result = await pickAndUploadImage(context, purpose: purpose);
+    final result = await pickCropAndUploadImage(
+      context,
+      purpose: purpose,
+      coverAspectRatio: _coverAspectRatio(),
+    );
     if (result == null || !mounted) return;
     setState(() {
       if (purpose == MediaPurpose.avatar) {
@@ -82,6 +87,12 @@ class _EditProfileViewState extends State<EditProfileView> {
       }
     });
   }
+
+  double _coverAspectRatio() =>
+      (MediaQuery.sizeOf(context).width / ProfileHeader.coverHeight).clamp(
+        1.5,
+        2.6,
+      );
 
   /// Gỡ ảnh hiện tại -> trở về ảnh mặc định (chữ cái đầu / nền màu thương hiệu).
   /// Chỉ áp dụng khi bấm "Lưu thay đổi".
@@ -342,7 +353,7 @@ class _EditProfileViewState extends State<EditProfileView> {
   }
 
   Widget _buildImages() {
-    const coverHeight = 150.0;
+    const coverHeight = ProfileHeader.coverHeight;
     const avatarSize = ComponentTokens.avatarXL;
     final name = _nameCtrl.text;
 

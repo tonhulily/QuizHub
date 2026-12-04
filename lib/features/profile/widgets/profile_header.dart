@@ -40,7 +40,7 @@ class ProfileHeader extends StatelessWidget {
     this.onTapFollowing,
   });
 
-  static const double _coverHeight = 200;
+  static const double coverHeight = 200;
   static const double _avatarSize = ComponentTokens.avatarProfile;
 
   @override
@@ -57,7 +57,7 @@ class ProfileHeader extends StatelessWidget {
         children: [
           // ---- Cover + avatar ----
           SizedBox(
-            height: _coverHeight + _avatarSize / 2,
+            height: coverHeight + _avatarSize / 2,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -65,7 +65,7 @@ class ProfileHeader extends StatelessWidget {
                   top: 0,
                   left: 0,
                   right: 0,
-                  height: _coverHeight,
+                  height: coverHeight,
                   child: GestureDetector(
                     onTap: (p.coverUrl ?? '').isEmpty
                         ? null
