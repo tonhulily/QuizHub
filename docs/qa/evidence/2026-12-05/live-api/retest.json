@@ -1,0 +1,36 @@
+{
+  "run_at": "2026-12-05T08:30:20+07:00",
+  "tested_qa_sha": "3f7b164cb12d11e99a8eac89f4cd5d24cb2a0798",
+  "source_comparison": {
+    "merge_sha": "355ebfa263e9cedcbde1bccffbdc0638817c025c",
+    "tag": "v1.1.0",
+    "main_sha": "f175909e27dce339fdb4316efcb620bac9a6da0e",
+    "runtime_and_dependency_diff_exit_code": 0
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux x86_64 WSL2",
+    "api_host": "https://snsqb.duckdns.org/api/v1"
+  },
+  "command": "python3 qa-artifacts/2026-12-05-live-api-retest/auth/probe.py",
+  "input_method": "JSON via stdin; credentials excluded from evidence",
+  "exit_code": 0,
+  "probe_sha256": "6ae8c24a197925edc8ceec027f93f2d91107a2a8c991b8597410aa668b54aa47",
+  "classification": "Direct live API/backend probe; no app or native-device execution",
+  "cases": [
+    {"alias": "student", "role": "STUDENT", "case": "login", "http_status": 200, "business_code": "1000", "result": "PASS"},
+    {"alias": "student", "role": "STUDENT", "case": "identity", "http_status": 200, "business_code": "1000", "role_matches": true, "result": "PASS"},
+    {"alias": "lecturer", "role": "LECTURER", "case": "login", "http_status": 200, "business_code": "1000", "result": "PASS"},
+    {"alias": "lecturer", "role": "LECTURER", "case": "identity", "http_status": 200, "business_code": "1000", "role_matches": true, "result": "PASS"},
+    {"alias": "student", "role": "STUDENT", "case": "read_subjects", "http_status": 200, "business_code": "1000", "result": "PASS"},
+    {"alias": "student", "role": "STUDENT", "case": "deny_lecturer_exam_list", "http_status": 403, "business_code": "1009", "expected_http_status": 403, "result": "PASS"},
+    {"alias": "lecturer", "role": "LECTURER", "case": "list_owned_exams", "http_status": 200, "business_code": "1000", "count": 3, "result": "PASS"},
+    {"alias": "lecturer", "role": "LECTURER", "case": "owned_exam_detail", "http_status": 200, "business_code": "1000", "detail_matches_list": true, "result": "PASS"},
+    {"alias": "student", "role": "STUDENT", "case": "logout", "http_status": 200, "business_code": "1000", "result": "PASS"},
+    {"alias": "lecturer", "role": "LECTURER", "case": "logout", "http_status": 200, "business_code": "1000", "result": "PASS"}
+  ],
+  "summary": {"PASS": 10, "FAIL": 0, "BLOCKED": 0, "WAITING": 0},
+  "not_run": ["Android/native retest", "exam generation", "exam export"],
+  "data_writes": "None; probe created only temporary login sessions and logged them out",
+  "redaction": "No personal account data, credentials, tokens, response bodies, or exam IDs retained"
+}
