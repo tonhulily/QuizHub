@@ -83,11 +83,11 @@ class ApiEndpoints {
   // ---- 16. Course classes (giảng viên) ----
   static const String lecturerMyClasses = '/lecturer/course-classes/my-classes';
 
-  // ---- 20. Exams ----
-  static const String examGenerate = '/exams/generate';
-  static const String myExams = '/exams/my-exams';
-  static String exam(int id) => '/exams/$id';
-  static String examExport(int id) => '/exams/$id/export';
+  // ---- 20. Exams (chỉ giảng viên, nằm dưới /lecturer — QH-QA-018) ----
+  static const String examGenerate = '/lecturer/exams/generate';
+  static const String myExams = '/lecturer/exams/my-exams';
+  static String exam(int id) => '/lecturer/exams/$id';
+  static String examExport(int id) => '/lecturer/exams/$id/export';
 
   // ---- 24. AI ----
   static String questionAiRefine(int id) => '/questions/$id/ai-refine';
