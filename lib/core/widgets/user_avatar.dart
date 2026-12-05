@@ -36,27 +36,31 @@ class UserAvatar extends StatelessWidget {
     final hasFrame = (frameUrl ?? '').isNotEmpty;
     // Khung nằm đè lên avatar nên phóng to lớp ngoài một chút
     final frameExtra = hasFrame ? size * 0.24 : 0.0;
-
+    final borderWidth = showBorder ? (size * 0.033).clamp(2.0, 6.0) : 0.0;
     final avatar = Container(
       width: size,
       height: size,
+      padding: EdgeInsets.all(borderWidth),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.primary100,
-        border: showBorder
-            ? Border.all(color: AppColors.white, width: size * 0.04 + 1.5)
-            : null,
+        color: showBorder ? AppColors.white : AppColors.primary100,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: (avatarUrl ?? '').isEmpty
-          ? _placeholder(context)
-          : CachedNetworkImage(
-              imageUrl: avatarUrl!,
-              fit: BoxFit.cover,
-              fadeInDuration: const Duration(milliseconds: 150),
-              placeholder: (_, _) => _placeholder(context),
-              errorWidget: (_, _, _) => _placeholder(context),
-            ),
+      child: ClipOval(
+        child: ColoredBox(
+          color: AppColors.primary100,
+          child: (avatarUrl ?? '').isEmpty
+              ? _placeholder(context)
+              : CachedNetworkImage(
+                  imageUrl: avatarUrl!,
+                  width: size - borderWidth * 2,
+                  height: size - borderWidth * 2,
+                  fit: BoxFit.cover,
+                  fadeInDuration: const Duration(milliseconds: 150),
+                  placeholder: (_, _) => _placeholder(context),
+                  errorWidget: (_, _, _) => _placeholder(context),
+                ),
+        ),
+      ),
     );
 
     Widget result = SizedBox(
