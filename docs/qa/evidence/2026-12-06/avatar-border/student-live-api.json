@@ -1,0 +1,46 @@
+{
+  "api_base": "https://snsqb.duckdns.org/api/v1",
+  "account_role": "STUDENT",
+  "cases": [
+    {
+      "case": "AVATAR-API-AUTH",
+      "result": "PASS",
+      "http_status": 200,
+      "code": "1000",
+      "transport": null
+    },
+    {
+      "case": "AVATAR-API-PROFILE",
+      "result": "PASS",
+      "http_status": 200,
+      "code": "1000",
+      "role_match": true,
+      "avatar_present": true,
+      "transport": null
+    },
+    {
+      "case": "AVATAR-API-IMAGE",
+      "result": "FAIL",
+      "http_status": 403,
+      "code": null,
+      "intermediary_denial_header": false,
+      "error_content_type": "text/html",
+      "recognized_error_markers": []
+    },
+    {
+      "case": "AVATAR-API-IMAGE-DART-UA",
+      "result": "PASS",
+      "http_status": 200,
+      "code": null,
+      "image_content_type": true,
+      "has_bytes": true
+    },
+    {
+      "case": "AVATAR-API-LOGOUT",
+      "result": "PASS",
+      "http_status": 200,
+      "code": "1000",
+      "transport": null
+    }
+  ]
+}
