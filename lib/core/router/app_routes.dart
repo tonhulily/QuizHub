@@ -27,6 +27,8 @@ class AppRoutes {
 
   // Ngân hàng câu hỏi
   static const qbankMySubmissions = '/qbank/my-submissions';
+  static const qbankReviewQueue = '/qbank/review';
+  static const qbankReview = '/qbank/review/session';
   // arguments: int sessionId, hoặc ({int id, SessionStatus status})
   static const qbankSubmission = '/qbank/submission';
   // arguments: SubmissionDetail? (null = tạo mới); pop -> true nếu đã lưu

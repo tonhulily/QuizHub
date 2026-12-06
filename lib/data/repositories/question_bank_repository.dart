@@ -121,7 +121,9 @@ class QuestionBankRepository {
   );
 
   /// `POST /questions/{id}/rate` - [rating] từ 0 đến 4 (`RatingLevel`);
-  /// [isError] = true thì server tự coi điểm là 0.
+  /// [isError] = true thì app gửi điểm 0 kèm ghi chú. Swagger chỉ có
+  /// `rating` + `comment`: gửi thêm `is_error` bị server trả 400/1003
+  /// ("Dữ liệu JSON gửi lên không đúng định dạng").
   Future<RateResult> rate(
     int questionId, {
     required int rating,
@@ -134,7 +136,6 @@ class QuestionBankRepository {
       ApiEndpoints.questionRate(questionId),
       body: {
         'rating': isError ? 0 : rating,
-        'is_error': isError,
         if (note != null && note.isNotEmpty) 'comment': note,
       },
       parser: (d) => RateResult.fromJson(J.asMap(d) ?? const {}),
