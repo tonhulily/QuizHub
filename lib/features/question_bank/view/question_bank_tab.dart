@@ -268,6 +268,17 @@ class _Header extends StatelessWidget {
                   ],
                 ],
               ),
+              if (isLecturer) ...[
+                const SizedBox(height: 8),
+                _Shortcut(
+                  icon: AppIcons.doneAll,
+                  color: AppColors.successDark,
+                  label: 'Duyệt phiên đề xuất',
+                  onTap: () => Navigator.of(
+                    context,
+                  ).pushNamed(AppRoutes.qbankReviewQueue),
+                ),
+              ],
               const SizedBox(height: 12),
               TextField(
                 controller: search,

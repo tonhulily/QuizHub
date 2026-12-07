@@ -79,6 +79,12 @@ class ApiEndpoints {
   static String questionRatings(int id) => '/questions/$id/ratings';
   static String questionStatistics(int id) => '/questions/$id/statistics';
   static String mySubmission(int id) => '/sessions/my-submissions/$id';
+  static const String lecturerReviewable = '/lecturer/sessions/reviewable';
+  static String lecturerSession(int id) => '/lecturer/sessions/$id';
+  static const String lecturerApprove = '/lecturer/sessions/approve';
+  static const String lecturerReject = '/lecturer/sessions/reject';
+  static String lecturerCompleteReview(int id) =>
+      '/lecturer/sessions/$id/complete-review';
 
   // ---- 16. Course classes (giảng viên) ----
   static const String lecturerMyClasses = '/lecturer/course-classes/my-classes';

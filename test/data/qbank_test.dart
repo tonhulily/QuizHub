@@ -344,9 +344,20 @@ void main() {
       final r = await bank.rate(7, rating: 4, isError: true, comment: '  ');
       final body = backend.requests.single.data as Map;
       expect(body['rating'], 0);
-      expect(body['is_error'], isTrue);
       expect(body.containsKey('comment'), isFalse);
       expect(r.ratingCount, 4);
+    });
+
+    test('rate chỉ gửi rating + comment, không gửi is_error', () async {
+      backend.routes['POST /questions/7/rate'] = (o) =>
+          _ok({'new_avg_rating': 3.0, 'new_rating_count': 1});
+      await bank.rate(7, rating: 3, comment: ' tốt ');
+      await bank.rate(7, rating: 3, isError: true, comment: 'sai đáp án');
+      for (final o in backend.requests) {
+        final body = (o.data as Map).keys.toSet();
+        expect(body.difference({'rating', 'comment'}), isEmpty);
+      }
+      expect((backend.requests.first.data as Map)['comment'], 'tốt');
     });
 
     test('searchSessions chỉ lấy kết quả loại SESSION', () async {
