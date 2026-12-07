@@ -22,6 +22,7 @@ import '../data/repositories/auth_repository.dart';
 import '../data/repositories/chat_repository.dart';
 import '../data/repositories/comment_repository.dart';
 import '../data/repositories/exam_repository.dart';
+import '../data/repositories/class_repository.dart';
 import '../data/repositories/review_repository.dart';
 import '../data/repositories/feed_repository.dart';
 import '../data/repositories/friend_repository.dart';
@@ -203,6 +204,9 @@ Future<void> setupLocator({
   );
   getIt.registerLazySingleton<ReviewRepository>(
     () => ReviewRepository(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<ClassRepository>(
+    () => ClassRepository(getIt<ApiClient>()),
   );
   getIt.registerLazySingleton<ExamRepository>(
     () => ExamRepository(getIt<ApiClient>()),

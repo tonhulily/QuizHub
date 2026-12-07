@@ -25,6 +25,8 @@ import '../../features/question_bank/view/ai_refine_view.dart';
 import '../../features/question_bank/view/my_submissions_view.dart';
 import '../../features/question_bank/view/practice_view.dart';
 import '../../features/question_bank/view/question_stats_view.dart';
+import '../../features/classroom/view/class_detail_view.dart';
+import '../../features/classroom/view/my_classes_view.dart';
 import '../../features/question_bank/view/review_queue_view.dart';
 import '../../features/question_bank/view/review_session_view.dart';
 import '../../features/question_bank/view/submission_detail_view.dart';
@@ -131,6 +133,12 @@ class AppRouter {
             : _NotFoundView(name: settings.name);
       case AppRoutes.qbankMySubmissions:
         page = const MySubmissionsView();
+      case AppRoutes.classMyClasses:
+        page = const MyClassesView();
+      case AppRoutes.classDetail:
+        page = args is CourseClassModel
+            ? ClassDetailView(courseClass: args)
+            : _NotFoundView(name: settings.name);
       case AppRoutes.qbankReviewQueue:
         page = const ReviewQueueView();
       case AppRoutes.qbankReview:

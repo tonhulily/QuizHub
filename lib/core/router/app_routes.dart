@@ -48,6 +48,8 @@ class AppRoutes {
   static const minigameBankSize = '/games/bank-size'; // Game 4
   static const minigamePredictions = '/games/my-predictions';
   static const leaderboard = '/games/leaderboard';
+  static const classMyClasses = '/classes';
+  static const classDetail = '/classes/detail';
 
   // Đề thi (chỉ giảng viên)
   static const examMyExams = '/exam/my-exams';

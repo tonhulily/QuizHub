@@ -278,6 +278,15 @@ class _Header extends StatelessWidget {
                     context,
                   ).pushNamed(AppRoutes.qbankReviewQueue),
                 ),
+                const SizedBox(height: 8),
+                _Shortcut(
+                  icon: AppIcons.classGroup,
+                  color: AppColors.primary700,
+                  label: 'Lớp của tôi',
+                  onTap: () => Navigator.of(
+                    context,
+                  ).pushNamed(AppRoutes.classMyClasses),
+                ),
               ],
               const SizedBox(height: 12),
               TextField(

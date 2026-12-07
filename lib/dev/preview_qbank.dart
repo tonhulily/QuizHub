@@ -61,8 +61,36 @@ class PreviewQbank {
   /// questionId -> các phương án tôi đã chọn
   final Map<int, List<String>> _answers = {};
   final Map<int, List<Map<String, dynamic>>> _ratings = {};
+  final Map<int, List<Map<String, dynamic>>> _classStudents = {};
+  static List<Map<String, dynamic>> _seedRoster() {
+    const people = [
+      ('20225101', 'Nguyễn Văn An'),
+      ('20225102', 'Trần Thị Bích'),
+      ('20225103', 'Lê Hoàng Cường'),
+      ('20225104', 'Phạm Quỳnh Như'),
+      ('20225105', 'Đỗ Minh Đức'),
+      ('20225106', 'Nguyễn Thị Hạnh'),
+      ('20225107', 'Bùi Tuấn Kiệt'),
+      ('20225108', 'Vũ Thu Hà'),
+    ];
+    return [
+      for (var i = 0; i < people.length; i++)
+        {
+          'user_id': 2000 + i,
+          'student_code': people[i].$1,
+          'full_name': people[i].$2,
+          'email': '${people[i].$1}@sis.hust.edu.vn',
+          'enrolled_at': '2025-09-05T08:00:00Z',
+        },
+    ];
+  }
 
-  /// editLogId -> bản gợi ý của AI đang chờ áp dụng
+  static const Map<String, String> _studentDirectory = {
+    '20235184': 'Mai Tố Như',
+    '20235185': 'Nguyễn Văn Bình',
+    '20235186': 'Trần Thị Cẩm',
+    '20235187': 'Lê Hoàng Dũng',
+  };
   final Map<int, Map<String, dynamic>> _aiLogs = {};
   final Map<int, Map<String, dynamic>> _exams = {};
 
@@ -974,6 +1002,42 @@ class PreviewQbank {
 
     // ---- Đề thi (backend thật: chỉ giảng viên) ----
     if (path == '/lecturer/course-classes/my-classes') return _classes;
+    if (seg.length == 5 &&
+        seg[1] == 'lecturer' &&
+        seg[2] == 'course-classes' &&
+        seg[4] == 'students') {
+      final id = int.tryParse(seg[3]) ?? 0;
+      final list = _classStudents.putIfAbsent(id, _seedRoster);
+      if (m == 'POST') {
+        var enrolled = 0, already = 0;
+        final notFound = <String>[];
+        for (final code in J.asList(body['student_codes'])) {
+          final c = code.toString();
+          final name = _studentDirectory[c];
+          if (name == null) {
+            notFound.add(c);
+          } else if (list.any((x) => x['student_code'] == c)) {
+            already++;
+          } else {
+            enrolled++;
+            list.add({
+              'user_id': 1000 + list.length,
+              'student_code': c,
+              'full_name': name,
+              'email': '$c@sis.hust.edu.vn',
+              'enrolled_at': _now(),
+            });
+          }
+        }
+        return {
+          'total_enrolled': enrolled,
+          'already_enrolled_count': already,
+          'not_found_count': notFound.length,
+          'not_found_codes': notFound,
+        };
+      }
+      return list;
+    }
     if (path == '/lecturer/exams/generate' && m == 'POST') {
       final subjectId = J.intOr(body['subject_id'], 10);
       final count = J.intOr(body['question_count'], 10);
