@@ -88,6 +88,8 @@ class ApiEndpoints {
 
   // ---- 16. Course classes (giảng viên) ----
   static const String lecturerMyClasses = '/lecturer/course-classes/my-classes';
+  static String lecturerClassStudents(int id) =>
+      '/lecturer/course-classes/$id/students';
 
   // ---- 20. Exams (chỉ giảng viên, nằm dưới /lecturer — QH-QA-018) ----
   static const String examGenerate = '/lecturer/exams/generate';
