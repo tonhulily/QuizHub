@@ -2,7 +2,7 @@ name: quizhub
 description: "QuizHub - Mạng xã hội cho sinh viên đề xuất và đánh giá câu hỏi trong ngân hàng đề (HUST)."
 publish_to: "none"
 
-version: 1.0.0+1
+version: 1.2.0+2003
 
 environment:
   sdk: ^3.9.2

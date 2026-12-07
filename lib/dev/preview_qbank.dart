@@ -304,6 +304,77 @@ class PreviewQbank {
 
   static String _now() => DateTime.now().toUtc().toIso8601String();
 
+  static Map<String, dynamic> _reviewQ(int id, String content, String key) => {
+    'question_id': id,
+    'content': content,
+    'image_urls': <String>[],
+    'options': [
+      for (final k in ['A', 'B', 'C', 'D'])
+        {'key': k, 'text': 'Phương án $k', 'is_correct': k == key},
+    ],
+    'correct_answer': key,
+    'explanation': 'Lời giải mẫu cho câu $id.',
+    'difficulty': 'MEDIUM',
+    'status': 'PENDING',
+    'rejection_code': null,
+    'rejection_reason': null,
+  };
+
+  static final List<Map<String, dynamic>> _reviewQueue = [
+    {
+      'session_id': 9001,
+      'topic': 'Cấu trúc dữ liệu và giải thuật',
+      'subject_id': 10,
+      'subject_code': 'IT3011',
+      'class_code': '171146',
+      'semester_name': '20251',
+      'title': 'Ôn tập Stack và Queue',
+      'content': 'Bộ câu hỏi ôn tập chương 2',
+      'author': {'user_id': 5, 'full_name': 'Nguyễn Văn An', 'avatar_url': ''},
+      'status': 'PENDING',
+      'created_at': '2025-11-20T08:00:00Z',
+    },
+    {
+      'session_id': 9002,
+      'topic': 'Cấu trúc dữ liệu và giải thuật',
+      'subject_id': 10,
+      'subject_code': 'IT3011',
+      'class_code': '171146',
+      'semester_name': '20251',
+      'title': 'Tìm kiếm nhị phân',
+      'content': '',
+      'author': {'user_id': 6, 'full_name': 'Trần Thu Lan', 'avatar_url': ''},
+      'status': 'REVIEWING',
+      'created_at': '2025-11-19T08:00:00Z',
+    },
+  ];
+
+  static final Map<int, List<Map<String, dynamic>>> _reviewItems = {
+    9001: [
+      _reviewQ(9101, 'Stack lấy phần tử nào trước?', 'A'),
+      _reviewQ(9102, 'Queue lấy phần tử nào trước?', 'A'),
+      _reviewQ(9103, 'Stack lấy phần tử vào sau trước đúng không?', 'A'),
+    ],
+    9002: [_reviewQ(9201, 'Tìm nhị phân cần dãy thế nào?', 'A')],
+  };
+
+  static void _setReview(
+    dynamic ids,
+    String status, {
+    String? code,
+    String? reason,
+  }) {
+    for (final items in _reviewItems.values) {
+      for (final q in items) {
+        if (J.asList(ids).map(J.asInt).contains(q['question_id'])) {
+          q['status'] = status;
+          q['rejection_code'] = status == 'REJECTED' ? code : null;
+          q['rejection_reason'] = status == 'REJECTED' ? reason : null;
+        }
+      }
+    }
+  }
+
   void _seedSession(
     int id, {
     required int author,
@@ -838,6 +909,66 @@ class PreviewQbank {
               'hallucination': false,
             };
           }
+      }
+    }
+
+    if (path == '/lecturer/sessions/reviewable') {
+      return {
+        'items': [
+          for (final x in _reviewQueue)
+            if (x['status'] != 'RESOLVED') x,
+        ],
+        'pagination': {'after': null, 'has_next': false},
+      };
+    }
+    if (path == '/lecturer/sessions/approve' && m == 'POST') {
+      _setReview(body['question_ids'], 'APPROVED');
+      return {'points_earned': 0.0};
+    }
+    if (path == '/lecturer/sessions/reject' && m == 'POST') {
+      _setReview(
+        body['question_ids'],
+        'REJECTED',
+        code: J.stringOr(body['rejection_code'], 'UNSPECIFIED'),
+        reason: J.asString(body['reason']),
+      );
+      return null;
+    }
+    // ['', 'lecturer', 'sessions', '9001'] hoặc [..., 'complete-review']
+    if (seg.length >= 4 && seg[1] == 'lecturer' && seg[2] == 'sessions') {
+      final id = int.tryParse(seg[3]);
+      final session = _reviewQueue
+          .where((x) => x['session_id'] == id)
+          .firstOrNull;
+      final items = _reviewItems[id];
+      if (session == null || items == null) return null;
+      if (seg.length == 5 && seg[4] == 'complete-review' && m == 'POST') {
+        for (final q in items) {
+          if (q['status'] == 'PENDING') {
+            q['status'] = 'REJECTED';
+            q['rejection_code'] = 'AUTO_REJECTED_ON_COMPLETION';
+          }
+        }
+        session['status'] = 'RESOLVED';
+        return null;
+      }
+      if (seg.length == 4 && m == 'GET') {
+        if (session['status'] == 'PENDING') session['status'] = 'REVIEWING';
+        return {
+          'session_status': session['status'],
+          'items': items,
+          'duplicate_warnings': id == 9001
+              ? [
+                  {
+                    'question_id': 9103,
+                    'similar_question_id': 9101,
+                    'scope': 'SAME_SESSION',
+                    'similarity_score': 0.93,
+                    'matched_snippet': items.first['content'],
+                  },
+                ]
+              : const [],
+        };
       }
     }
 

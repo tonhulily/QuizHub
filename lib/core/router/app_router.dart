@@ -25,11 +25,14 @@ import '../../features/question_bank/view/ai_refine_view.dart';
 import '../../features/question_bank/view/my_submissions_view.dart';
 import '../../features/question_bank/view/practice_view.dart';
 import '../../features/question_bank/view/question_stats_view.dart';
+import '../../features/question_bank/view/review_queue_view.dart';
+import '../../features/question_bank/view/review_session_view.dart';
 import '../../features/question_bank/view/submission_detail_view.dart';
 import '../../features/question_bank/view/submission_form_view.dart';
 import '../../data/models/profile_model.dart';
 import '../../data/models/exam_models.dart';
 import '../../data/models/session_models.dart';
+import '../../data/models/review_models.dart';
 import '../../features/profile/view/about_profile_view.dart';
 import '../../features/profile/view/change_password_view.dart';
 import '../../features/profile/view/edit_profile_view.dart';
@@ -128,6 +131,12 @@ class AppRouter {
             : _NotFoundView(name: settings.name);
       case AppRoutes.qbankMySubmissions:
         page = const MySubmissionsView();
+      case AppRoutes.qbankReviewQueue:
+        page = const ReviewQueueView();
+      case AppRoutes.qbankReview:
+        page = args is ReviewSession
+            ? ReviewSessionView(session: args)
+            : _NotFoundView(name: settings.name);
       case AppRoutes.qbankSubmission:
         page = switch (args) {
           final int id => SubmissionDetailView(sessionId: id),
