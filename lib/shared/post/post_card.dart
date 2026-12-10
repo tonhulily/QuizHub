@@ -8,7 +8,6 @@ import '../../core/network/api_exception.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/utils/time_format.dart';
 import '../../core/widgets/app_feedback.dart';
-import '../../core/widgets/fb_widgets.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/models/comment_model.dart';
 import '../../data/models/post_model.dart';
@@ -50,9 +49,6 @@ class PostCard extends StatefulWidget {
   /// Ghi đè hành vi bấm vào tác giả (mặc định mở trang cá nhân)
   final ValueChanged<PostModel>? onTapAuthor;
 
-  /// Nút "Chia sẻ". Mặc định báo "đang phát triển" cho tới khi có module chia sẻ.
-  final ValueChanged<PostModel>? onShare;
-
   const PostCard({
     super.key,
     required this.post,
@@ -61,7 +57,6 @@ class PostCard extends StatefulWidget {
     this.onEdit,
     this.onTap,
     this.onTapAuthor,
-    this.onShare,
   });
 
   @override
@@ -448,17 +443,6 @@ class _PostCardState extends State<PostCard> {
               label: 'Bình luận',
               color: AppColors.textSecondary,
               onTap: _openComments,
-            ),
-          ),
-          Expanded(
-            child: _ActionButton(
-              icon: AppIcons.share,
-              label: 'Chia sẻ',
-              color: AppColors.textSecondary,
-              // Chia sẻ bài viết chưa có API -> module sau thay bằng onShare
-              onTap: widget.onShare == null
-                  ? () => showComingSoon(context, 'Chia sẻ bài viết')
-                  : () => widget.onShare!(_post),
             ),
           ),
         ],

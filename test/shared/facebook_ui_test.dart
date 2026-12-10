@@ -43,37 +43,19 @@ class _Reactions implements ReactionRepository {
 }
 
 void main() {
-  testWidgets('PostCard shows Facebook-style header, counts and 3 actions', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(PostCard(post: _post())));
+  testWidgets(
+    'PostCard shows Facebook-style header, counts and 2 actions (no share)',
+    (tester) async {
+      await tester.pumpWidget(_host(PostCard(post: _post())));
 
-    expect(find.text('Trần Thị Lan'), findsOneWidget);
-    expect(find.text('Xin chào QuizHub'), findsOneWidget);
-    expect(find.text('2 bình luận'), findsOneWidget);
-    expect(find.text('Thích'), findsOneWidget);
-    expect(find.text('Bình luận'), findsOneWidget);
-    expect(find.text('Chia sẻ'), findsOneWidget);
-  });
-
-  testWidgets('Share button calls onShare when provided', (tester) async {
-    PostModel? shared;
-    var openedDetails = 0;
-    await tester.pumpWidget(
-      _host(
-        PostCard(
-          post: _post(),
-          onTap: (_) => openedDetails++,
-          onShare: (p) => shared = p,
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Chia sẻ'));
-    await tester.pump();
-    expect(shared?.postId, 7);
-    expect(openedDetails, 0);
-  });
+      expect(find.text('Trần Thị Lan'), findsOneWidget);
+      expect(find.text('Xin chào QuizHub'), findsOneWidget);
+      expect(find.text('2 bình luận'), findsOneWidget);
+      expect(find.text('Thích'), findsOneWidget);
+      expect(find.text('Bình luận'), findsOneWidget);
+      expect(find.text('Chia sẻ'), findsNothing);
+    },
+  );
 
   testWidgets('white space and post metadata open the post exactly once', (
     tester,

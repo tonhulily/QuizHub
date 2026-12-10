@@ -121,7 +121,6 @@ void main() {
     _narrow(tester);
     await getIt.reset();
     addTearDown(getIt.reset);
-    var shares = 0;
     final post = PostModel(
       postId: 71,
       content: _longText,
@@ -133,9 +132,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         Scaffold(
-          body: SingleChildScrollView(
-            child: PostCard(post: post, onShare: (_) => shares++),
-          ),
+          body: SingleChildScrollView(child: PostCard(post: post)),
         ),
       ),
     );
@@ -145,11 +142,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Bình luận'));
     expect(find.text('Bình luận'), findsOneWidget);
-    await tester.ensureVisible(find.text('Chia sẻ'));
-    expect(find.text('Chia sẻ').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Chia sẻ'));
-    await tester.pump();
-    expect(shares, 1);
+    expect(find.text('Chia sẻ'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
