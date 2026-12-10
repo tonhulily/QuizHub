@@ -171,6 +171,8 @@ void main() {
 
       expect(find.text('Câu hỏi số 1?'), findsOneWidget);
       expect(find.text('Câu hỏi số 2?'), findsOneWidget);
+      // Giảng viên đang duyệt được nhờ AI chỉnh từng câu
+      expect(find.text('AI gợi ý'), findsNWidgets(2));
 
       await tester.tap(find.text('Duyệt').first);
       await tester.pumpAndSettle();
@@ -236,6 +238,7 @@ void main() {
       expect(find.text('Duyệt'), findsNothing);
       expect(find.text('Từ chối'), findsNothing);
       expect(find.text('Chốt duyệt'), findsNothing);
+      expect(find.text('AI gợi ý'), findsNothing);
       expect(find.text('Trùng với câu khác'), findsOneWidget);
       expect(find.text('trùng'), findsOneWidget);
     });

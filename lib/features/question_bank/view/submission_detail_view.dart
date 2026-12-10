@@ -10,12 +10,14 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/fb_widgets.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../data/models/auth_session.dart';
 import '../../../data/models/question_models.dart';
 import '../../../data/models/session_models.dart';
 import '../../../data/repositories/submission_repository.dart';
 import '../../../di/locator.dart';
 import '../../../shared/widgets/link_text.dart';
 import '../../minigame/widgets/game2_action.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/ai_refine_cubit.dart';
 import '../cubit/load_cubit.dart';
 import '../widgets/qbank_widgets.dart';
@@ -107,6 +109,11 @@ class _DetailBody extends StatelessWidget {
       builder: (context, state) {
         final d = state.data;
         final editable = d != null && _status(d).editable;
+        // Backend chỉ cho giảng viên phụ trách lớp gọi ai-refine: sinh viên
+        // bấm sẽ bị 403 (mã 2006) nên không hiện nút AI.
+        final canAi = canApplyAi(
+          context.select<ProfileCubit, UserRole?>((c) => c.state.profile?.role),
+        );
         return Scaffold(
           backgroundColor: AppColors.backgroundSecondary,
           appBar: AppBar(
@@ -150,7 +157,7 @@ class _DetailBody extends StatelessWidget {
                     _QuestionBlock(
                       index: i,
                       question: d.questions[i],
-                      onAiRefine: editable
+                      onAiRefine: editable && canAi
                           ? () => _aiRefine(context, d, i)
                           : null,
                     ),

@@ -244,12 +244,13 @@ class _FakeSubjects implements SubjectRepository {
 
 class _FakeSubmissions implements SubmissionRepository {
   final List<SessionDraft> proposed = [];
+  SessionStatus status = SessionStatus.resolved;
 
   @override
   Future<SubmissionDetail> detail(int sessionId) async => SubmissionDetail(
     sessionId: sessionId,
     title: 'Bảng băm',
-    status: SessionStatus.resolved,
+    status: status,
     questions: const [
       SubmissionQuestion(
         questionId: 301,
@@ -712,6 +713,21 @@ void main() {
       expect(comments.listed.single, (TargetType.question, 301));
       expect(find.text('Chưa có bình luận'), findsOneWidget);
     });
+
+    for (final (role, visible) in [
+      (UserRole.student, false),
+      (UserRole.lecturer, true),
+    ]) {
+      testWidgets('chi tiết phiên chờ duyệt: nút AI ${visible ? 'hiện' : 'ẩn'} '
+          'với ${role.name}', (tester) async {
+        submissions.status = SessionStatus.pending;
+        await tester.pumpWidget(
+          app(const SubmissionDetailView(sessionId: 3), role: role),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('AI gợi ý'), visible ? findsOneWidget : findsNothing);
+      });
+    }
 
     testWidgets('luyện tập: chọn, nộp rồi thấy kết quả và lời giải', (
       tester,

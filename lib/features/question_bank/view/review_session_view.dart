@@ -6,6 +6,7 @@ import '../../../core/design_system/app_icons.dart';
 import '../../../core/design_system/component_tokens.dart';
 import '../../../core/design_system/design_tokens.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/fb_widgets.dart';
@@ -15,6 +16,7 @@ import '../../../data/models/review_models.dart';
 import '../../../data/models/session_models.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../di/locator.dart';
+import '../cubit/ai_refine_cubit.dart';
 import '../cubit/load_cubit.dart';
 import '../widgets/qbank_widgets.dart';
 
@@ -77,6 +79,16 @@ class _ReviewSessionViewState extends State<ReviewSessionView> {
     );
   }
 
+  /// Giảng viên nhờ AI chỉnh câu trong phiên mình duyệt. Áp dụng bản AI thì
+  /// tải lại để thấy nội dung mới.
+  Future<void> _aiRefine(ReviewQuestion q, int index) async {
+    final changed = await Navigator.of(context).pushNamed(
+      AppRoutes.qbankAiRefine,
+      arguments: AiRefineArgs(AiTarget.fromReview(q, index)),
+    );
+    if (changed == true && mounted) await _cubit.load(silent: true);
+  }
+
   Future<void> _complete(ReviewDetail d) async {
     final pending = d.count(QuestionStatus.pending);
     final ok = await showConfirmDialog(
@@ -128,6 +140,7 @@ class _ReviewSessionViewState extends State<ReviewSessionView> {
                       busy: _busy,
                       onApprove: () => _approve([data.questions[i].questionId]),
                       onReject: () => _reject(data.questions[i]),
+                      onAiRefine: () => _aiRefine(data.questions[i], i),
                     ),
                   ],
                 ],
@@ -227,6 +240,7 @@ class _ReviewQuestionCard extends StatelessWidget {
   final bool busy;
   final VoidCallback onApprove;
   final VoidCallback onReject;
+  final VoidCallback onAiRefine;
 
   const _ReviewQuestionCard({
     required this.index,
@@ -235,6 +249,7 @@ class _ReviewQuestionCard extends StatelessWidget {
     required this.busy,
     required this.onApprove,
     required this.onReject,
+    required this.onAiRefine,
   });
 
   @override
@@ -302,7 +317,16 @@ class _ReviewQuestionCard extends StatelessWidget {
             ),
           ],
           if (!readOnly) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: busy ? null : onAiRefine,
+                icon: const Icon(AppIcons.bolt, size: 16),
+                label: const Text('AI gợi ý'),
+              ),
+            ),
+            const SizedBox(height: 4),
             Row(
               children: [
                 Expanded(
