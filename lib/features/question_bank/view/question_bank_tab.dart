@@ -283,9 +283,8 @@ class _Header extends StatelessWidget {
                   icon: AppIcons.classGroup,
                   color: AppColors.primary700,
                   label: 'Lớp của tôi',
-                  onTap: () => Navigator.of(
-                    context,
-                  ).pushNamed(AppRoutes.classMyClasses),
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.classMyClasses),
                 ),
               ],
               const SizedBox(height: 12),

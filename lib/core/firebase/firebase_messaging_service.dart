@@ -103,7 +103,6 @@ class FirebaseMessagingService {
     }
   }
 
-
   Future<void> initialize() async {
     if (_initialized) return;
 

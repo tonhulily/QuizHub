@@ -13,6 +13,7 @@ import '../../../data/repositories/subject_repository.dart';
 import '../../../di/locator.dart';
 import '../../question_bank/cubit/load_cubit.dart';
 import '../../question_bank/widgets/qbank_widgets.dart';
+import '../cubit/leaderboard_search_cubit.dart';
 
 /// Bảng xếp hạng vinh danh (`GET /games/leaderboard`): cả học kỳ hoặc theo
 /// từng môn đang học.
@@ -27,6 +28,13 @@ class _LeaderboardViewState extends State<LeaderboardView> {
   LeaderboardPeriod _period = LeaderboardPeriod.semester;
   SubjectModel? _subject;
 
+  late final LeaderboardSearchCubit _searchCubit = LeaderboardSearchCubit(
+    getIt<GameRepository>(),
+  );
+
+  final TextEditingController _searchController = TextEditingController();
+  final ScrollController _searchScrollController = ScrollController();
+
   late final LoadCubit<Leaderboard> _board = LoadCubit(
     () => getIt<GameRepository>().leaderboard(
       period: _period,
@@ -39,14 +47,50 @@ class _LeaderboardViewState extends State<LeaderboardView> {
   )..load();
 
   @override
+  void initState() {
+    super.initState();
+
+    _searchScrollController.addListener(_onSearchScroll);
+  }
+
+  void _onSearchScroll() {
+    if (!_searchScrollController.hasClients) return;
+
+    if (_searchScrollController.position.extentAfter < 300) {
+      _searchCubit.loadMore();
+    }
+  }
+
+  void _resetSearchScroll() {
+    if (!_searchScrollController.hasClients) return;
+
+    _searchScrollController.jumpTo(0);
+  }
+
+  void _onSearchChanged(String query) {
+    _resetSearchScroll();
+    _searchCubit.updateQuery(query);
+  }
+
+  @override
   void dispose() {
+    _searchScrollController
+      ..removeListener(_onSearchScroll)
+      ..dispose();
+
+    _searchController.dispose();
+
+    _searchCubit.close();
     _board.close();
     _subjects.close();
+
     super.dispose();
   }
 
   void _setPeriod(LeaderboardPeriod p) {
     if (p == _period) return;
+
+    _resetSearchScroll();
     setState(() {
       _period = p;
       // Xếp hạng theo môn bắt buộc có subject_id: mặc định môn đầu tiên
@@ -54,7 +98,11 @@ class _LeaderboardViewState extends State<LeaderboardView> {
         _subject = _subjects.state.data?.firstOrNull;
       }
     });
+
+    _searchCubit.updateScope(period: _period, subjectId: _subject?.subjectId);
+
     if (p == LeaderboardPeriod.subject && _subject == null) return;
+
     _board.load();
   }
 
@@ -62,16 +110,110 @@ class _LeaderboardViewState extends State<LeaderboardView> {
   /// chưa chọn môn: chọn môn đầu tiên rồi tải bảng.
   void _onSubjectsChanged(LoadState<List<SubjectModel>> state) {
     if (_period != LeaderboardPeriod.subject || _subject != null) return;
+
     final first = state.data?.firstOrNull;
     if (state.status != LoadStatus.loaded || first == null) return;
+
+    _resetSearchScroll();
     setState(() => _subject = first);
+
+    _searchCubit.updateScope(period: _period, subjectId: first.subjectId);
+
     _board.load();
   }
 
   void _setSubject(SubjectModel s) {
     if (s == _subject) return;
+
+    _resetSearchScroll();
     setState(() => _subject = s);
+
+    _searchCubit.updateScope(period: _period, subjectId: s.subjectId);
+
     _board.load();
+  }
+
+  Widget _searchContent(LeaderboardSearchState state) {
+    // Từ khóa chưa đạt độ dài hợp lệ: không gọi API, không báo lỗi.
+    if (!state.isQueryValid) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          SizedBox(height: 100),
+          Center(
+            child: Text(
+              'Nhập từ 2 đến 100 ký tự để tìm kiếm.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      );
+    }
+
+    switch (state.status) {
+      case LeaderboardSearchStatus.idle:
+        return const Center(child: Text('Đang chuẩn bị tìm kiếm...'));
+
+      case LeaderboardSearchStatus.loading:
+        return const LoadingView();
+
+      case LeaderboardSearchStatus.failure:
+        return ErrorView(error: state.error, onRetry: _searchCubit.retry);
+
+      case LeaderboardSearchStatus.success:
+        if (state.entries.isEmpty) {
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: const [
+              SizedBox(height: 100),
+              EmptyView(
+                icon: AppIcons.leaderboard,
+                title: 'Không tìm thấy trong bảng xếp hạng',
+                message: 'Thử tìm bằng tên hoặc mã số sinh viên khác.',
+                compact: true,
+              ),
+            ],
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: _searchCubit.searchNow,
+          child: ListView.builder(
+            controller: _searchScrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 24),
+            itemCount:
+                state.entries.length +
+                (state.hasMore || state.loadMoreError != null ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index < state.entries.length) {
+                return _EntryTile(entry: state.entries[index]);
+              }
+
+              if (state.loadMoreError != null) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: TextButton(
+                      onPressed: _searchCubit.retry,
+                      child: const Text('Không tải được thêm. Thử lại'),
+                    ),
+                  ),
+                );
+              }
+
+              if (state.isLoadingMore) {
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              return const SizedBox(height: 16);
+            },
+          ),
+        );
+    }
   }
 
   @override
@@ -135,6 +277,14 @@ class _LeaderboardViewState extends State<LeaderboardView> {
               ],
             ),
           ),
+          _SearchField(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            onClear: () {
+              _searchController.clear();
+              _searchCubit.clear();
+            },
+          ),
           Expanded(
             child: bySubject && _subject == null
                 ? BlocConsumer<
@@ -145,7 +295,6 @@ class _LeaderboardViewState extends State<LeaderboardView> {
                     listener: (_, state) => _onSubjectsChanged(state),
                     builder: (context, state) => switch (state.status) {
                       LoadStatus.loading => const LoadingView(),
-                      // Lỗi tải môn (API) - không phải do chưa đăng ký môn
                       LoadStatus.failure => ErrorView(
                         error: state.error,
                         onRetry: _subjects.load,
@@ -158,18 +307,32 @@ class _LeaderboardViewState extends State<LeaderboardView> {
                       ),
                     },
                   )
-                : BlocBuilder<LoadCubit<Leaderboard>, LoadState<Leaderboard>>(
-                    bloc: _board,
-                    builder: (context, state) => switch (state.status) {
-                      LoadStatus.loading => const LoadingView(),
-                      LoadStatus.failure => ErrorView(
-                        error: state.error,
-                        onRetry: _board.load,
-                      ),
-                      LoadStatus.loaded => RefreshIndicator(
-                        onRefresh: () => _board.load(silent: true),
-                        child: _BoardList(board: state.data!),
-                      ),
+                : BlocBuilder<LeaderboardSearchCubit, LeaderboardSearchState>(
+                    bloc: _searchCubit,
+                    builder: (context, searchState) {
+                      // Có từ khóa: hiển thị kết quả tìm kiếm.
+                      if (searchState.query.trim().isNotEmpty) {
+                        return _searchContent(searchState);
+                      }
+
+                      // Không có từ khóa: giữ nguyên bảng xếp hạng bình thường.
+                      return BlocBuilder<
+                        LoadCubit<Leaderboard>,
+                        LoadState<Leaderboard>
+                      >(
+                        bloc: _board,
+                        builder: (context, state) => switch (state.status) {
+                          LoadStatus.loading => const LoadingView(),
+                          LoadStatus.failure => ErrorView(
+                            error: state.error,
+                            onRetry: _board.load,
+                          ),
+                          LoadStatus.loaded => RefreshIndicator(
+                            onRefresh: () => _board.load(silent: true),
+                            child: _BoardList(board: state.data!),
+                          ),
+                        },
+                      );
                     },
                   ),
           ),
@@ -358,6 +521,62 @@ class _EntryTile extends StatelessWidget {
             background: AppColors.warningLight,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SearchField extends StatelessWidget {
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  const _SearchField({
+    required this.controller,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.white,
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Tìm theo tên hoặc MSSV',
+          prefixIcon: const Icon(AppIcons.search),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, child) {
+              if (value.text.isEmpty) return const SizedBox.shrink();
+
+              return IconButton(
+                tooltip: 'Xóa tìm kiếm',
+                icon: const Icon(AppIcons.close),
+                onPressed: onClear,
+              );
+            },
+          ),
+          filled: true,
+          fillColor: AppColors.backgroundSecondary,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: const BorderSide(color: AppColors.primary600),
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        ),
       ),
     );
   }

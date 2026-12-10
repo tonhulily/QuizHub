@@ -8,10 +8,7 @@ import 'package:flutter/material.dart';
 import '../../core/design_system/app_colors.dart';
 import '../../core/design_system/app_icons.dart';
 
-enum ImageCropShape {
-  circle,
-  rectangle,
-}
+enum ImageCropShape { circle, rectangle }
 
 class ImageCropPage extends StatefulWidget {
   final Uint8List bytes;

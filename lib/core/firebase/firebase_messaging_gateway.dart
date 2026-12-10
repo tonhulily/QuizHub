@@ -59,8 +59,7 @@ class FirebaseMessagingGatewayImpl implements FirebaseMessagingGateway {
 
 /// Gateway rỗng dành cho môi trường không hỗ trợ Firebase.
 /// Các thao tác messaging trở thành no-op.
-class DisabledFirebaseMessagingGateway
-    implements FirebaseMessagingGateway {
+class DisabledFirebaseMessagingGateway implements FirebaseMessagingGateway {
   @override
   Stream<RemoteMessage> get onMessage => const Stream.empty();
 

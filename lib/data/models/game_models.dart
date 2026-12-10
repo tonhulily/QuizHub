@@ -334,3 +334,23 @@ String formatPoints(double v) {
   if (v == v.roundToDouble()) return v.toInt().toString();
   return v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
 }
+
+/// GET /games/leaderboard/search
+class LeaderboardSearchResult extends Equatable {
+  final List<LeaderboardEntry> entries;
+  final String? after;
+
+  const LeaderboardSearchResult({this.entries = const [], this.after});
+
+  bool get hasMore => after != null && after!.isNotEmpty;
+
+  factory LeaderboardSearchResult.fromJson(Map<String, dynamic> json) {
+    return LeaderboardSearchResult(
+      entries: J.list(json['entries'], LeaderboardEntry.fromJson),
+      after: J.asString(json['after']),
+    );
+  }
+
+  @override
+  List<Object?> get props => [entries, after];
+}

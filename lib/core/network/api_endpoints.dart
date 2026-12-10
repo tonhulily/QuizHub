@@ -103,6 +103,7 @@ class ApiEndpoints {
 
   // ---- 21. Gamification ----
   static const String leaderboard = '/games/leaderboard';
+  static const String leaderboardSearch = '/games/leaderboard/search';
   static const String myPredictions = '/games/my-predictions';
   static const String checkIn = '/games/check-in';
   static const String game1Classes = '/games/prediction/game-1/classes';
