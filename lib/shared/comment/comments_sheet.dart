@@ -135,10 +135,10 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     if (error != null && mounted) AppFeedback.error(context, error);
   }
 
-  Future<void> _like(CommentModel comment) async {
-    final error = await context.read<CommentsCubit>().toggleLike(comment);
-    if (error != null && mounted) AppFeedback.error(context, error);
-  }
+  // Future<void> _like(CommentModel comment) async {
+  //   final error = await context.read<CommentsCubit>().toggleLike(comment);
+  //   if (error != null && mounted) AppFeedback.error(context, error);
+  // }
 
   void _openAuthor(CommentModel c) {
     final id = c.author?.userId;
@@ -251,8 +251,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             CommentTile(
               key: ValueKey('comment_${c.commentId}'),
               comment: state.withReaction(c),
-              liking: state.reactingIds.contains(c.commentId),
-              onLike: () => _like(c),
+              // liking: state.reactingIds.contains(c.commentId),
+              // onLike: () => _like(c),
               isMine: c.author?.userId == myId,
               onReply: () {
                 cubit.startReply(c);
@@ -278,8 +278,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         CommentTile(
                           key: ValueKey('comment_${r.commentId}'),
                           comment: state.withReaction(r),
-                          liking: state.reactingIds.contains(r.commentId),
-                          onLike: () => _like(r),
+                          // liking: state.reactingIds.contains(r.commentId),
+                          // onLike: () => _like(r),
                           isReply: true,
                           isMine: r.author?.userId == myId,
                           onReply: () {
