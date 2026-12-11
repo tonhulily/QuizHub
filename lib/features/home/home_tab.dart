@@ -49,17 +49,7 @@ class _HomeTabState extends State<HomeTab> {
     _sub = getIt<PostEvents>().onPublished.listen(
       (post) => _feed.insertFirst(FeedItem.fromPost(post)),
     );
-    _updatedSub = getIt<PostEvents>().onUpdated.listen((post) {
-      final matches = _feed.state.items.where(
-        (item) => item.postId == post.postId,
-      );
-      if (matches.isNotEmpty) {
-        _feed.replaceWhere(
-          (item) => item.postId == post.postId,
-          matches.first.copyWith(localPost: post),
-        );
-      }
-    });
+    _updatedSub = getIt<PostEvents>().onUpdated.listen(_applyPostUpdate);
     if (getIt.isRegistered<BlockedUsers>()) {
       final blocks = getIt<BlockedUsers>();
       _blocksSub = blocks.onChanged.listen((_) {
@@ -82,18 +72,27 @@ class _HomeTabState extends State<HomeTab> {
     super.dispose();
   }
 
+  void _applyPostUpdate(PostModel post) {
+    _feed.mapItems(
+      (item) =>
+          item.postId == post.postId ? item.copyWith(localPost: post) : item,
+    );
+
+    unawaited(getIt<FeedRepository>().updateCachedPost(post));
+  }
+
   Future<void> _openPostDetail(int postId) async {
     await Navigator.of(
       context,
     ).pushNamed(AppRoutes.postDetail, arguments: postId);
-    if (mounted) await _feed.refresh();
+
+    if (mounted) {
+      await _feed.refresh();
+    }
   }
 
   Future<void> _editPost(PostModel post) async {
-    final updated = await Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.editPost, arguments: post);
-    if (updated is PostModel && mounted) await _feed.refresh();
+    await Navigator.of(context).pushNamed(AppRoutes.editPost, arguments: post);
   }
 
   @override

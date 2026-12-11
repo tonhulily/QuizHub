@@ -35,6 +35,8 @@ class FeedItem extends Equatable {
 
   factory FeedItem.fromJson(Map<String, dynamic> json) {
     final actor = J.asMap(json['actor']);
+    final localPost = J.asMap(json['local_post']);
+
     return FeedItem(
       feedId: J.intOr(json['feed_id'] ?? json['id']),
       targetType: J.stringOr(json['target_type']),
@@ -44,8 +46,21 @@ class FeedItem extends Equatable {
       content: J.asMap(json['content']) ?? const {},
       createdAt: J.asDate(json['created_at']),
       weight: J.intOr(json['weight']),
+      localPost: localPost == null ? null : PostModel.fromJson(localPost),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'feed_id': feedId,
+    'target_type': targetType,
+    'target_id': targetId,
+    'action_type': actionType,
+    'actor': actor?.toJson(),
+    'content': content,
+    'created_at': createdAt?.toIso8601String(),
+    'weight': weight,
+    if (localPost != null) 'local_post': localPost!.toJson(),
+  };
 
   /// Phần tử feed giả lập cho bài viết vừa đăng (hiện ngay đầu Bảng tin).
   factory FeedItem.fromPost(PostModel post) => FeedItem(
@@ -109,6 +124,10 @@ class FeedItem extends Equatable {
     targetType,
     targetId,
     actionType,
+    actor,
+    content,
+    createdAt,
+    weight,
     localPost,
   ];
 }
