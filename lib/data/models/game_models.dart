@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../core/utils/json_utils.dart';
 import 'cursor_page.dart';
+import 'question_models.dart';
 
 /// Loại minigame (`game_type` của `GamePredictionResponse`).
 ///
@@ -91,6 +92,12 @@ class GamePrediction extends Equatable {
   /// Mô tả kết quả thực tế (null khi chưa tổng kết / server không gửi).
   String? get actualText => resolved ? _describe(actualData) : null;
 
+  List<int> get selectedLlmQuestionIds => [
+    for (final id in J.asList(_value(predictionData, _selectedKey)))
+      ?J.asInt(id),
+  ];
+
+  static const _selectedKey = 'selected_llm_question_ids';
   static dynamic _value(Map<String, dynamic> d, String key) =>
       d[key] ??
       d[key.replaceAllMapped(RegExp(r'_([a-z])'), (m) => m[1]!.toUpperCase())];
@@ -337,4 +344,121 @@ class Leaderboard extends Equatable {
 String formatPoints(double v) {
   if (v == v.roundToDouble()) return v.toInt().toString();
   return v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+}
+
+class Game6Question extends Equatable {
+  final int questionId;
+  final String content;
+  final List<QuestionOption> options;
+  final String? explanation;
+  final List<String> imageUrls;
+
+  const Game6Question({
+    required this.questionId,
+    this.content = '',
+    this.options = const [],
+    this.explanation,
+    this.imageUrls = const [],
+  });
+
+  factory Game6Question.fromJson(Map<String, dynamic> json) => Game6Question(
+    questionId: J.intOr(json['question_id'] ?? json['id']),
+    content: J.stringOr(json['content']),
+    options: J.list(json['options'], QuestionOption.fromJson),
+    explanation: J.asString(json['explanation']),
+    imageUrls: [for (final u in J.asList(json['image_urls'])) ?J.asString(u)],
+  );
+
+  @override
+  List<Object?> get props => [
+    questionId,
+    content,
+    options,
+    explanation,
+    imageUrls,
+  ];
+}
+
+class Game6Session extends Equatable {
+  final int sessionId;
+  final int? weekNumber;
+  final int? year;
+  final DateTime? startTime;
+  final DateTime? endTime;
+  final List<Game6Question> questions;
+
+  const Game6Session({
+    required this.sessionId,
+    this.weekNumber,
+    this.year,
+    this.startTime,
+    this.endTime,
+    this.questions = const [],
+  });
+
+  factory Game6Session.fromJson(Map<String, dynamic> json) => Game6Session(
+    sessionId: J.intOr(json['session_id'] ?? json['minigame_session_id']),
+    weekNumber: J.asInt(json['week_number']),
+    year: J.asInt(json['year']),
+    startTime: J.asDate(json['start_time']),
+    endTime: J.asDate(json['end_time']),
+    questions: J.list(json['questions'], Game6Question.fromJson),
+  );
+
+  bool isClosed(DateTime now) => endTime != null && !now.isBefore(endTime!);
+
+  @override
+  List<Object?> get props => [
+    sessionId,
+    weekNumber,
+    year,
+    startTime,
+    endTime,
+    questions,
+  ];
+}
+
+class CheckInStatus extends Equatable {
+  final int currentStreak;
+  final bool checkedInToday;
+  final DateTime? lastCheckInDate;
+
+  const CheckInStatus({
+    this.currentStreak = 0,
+    this.checkedInToday = false,
+    this.lastCheckInDate,
+  });
+
+  factory CheckInStatus.fromJson(Map<String, dynamic> json) => CheckInStatus(
+    currentStreak: J.intOr(json['current_streak']),
+    checkedInToday: J.asBool(json['has_checked_in_today']),
+    lastCheckInDate: J.asDate(json['last_check_in_date']),
+  );
+
+  @override
+  List<Object?> get props => [currentStreak, checkedInToday, lastCheckInDate];
+}
+
+class CheckInResult extends Equatable {
+  final double coinEarned;
+  final double? coinBalance;
+  final int currentStreak;
+  final String? message;
+
+  const CheckInResult({
+    this.coinEarned = 0,
+    this.coinBalance,
+    this.currentStreak = 0,
+    this.message,
+  });
+
+  factory CheckInResult.fromJson(Map<String, dynamic> json) => CheckInResult(
+    coinEarned: J.asDouble(json['coin_earned']) ?? 0,
+    coinBalance: J.asDouble(json['current_coin_balance']),
+    currentStreak: J.intOr(json['current_streak']),
+    message: J.asString(json['message']),
+  );
+
+  @override
+  List<Object?> get props => [coinEarned, coinBalance, currentStreak, message];
 }

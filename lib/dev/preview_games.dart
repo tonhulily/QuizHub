@@ -33,6 +33,19 @@ class PreviewGames {
   ];
 
   int _nextId = 9000;
+  bool _checkedIn = false;
+  int _streak = 2;
+  double _coins = 11;
+  static const int _game6SessionId = 6001;
+  static const List<String> _game6Questions = [
+    'Thuật toán sắp xếp nào có độ phức tạp trung bình O(n log n)?',
+    'Trong hệ điều hành, deadlock xảy ra khi nào?',
+    'Cấu trúc dữ liệu nào hoạt động theo nguyên tắc FIFO?',
+    'TCP khác UDP ở điểm nào sau đây?',
+    'Chuẩn hoá cơ sở dữ liệu nhằm mục đích gì?',
+    'Độ phức tạp tìm kiếm nhị phân trên mảng đã sắp xếp là gì?',
+    'Biến cục bộ trong hàm được lưu ở vùng nhớ nào?',
+  ];
   final List<Map<String, dynamic>> _predictions = [
     {
       'prediction_id': 8001,
@@ -172,6 +185,62 @@ class PreviewGames {
       }
       return _add('GAME_4_SUBJECT_BANK_SIZE', 'SUBJECT', subjectId, {
         'predicted_bank_size': J.intOr(body['predicted_bank_size']),
+      });
+    }
+    if (path == '/games/check-in') {
+      if (m == 'POST') {
+        if (_checkedIn) _invalid('Bạn đã điểm danh hôm nay rồi!');
+        _checkedIn = true;
+        _streak++;
+        _coins += 1;
+        return {
+          'coin_earned': 1,
+          'current_coin_balance': _coins,
+          'current_streak': _streak,
+          'check_in_date': DateTime.now().toIso8601String().substring(0, 10),
+          'message': 'Điểm danh thành công',
+        };
+      }
+      return {
+        'current_streak': _streak,
+        'has_checked_in_today': _checkedIn,
+        'last_check_in_date': _checkedIn
+            ? DateTime.now().toIso8601String().substring(0, 10)
+            : null,
+        'today': DateTime.now().toIso8601String().substring(0, 10),
+      };
+    }
+    if (path == '/games/prediction/active-session') {
+      final now = DateTime.now().toUtc();
+      return {
+        'session_id': _game6SessionId,
+        'week_number': 49,
+        'year': 2026,
+        'start_time': now.subtract(const Duration(hours: 1)).toIso8601String(),
+        'end_time': now.add(const Duration(hours: 3)).toIso8601String(),
+        'questions': [
+          for (var i = 0; i < _game6Questions.length; i++)
+            {
+              'question_id': 700 + i,
+              'content': _game6Questions[i],
+              'options': const [
+                {'key': 'A', 'text': 'Phương án thứ nhất'},
+                {'key': 'B', 'text': 'Phương án thứ hai'},
+                {'key': 'C', 'text': 'Phương án thứ ba'},
+                {'key': 'D', 'text': 'Phương án thứ tư'},
+              ],
+              'image_urls': const <String>[],
+            },
+        ],
+      };
+    }
+    if (path == '/games/prediction/submit' && m == 'POST') {
+      final id = J.intOr(body['minigame_session_id']);
+      if (_hasPending('GAME_6_LLM_IDENTIFICATION', id)) {
+        _invalid('Bạn đã tham gia phiên này rồi.');
+      }
+      return _add('GAME_6_LLM_IDENTIFICATION', 'GAME6_SESSION', id, {
+        'selected_llm_question_ids': body['selected_llm_question_ids'],
       });
     }
     if (path == '/games/my-predictions') {

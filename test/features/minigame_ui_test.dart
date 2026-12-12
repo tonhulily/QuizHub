@@ -113,6 +113,13 @@ class _FakeGames implements GameRepository {
   );
 
   @override
+  Future<CheckInStatus> checkInStatus() async =>
+      const CheckInStatus(currentStreak: 0, checkedInToday: false);
+
+  @override
+  Future<Game6Session?> game6ActiveSession() async => null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -185,7 +192,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('MINIGAME 4'), 200);
     expect(find.text('MINIGAME 4'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('MINIGAME 1'), -200);
+    await tester.ensureVisible(find.text('Đoán số người đề xuất'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Đoán số người đề xuất'));
     await tester.pumpAndSettle();
     expect(find.byType(Game1View), findsOneWidget);
@@ -195,7 +203,7 @@ void main() {
   for (final scale in [1.0, 1.3]) {
     testWidgets('màn Minigame không tràn ở 360dp, chữ ×$scale', (tester) async {
       tester.view
-        ..physicalSize = const Size(360, 800)
+        ..physicalSize = const Size(360, 3000)
         ..devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.view.reset);

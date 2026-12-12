@@ -699,7 +699,7 @@ class PreviewQbank {
   ) {
     final seg = path.split('/'); // ['', 'sessions', '12', 'questions']
 
-    if (path.startsWith('/games/') && path != '/games/check-in') {
+    if (path.startsWith('/games/')) {
       return _games.route(m, path, q, body);
     }
     if (path == '/subjects') return _subjects;

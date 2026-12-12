@@ -9,11 +9,14 @@ import '../../../data/models/game_models.dart';
 import '../../../data/repositories/game_repository.dart';
 import '../../../di/locator.dart';
 import '../../question_bank/cubit/load_cubit.dart';
+import '../widgets/check_in_card.dart';
+import '../widgets/game6_card.dart';
 import '../widgets/game_widgets.dart';
 import 'leaderboard_view.dart';
 
 /// Màn "Minigame": thứ hạng của tôi + các minigame dự đoán backend hỗ trợ
-/// (Game 1, 2, 4 - Swagger mục 21) + lịch sử dự đoán.
+/// (Game 1, 2, 4, 6 chơi trực tiếp; Game 3, 5 chỉ giới thiệu) + điểm danh +
+/// lịch sử dự đoán.
 class MinigameHubView extends StatelessWidget {
   const MinigameHubView({super.key});
 
@@ -67,6 +70,8 @@ class _HubBody extends StatelessWidget {
                 );
               },
             ),
+            const CheckInCard(),
+            const SectionGap(),
             GameCard(
               number: 1,
               title: 'Đoán số người đề xuất',
@@ -94,6 +99,19 @@ class _HubBody extends StatelessWidget {
             ),
             const SectionGap(),
             GameCard(
+              number: 3,
+              title: 'Đoán mức độ yêu thích',
+              description:
+                  'Tự động tham gia khi bạn gửi phiên đề xuất: hệ thống so '
+                  '"độ tự tin" bạn chọn cho từng câu với đánh giá của bạn học.',
+              reward: 'Đúng từ 50% trở lên: +0.25 điểm',
+              icon: AppIcons.points,
+              color: AppColors.warningDark,
+              actionLabel: 'Xem kết quả',
+              onTap: () => _go(context, AppRoutes.minigamePredictions),
+            ),
+            const SectionGap(),
+            GameCard(
               number: 4,
               title: 'Đoán quy mô ngân hàng đề',
               description:
@@ -105,6 +123,21 @@ class _HubBody extends StatelessWidget {
               actionLabel: 'Chơi',
               onTap: () => _go(context, AppRoutes.minigameBankSize),
             ),
+            const SectionGap(),
+            GameCard(
+              number: 5,
+              title: 'Báo câu hỏi lỗi',
+              description:
+                  'Thấy câu hỏi đã duyệt sai đề hoặc đáp án? Báo lỗi ở câu đó. '
+                  'Giảng viên xác nhận thì bạn được cộng điểm.',
+              reward: 'Cộng điểm khi báo đúng',
+              icon: AppIcons.flag,
+              color: AppColors.error,
+              actionLabel: 'Xem kết quả',
+              onTap: () => _go(context, AppRoutes.minigamePredictions),
+            ),
+            const SectionGap(),
+            const Game6Card(),
             const SectionGap(),
             FlatSection(
               padding: EdgeInsets.zero,
