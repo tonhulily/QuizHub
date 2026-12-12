@@ -71,12 +71,14 @@ class LocalStorage {
   }
 
   static const likeKeyPrefix = 'like_';
+  static const questionReportKeyPrefix = 'qreport_';
 
   /// Xoá dữ liệu gắn với user khi đăng xuất (giữ lại device_id).
   Future<void> clearUserData() async {
     await clearCachedUser();
     await clearHomeFeedCache();
     await removeKeysStartingWith(likeKeyPrefix);
+    await removeKeysStartingWith(questionReportKeyPrefix);
   }
 
   Map<String, dynamic>? _readJson(String key) {

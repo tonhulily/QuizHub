@@ -68,8 +68,10 @@ hạn lưu tạm (ảnh phải upload qua `/medias/...` ngay trước khi nộp)
 | Trang cá nhân, Bank Home | Phiên của một người (người khác chỉ thấy `RESOLVED`) | `GET /users/{id}/sessions` | `sessionsOfUser()` |
 | Question Detail (trong phiên) | Mọi câu của phiên. Câu chưa trả lời thì **ẩn** `is_correct` và lời giải | `GET /sessions/{id}/questions` | `sessionQuestions()` |
 | Answer | Nộp đáp án, nhận đúng / sai + lời giải | `POST /questions/{id}/answer` | `answer()` |
-| Rating | Chấm 0 đến 4, kèm nhận xét hoặc cờ báo lỗi | `POST /questions/{id}/rate` | `rate()` |
-| Rating | Danh sách đánh giá | `GET /questions/{id}/ratings` | `ratings()` |
+| Rating | Chấm 0 đến 4, kèm nhận xét (không còn báo lỗi ở đây) | `POST /questions/{id}/rate` | `rate()` |
+| Rating | Danh sách đánh giá (giảng viên lọc ra báo lỗi) | `GET /questions/{id}/ratings` | `ratings()` |
+| Báo lỗi | Sinh viên báo đề / đáp án sai, gửi lại là cập nhật | `PUT /questions/{id}/report` | `report()` |
+| Báo lỗi | Giảng viên xác nhận / từ chối báo lỗi | `POST /questions/{id}/ratings/{ratingUserId}/review-error` | `reviewError()` |
 | Statistics | Lượt làm, tỉ lệ đúng, phân bố A/B/C/D, phân bố sao | `GET /questions/{id}/statistics` | `statistics()` |
 
 ### 3.4 Đề thi (chỉ giảng viên) — `ExamRepository`
@@ -96,7 +98,12 @@ hạn lưu tạm (ảnh phải upload qua `/medias/...` ngay trước khi nộp)
 2. Khi trả lời, gửi kèm `question_updated_at` **nguyên văn** chuỗi `updated_at` đã nhận
    (`PracticeQuestion.updatedAtRaw`). Server trả **412** nếu câu đã bị sửa từ lúc tải về: tải lại phiên.
 3. Câu chưa trả lời thì `is_correct` vắng mặt (`QuestionOption.isCorrect == null`). Không suy đáp án từ đó.
-4. Đánh giá: `rating` nguyên trong 0 đến 4; `is_error: true` thì server tự coi điểm là 0.
+4. Đánh giá: `rating` nguyên trong 0 đến 4, chỉ gửi `rating` + `comment`.
+   Báo lỗi là luồng riêng: `PUT .../report` với `description` 1 đến 500 ký tự, chỉ câu
+   thuộc phiên đã duyệt (ngược lại 403). Thẩm định gửi `is_comfirmed` (Swagger viết sai
+   chính tả, phải giữ nguyên) và `notes`; 400 nếu lượt đó không phải báo lỗi.
+   `RatingItemDto` không có cờ báo lỗi: app coi `is_error` hoặc 0 điểm kèm mô tả là báo lỗi
+   (`RatingItem.isReport`). Trạng thái "Đã báo lỗi" của sinh viên lưu trên máy (`QuestionReportStore`).
 5. Sửa / xoá phiên chỉ khi `PENDING` (`SessionStatus.editable`). Ẩn nút ở các trạng thái khác.
 6. Đề xuất chỉ cho môn trong `enrolled()`. Tiêu đề, nội dung câu bắt buộc (không rỗng). Độ tự tin trong 0 đến 4.
 7. Tỉ lệ độ khó khi sinh đề nên có tổng bằng 1.0 (`DifficultyRatio.isValid`). `class_ids` không được rỗng.

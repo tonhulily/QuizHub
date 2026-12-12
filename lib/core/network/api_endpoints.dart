@@ -78,6 +78,9 @@ class ApiEndpoints {
   static String questionRate(int id) => '/questions/$id/rate';
   static String questionRatings(int id) => '/questions/$id/ratings';
   static String questionStatistics(int id) => '/questions/$id/statistics';
+  static String questionReport(int id) => '/questions/$id/report';
+  static String questionReviewError(int id, int ratingUserId) =>
+      '/questions/$id/ratings/$ratingUserId/review-error';
   static String mySubmission(int id) => '/sessions/my-submissions/$id';
   static const String lecturerReviewable = '/lecturer/sessions/reviewable';
   static String lecturerSession(int id) => '/lecturer/sessions/$id';

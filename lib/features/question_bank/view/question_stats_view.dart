@@ -6,16 +6,20 @@ import '../../../core/design_system/app_colors.dart';
 import '../../../core/design_system/app_icons.dart';
 import '../../../core/design_system/component_tokens.dart';
 import '../../../core/design_system/design_tokens.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/utils/time_format.dart';
 import '../../../core/widgets/fb_widgets.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/user_avatar.dart';
+import '../../../data/models/auth_session.dart';
 import '../../../data/models/profile_model.dart';
 import '../../../data/models/question_models.dart';
 import '../../../data/repositories/question_bank_repository.dart';
 import '../../../data/repositories/user_directory.dart';
 import '../../../di/locator.dart';
+import '../../profile/cubit/profile_cubit.dart';
+import '../cubit/ai_refine_cubit.dart';
 import '../cubit/load_cubit.dart';
 import '../widgets/qbank_widgets.dart';
 
@@ -51,7 +55,25 @@ class QuestionStatsView extends StatelessWidget {
       ],
       child: Scaffold(
         backgroundColor: AppColors.backgroundSecondary,
-        appBar: AppBar(title: const Text('Thống kê câu hỏi')),
+        appBar: AppBar(
+          title: const Text('Thống kê câu hỏi'),
+          actions: [
+            // Giảng viên thẩm định báo lỗi ngay từ thống kê
+            if (canApplyAi(
+              context.select<ProfileCubit, UserRole?>(
+                (c) => c.state.profile?.role,
+              ),
+            ))
+              IconButton(
+                tooltip: 'Báo lỗi của câu hỏi',
+                icon: const Icon(AppIcons.flag),
+                onPressed: () => Navigator.of(context).pushNamed(
+                  AppRoutes.qbankQuestionReports,
+                  arguments: questionId,
+                ),
+              ),
+          ],
+        ),
         body: Builder(
           builder: (context) => PagedListView<RatingItem>(
             padding: EdgeInsets.zero,
@@ -346,7 +368,7 @@ class _RatingTileState extends State<_RatingTile> {
               );
             },
           ),
-          if (item.isError || level != null) ...[
+          if (item.isReport || level != null) ...[
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.only(
@@ -354,7 +376,7 @@ class _RatingTileState extends State<_RatingTile> {
               ),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: item.isError
+                child: item.isReport
                     ? const QbankChip(
                         label: 'Báo lỗi',
                         icon: AppIcons.flag,

@@ -338,21 +338,85 @@ void main() {
       );
     });
 
-    test('rate gửi 0 điểm khi báo lỗi', () async {
+    test('rate gửi đúng điểm, bỏ nhận xét rỗng', () async {
       backend.routes['POST /questions/7/rate'] = (o) =>
           _ok({'new_avg_rating': 2.5, 'new_rating_count': 4});
-      final r = await bank.rate(7, rating: 4, isError: true, comment: '  ');
+      final r = await bank.rate(7, rating: 4, comment: '  ');
       final body = backend.requests.single.data as Map;
-      expect(body['rating'], 0);
+      expect(body['rating'], 4);
       expect(body.containsKey('comment'), isFalse);
       expect(r.ratingCount, 4);
+    });
+
+    test(
+      'báo lỗi: PUT /report chỉ gửi description đã cắt khoảng trắng',
+      () async {
+        backend.routes['PUT /questions/7/report'] = (o) => _ok(null);
+        await bank.report(7, '  Đáp án B mới đúng  ');
+        final o = backend.requests.single;
+        expect(o.method, 'PUT');
+        expect(o.data, {'description': 'Đáp án B mới đúng'});
+      },
+    );
+
+    test(
+      'thẩm định: gửi đúng tên trường is_comfirmed (theo Swagger)',
+      () async {
+        backend.routes['POST /questions/7/ratings/55/review-error'] = (o) =>
+            _ok('OK');
+        await bank.reviewError(
+          7,
+          55,
+          confirmed: true,
+          notes: ' thiếu dữ kiện ',
+        );
+        await bank.reviewError(7, 55, confirmed: false, notes: '  ');
+        expect(backend.requests[0].data, {
+          'is_comfirmed': true,
+          'notes': 'thiếu dữ kiện',
+        });
+        expect(backend.requests[1].data, {'is_comfirmed': false});
+      },
+    );
+
+    test('lượt đánh giá: nhận ra báo lỗi và tên người báo', () {
+      final flagged = RatingItem.fromJson({
+        'user_id': 55,
+        'reviewer_name': 'Nguyễn An',
+        'rating': 0,
+        'is_error': true,
+        'comment': 'Sai đề',
+      });
+      expect(flagged.isReport, isTrue);
+      expect(flagged.reviewerName, 'Nguyễn An');
+      // Swagger không có cờ: 0 điểm kèm mô tả cũng là báo lỗi
+      expect(
+        RatingItem.fromJson({
+          'user_id': 1,
+          'rating': 0,
+          'comment': 'Sai',
+        }).isReport,
+        isTrue,
+      );
+      expect(
+        RatingItem.fromJson({'user_id': 1, 'rating': 0}).isReport,
+        isFalse,
+      );
+      expect(
+        RatingItem.fromJson({
+          'user_id': 1,
+          'rating': 4,
+          'comment': 'Hay',
+        }).isReport,
+        isFalse,
+      );
     });
 
     test('rate chỉ gửi rating + comment, không gửi is_error', () async {
       backend.routes['POST /questions/7/rate'] = (o) =>
           _ok({'new_avg_rating': 3.0, 'new_rating_count': 1});
       await bank.rate(7, rating: 3, comment: ' tốt ');
-      await bank.rate(7, rating: 3, isError: true, comment: 'sai đáp án');
+      await bank.rate(7, rating: 0, comment: 'sai đáp án');
       for (final o in backend.requests) {
         final body = (o.data as Map).keys.toSet();
         expect(body.difference({'rating', 'comment'}), isEmpty);

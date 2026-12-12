@@ -361,31 +361,62 @@ class RateResult extends Equatable {
 /// Backend chỉ trả `user_id`, chưa có tên / ảnh người đánh giá.
 class RatingItem extends Equatable {
   final int userId;
+
+  /// Tên người đánh giá (`reviewer_name`), có thể thiếu.
+  final String? reviewerName;
   final double rating;
   final bool isError;
   final String? comment;
   final DateTime? createdAt;
 
+  /// Kết quả thẩm định báo lỗi nếu server trả về: true = xác nhận lỗi,
+  /// false = từ chối, null = chưa thẩm định / không rõ.
+  final bool? errorConfirmed;
+
   const RatingItem({
     required this.userId,
     required this.rating,
+    this.reviewerName,
     this.isError = false,
     this.comment,
     this.createdAt,
+    this.errorConfirmed,
   });
 
   RatingLevel? get level => RatingLevel.fromValue(rating);
 
+  /// Lượt này là báo lỗi (`PUT /questions/{id}/report`). Báo lỗi lưu cùng
+  /// bản ghi đánh giá theo cặp người dùng + câu hỏi; Swagger của
+  /// `RatingItemDto` không có cờ riêng nên ngoài `is_error` còn coi lượt 0
+  /// điểm có mô tả là báo lỗi. Nếu nhầm, server trả 400 khi thẩm định.
+  bool get isReport =>
+      isError || (rating == 0 && (comment ?? '').trim().isNotEmpty);
+
   factory RatingItem.fromJson(Map<String, dynamic> json) => RatingItem(
     userId: J.intOr(json['user_id']),
+    reviewerName: J.asString(json['reviewer_name']),
     rating: J.asDouble(json['rating']) ?? 0,
-    isError: J.asBool(json['is_error']),
-    comment: J.asString(json['comment']),
+    isError: J.asBool(json['is_error']) || J.asBool(json['is_reported']),
+    comment:
+        J.asString(json['comment']) ??
+        J.asString(json['description']) ??
+        J.asString(json['error_description']),
     createdAt: J.asDate(json['created_at']),
+    errorConfirmed: json['is_confirmed'] == null
+        ? (json['is_comfirmed'] == null ? null : J.asBool(json['is_comfirmed']))
+        : J.asBool(json['is_confirmed']),
   );
 
   @override
-  List<Object?> get props => [userId, rating, isError, comment, createdAt];
+  List<Object?> get props => [
+    userId,
+    reviewerName,
+    rating,
+    isError,
+    comment,
+    createdAt,
+    errorConfirmed,
+  ];
 }
 
 /// Thống kê một câu hỏi (`GET /questions/{id}/statistics`).

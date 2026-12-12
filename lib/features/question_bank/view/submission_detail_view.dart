@@ -22,6 +22,7 @@ import '../cubit/ai_refine_cubit.dart';
 import '../cubit/load_cubit.dart';
 import '../widgets/qbank_widgets.dart';
 import '../widgets/question_social_bar.dart';
+import '../widgets/report_question.dart';
 
 /// Chi tiết một phiên CỦA TÔI: mọi câu kèm đáp án đúng, độ tự tin, người
 /// duyệt. Sửa / xoá chỉ khi phiên còn chờ duyệt.
@@ -160,6 +161,11 @@ class _DetailBody extends StatelessWidget {
                       onAiRefine: editable && canAi
                           ? () => _aiRefine(context, d, i)
                           : null,
+                      // Báo lỗi chỉ cho câu đã được duyệt (server trả 403
+                      // với câu chưa duyệt)
+                      canReport:
+                          !canAi &&
+                          d.questions[i].status == QuestionStatus.approved,
                     ),
                   ],
                 ],
@@ -276,10 +282,14 @@ class _QuestionBlock extends StatelessWidget {
   /// null = không cho nhờ AI (phiên đã duyệt / chưa rõ trạng thái).
   final VoidCallback? onAiRefine;
 
+  /// Hiện nút "Báo lỗi câu hỏi" (câu đã duyệt, người xem là sinh viên).
+  final bool canReport;
+
   const _QuestionBlock({
     required this.index,
     required this.question,
     this.onAiRefine,
+    this.canReport = false,
   });
 
   @override
@@ -342,6 +352,11 @@ class _QuestionBlock extends StatelessWidget {
             commentCount: q.commentCount,
             reactedByMe: q.reactedByMe,
           ),
+          if (canReport)
+            Align(
+              alignment: Alignment.centerRight,
+              child: ReportQuestionButton(questionId: q.questionId),
+            ),
         ],
       ),
     );

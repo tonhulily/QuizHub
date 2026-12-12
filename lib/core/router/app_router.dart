@@ -24,6 +24,7 @@ import '../../features/question_bank/cubit/ai_refine_cubit.dart';
 import '../../features/question_bank/view/ai_refine_view.dart';
 import '../../features/question_bank/view/my_submissions_view.dart';
 import '../../features/question_bank/view/practice_view.dart';
+import '../../features/question_bank/view/question_reports_view.dart';
 import '../../features/question_bank/view/question_stats_view.dart';
 import '../../features/classroom/view/class_detail_view.dart';
 import '../../features/classroom/view/my_classes_view.dart';
@@ -173,6 +174,10 @@ class AppRouter {
             QuestionStatsView(questionId: questionId, correctKeys: correctKeys),
           _ => _NotFoundView(name: settings.name),
         };
+      case AppRoutes.qbankQuestionReports:
+        page = args is int
+            ? QuestionReportsView(questionId: args)
+            : _NotFoundView(name: settings.name);
       case AppRoutes.minigameHub:
         page = const MinigameHubView();
       case AppRoutes.minigameParticipants:

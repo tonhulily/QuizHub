@@ -10,13 +10,13 @@ import '../../../data/models/question_models.dart';
 /// Đánh giá người dùng chọn trong [showRatingSheet].
 class RatingInput {
   final int rating;
-  final bool isError;
   final String? comment;
 
-  const RatingInput({required this.rating, this.isError = false, this.comment});
+  const RatingInput({required this.rating, this.comment});
 }
 
-/// Bottom sheet chấm câu hỏi theo thang 0-4 của backend, kèm báo lỗi.
+/// Bottom sheet chấm câu hỏi theo thang 0-4 của backend. Báo đề / đáp án
+/// sai là luồng riêng (`showReportQuestionSheet`), không nằm ở đây.
 /// Trả về null nếu người dùng đóng sheet.
 Future<RatingInput?> showRatingSheet(BuildContext context) =>
     showModalBottomSheet<RatingInput>(
@@ -37,7 +37,6 @@ class _RatingSheet extends StatefulWidget {
 class _RatingSheetState extends State<_RatingSheet> {
   final _comment = TextEditingController();
   RatingLevel? _level;
-  bool _isError = false;
 
   @override
   void dispose() {
@@ -45,19 +44,14 @@ class _RatingSheetState extends State<_RatingSheet> {
     super.dispose();
   }
 
-  bool get _canSubmit =>
-      _isError ? _comment.text.trim().isNotEmpty : _level != null;
+  bool get _canSubmit => _level != null;
 
   void _submit() {
     if (!_canSubmit) return;
     final note = _comment.text.trim();
     Navigator.pop(
       context,
-      RatingInput(
-        rating: _isError ? 0 : _level!.value,
-        isError: _isError,
-        comment: note.isEmpty ? null : note,
-      ),
+      RatingInput(rating: _level!.value, comment: note.isEmpty ? null : note),
     );
   }
 
@@ -95,36 +89,28 @@ class _RatingSheetState extends State<_RatingSheet> {
             for (final level in RatingLevel.values.reversed)
               _LevelRow(
                 level: level,
-                selected: !_isError && _level == level,
-                enabled: !_isError,
+                selected: _level == level,
+                enabled: true,
                 onTap: () => setState(() => _level = level),
               ),
-            const Divider(height: 24),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _isError,
-              activeThumbColor: AppColors.error,
-              onChanged: (v) => setState(() => _isError = v),
-              title: const Text('Báo lỗi câu hỏi'),
-              subtitle: const Text(
-                'Đề hoặc đáp án sai. Điểm đánh giá sẽ tính là 0 và giảng viên '
-                'sẽ thẩm định.',
+            const SizedBox(height: 4),
+            Text(
+              'Đề hoặc đáp án sai? Dùng nút "Báo lỗi câu hỏi" để giảng viên '
+              'thẩm định.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             AppTextField(
               controller: _comment,
-              label: _isError ? 'Mô tả lỗi (bắt buộc)' : 'Nhận xét (tuỳ chọn)',
+              label: 'Nhận xét (tuỳ chọn)',
               maxLines: 3,
               maxLength: 500,
-              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
             AppButton(
-              label: _isError ? 'Gửi báo lỗi' : 'Gửi đánh giá',
-              variant: _isError
-                  ? AppButtonVariant.danger
-                  : AppButtonVariant.primary,
+              label: 'Gửi đánh giá',
               onPressed: _canSubmit ? _submit : null,
             ),
           ],

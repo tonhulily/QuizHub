@@ -20,6 +20,7 @@ import '../cubit/practice_cubit.dart';
 import '../widgets/qbank_widgets.dart';
 import '../widgets/question_social_bar.dart';
 import '../widgets/rating_sheet.dart';
+import '../widgets/report_question.dart';
 
 /// Luyện tập một phiên: từng câu một, nộp xong thấy ngay đúng / sai và lời
 /// giải, sau đó có thể đánh giá câu hỏi và xem thống kê.
@@ -301,6 +302,25 @@ class _QuestionPage extends StatelessWidget {
                   const SizedBox(height: 10),
                   ExplanationBox(title: 'Lời giải', text: q.explanation!),
                 ],
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  // Sinh viên báo đề / đáp án sai; giảng viên xem và thẩm
+                  // định các báo lỗi của câu.
+                  child: canApplyAi(role)
+                      ? TextButton.icon(
+                          onPressed: () => Navigator.of(context).pushNamed(
+                            AppRoutes.qbankQuestionReports,
+                            arguments: q.questionId,
+                          ),
+                          icon: const Icon(AppIcons.flag, size: 16),
+                          label: const Text('Báo lỗi của câu hỏi'),
+                        )
+                      : ReportQuestionButton(
+                          key: ValueKey(q.questionId),
+                          questionId: q.questionId,
+                        ),
+                ),
               ],
             ),
           ),
@@ -324,20 +344,13 @@ class _ActionBar extends StatelessWidget {
     final input = await showRatingSheet(context);
     if (input == null || !context.mounted) return;
     final error = await AppFeedback.withLoading(
-      () => cubit.rate(
-        rating: input.rating,
-        isError: input.isError,
-        comment: input.comment,
-      ),
+      () => cubit.rate(rating: input.rating, comment: input.comment),
     );
     if (!context.mounted) return;
     if (error != null) {
       AppFeedback.error(context, error);
     } else {
-      AppFeedback.success(
-        context,
-        input.isError ? 'Đã gửi báo lỗi.' : 'Cảm ơn bạn đã đánh giá!',
-      );
+      AppFeedback.success(context, 'Cảm ơn bạn đã đánh giá!');
     }
   }
 
