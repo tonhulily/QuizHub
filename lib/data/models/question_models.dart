@@ -206,6 +206,9 @@ class PracticeQuestion extends Equatable {
   final String? updatedAtRaw;
   final bool answered;
   final bool rated;
+
+  /// Đã báo lỗi câu này (`my_interaction.reported`).
+  final bool reported;
   final String? correctAnswer;
   final String? explanation;
   final int reactCount;
@@ -224,6 +227,7 @@ class PracticeQuestion extends Equatable {
     this.updatedAtRaw,
     this.answered = false,
     this.rated = false,
+    this.reported = false,
     this.correctAnswer,
     this.explanation,
     this.reactCount = 0,
@@ -246,6 +250,7 @@ class PracticeQuestion extends Equatable {
       updatedAtRaw: J.asString(json['updated_at']),
       answered: J.asBool(mine['answered']),
       rated: J.asBool(mine['rated']),
+      reported: J.asBool(mine['reported']),
       correctAnswer: J.asString(hidden['correct_answer']),
       explanation: J.asString(hidden['explanation']),
       reactCount: J.intOr(json['react_count']),
@@ -272,6 +277,7 @@ class PracticeQuestion extends Equatable {
     updatedAtRaw: updatedAtRaw,
     answered: answered ?? this.answered,
     rated: rated ?? this.rated,
+    reported: reported,
     correctAnswer: correctAnswer ?? this.correctAnswer,
     explanation: explanation ?? this.explanation,
     reactCount: reactCount,
@@ -300,6 +306,7 @@ class PracticeQuestion extends Equatable {
     updatedAtRaw,
     answered,
     rated,
+    reported,
     correctAnswer,
     explanation,
     reactCount,

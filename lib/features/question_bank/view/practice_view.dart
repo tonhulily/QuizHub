@@ -319,6 +319,7 @@ class _QuestionPage extends StatelessWidget {
                       : ReportQuestionButton(
                           key: ValueKey(q.questionId),
                           questionId: q.questionId,
+                          reported: q.reported,
                         ),
                 ),
               ],

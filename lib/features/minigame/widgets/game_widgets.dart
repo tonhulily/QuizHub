@@ -306,6 +306,29 @@ class PredictionResultChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = prediction;
+    if (p.isReport) {
+      if (!p.resolved) {
+        return const QbankChip(
+          label: 'Chờ thẩm định',
+          icon: AppIcons.joined,
+          color: AppColors.infoDark,
+          background: AppColors.infoLight,
+        );
+      }
+      return p.isCorrect
+          ? const QbankChip(
+              label: 'Được xác nhận lỗi',
+              icon: AppIcons.success,
+              color: AppColors.successDark,
+              background: AppColors.successLight,
+            )
+          : const QbankChip(
+              label: 'Bị từ chối',
+              icon: AppIcons.error,
+              color: AppColors.errorDark,
+              background: AppColors.errorLight,
+            );
+    }
     if (!p.resolved) {
       return const QbankChip(
         label: 'Chờ kết quả',
@@ -367,17 +390,28 @@ class PredictionTile extends StatelessWidget {
           if (targetLabel != null) ...[
             const SizedBox(height: 4),
             Text(targetLabel!, style: muted),
+          ] else if (p.isReport && p.reportedQuestionId != null) ...[
+            const SizedBox(height: 4),
+            Text('Câu hỏi #${p.reportedQuestionId}', style: muted),
           ],
           const SizedBox(height: 8),
-          Text('Bạn đoán: ${p.predictionText}'),
+          Text('${p.isReport ? 'Bạn báo' : 'Bạn đoán'}: ${p.predictionText}'),
           if (actual != null) ...[
             const SizedBox(height: 2),
-            Text('Thực tế: $actual'),
+            Text('${p.isReport ? 'Giảng viên' : 'Thực tế'}: $actual'),
+          ],
+          if (p.isReport && p.resolved && p.isCorrect) ...[
+            const SizedBox(height: 2),
+            Text(
+              'Bạn được cộng điểm (thông báo gần cuối kỳ).',
+              style: muted?.copyWith(color: AppColors.successDark),
+            ),
           ],
           const SizedBox(height: 6),
           Text(
             [
-              if (p.createdAt != null) 'Đặt ${TimeFormat.ago(p.createdAt)}',
+              if (p.createdAt != null)
+                '${p.isReport ? 'Gửi' : 'Đặt'} ${TimeFormat.ago(p.createdAt)}',
               if (p.resolvedAt != null)
                 'Tổng kết ${TimeFormat.dateTime(p.resolvedAt)}',
             ].join(' · '),

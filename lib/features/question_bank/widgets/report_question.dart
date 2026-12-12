@@ -19,20 +19,23 @@ const reportRewardNote =
     'bị trừ điểm. Điểm thưởng được thông báo gần cuối kỳ.';
 
 /// Hộp nhập mô tả lỗi. Trả về mô tả đã cắt khoảng trắng, null nếu đóng.
+/// [alreadySent]: đã báo trước đó, gửi lại là cập nhật.
 Future<String?> showReportQuestionSheet(
   BuildContext context, {
   String? initial,
+  bool alreadySent = false,
 }) => showModalBottomSheet<String>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
   backgroundColor: AppColors.white,
-  builder: (_) => _ReportSheet(initial: initial),
+  builder: (_) => _ReportSheet(initial: initial, alreadySent: alreadySent),
 );
 
 class _ReportSheet extends StatefulWidget {
   final String? initial;
-  const _ReportSheet({this.initial});
+  final bool alreadySent;
+  const _ReportSheet({this.initial, this.alreadySent = false});
 
   @override
   State<_ReportSheet> createState() => _ReportSheetState();
@@ -56,7 +59,7 @@ class _ReportSheetState extends State<_ReportSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final editing = (widget.initial ?? '').isNotEmpty;
+    final editing = widget.alreadySent || (widget.initial ?? '').isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         ComponentTokens.bottomSheetPadding,
@@ -120,7 +123,16 @@ class _ReportSheetState extends State<_ReportSheet> {
 /// sửa (server cập nhật báo lỗi cũ).
 class ReportQuestionButton extends StatefulWidget {
   final int questionId;
-  const ReportQuestionButton({super.key, required this.questionId});
+
+  /// Server cho biết đã báo lỗi (`my_interaction.reported`). Mô tả cũ để
+  /// điền sẵn chỉ có nếu đã gửi từ máy này.
+  final bool reported;
+
+  const ReportQuestionButton({
+    super.key,
+    required this.questionId,
+    this.reported = false,
+  });
 
   @override
   State<ReportQuestionButton> createState() => _ReportQuestionButtonState();
@@ -145,9 +157,10 @@ class _ReportQuestionButtonState extends State<ReportQuestionButton> {
 
   void _readSent() {
     final id = _userId;
-    _sent = id == null
+    final local = id == null
         ? null
         : getIt<QuestionReportStore>().get(id, widget.questionId);
+    _sent = local ?? (widget.reported ? '' : null);
   }
 
   /// Câu dễ hiểu cho lỗi server theo Swagger của `PUT .../report`.
@@ -160,7 +173,11 @@ class _ReportQuestionButtonState extends State<ReportQuestionButton> {
 
   Future<void> _report() async {
     if (_busy) return;
-    final text = await showReportQuestionSheet(context, initial: _sent);
+    final text = await showReportQuestionSheet(
+      context,
+      initial: _sent,
+      alreadySent: _sent != null,
+    );
     if (text == null || !mounted) return;
     setState(() => _busy = true);
     try {

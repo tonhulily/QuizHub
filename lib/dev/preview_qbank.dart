@@ -603,6 +603,9 @@ class PreviewQbank {
       'my_interaction': {
         'answered': answered,
         'rated': (_ratings[id] ?? const []).any((r) => r['user_id'] == _meId),
+        'reported': (_ratings[id] ?? const []).any(
+          (r) => r['user_id'] == _meId && r['is_error'] == true,
+        ),
       },
       'hidden_fields': {
         'correct_answer': answered ? correct.join(',') : null,
@@ -849,6 +852,11 @@ class PreviewQbank {
           );
         }
         r['is_comfirmed'] = J.asBool(body['is_comfirmed']);
+        _games.resolveReport(
+          id!,
+          confirmed: J.asBool(body['is_comfirmed']),
+          notes: J.asString(body['notes']),
+        );
         return 'OK';
       }
       return null;
@@ -924,6 +932,7 @@ class PreviewQbank {
               'comment': text,
               'created_at': _now(),
             });
+            _games.recordReport(id, text);
             return null;
           }
         case 'ratings':

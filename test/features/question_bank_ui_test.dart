@@ -853,6 +853,32 @@ void main() {
         expect(find.text('Cập nhật báo lỗi'), findsOneWidget);
       });
 
+      testWidgets('server báo đã báo lỗi (reported) thì hiện "Đã báo lỗi"', (
+        tester,
+      ) async {
+        getIt.registerSingleton<QuestionBankRepository>(
+          _FakeBank([
+            PracticeQuestion.fromJson({
+              'question_id': 1,
+              'content': 'Câu 1',
+              'options': [
+                {'key': 'A', 'text': 'Đúng'},
+              ],
+              'my_interaction': {'answered': true, 'reported': true},
+            }),
+          ]),
+        );
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(app(const PracticeView(sessionId: 7)));
+        await tester.pumpAndSettle();
+        expect(find.text('Đã báo lỗi · Sửa'), findsOneWidget);
+        await tester.tap(find.text('Đã báo lỗi · Sửa'));
+        await tester.pumpAndSettle();
+        expect(find.text('Cập nhật báo lỗi'), findsOneWidget);
+      });
+
       testWidgets('câu chưa duyệt: 403 báo rõ ràng, không đánh dấu đã báo', (
         tester,
       ) async {
