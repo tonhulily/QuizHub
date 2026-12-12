@@ -18,6 +18,7 @@ import '../notifications/cubit/notification_cubit.dart';
 import '../notifications/cubit/notification_state.dart';
 import '../notifications/view/notifications_tab.dart';
 import '../question_bank/view/question_bank_tab.dart';
+import 'scroll_hide.dart';
 import '../friends/view/friends_tab.dart';
 import '../../core/design_system/app_icons.dart';
 
@@ -142,11 +143,13 @@ class MainShellState extends State<MainShell>
   // Tab chỉ được dựng khi mở lần đầu, sau đó giữ nguyên trạng thái
   late final List<bool> _built = List.filled(MainShell.tabs.length, false)
     ..[0] = true;
+  final ScrollHideController _bars = ScrollHideController();
 
   int get _index => _controller.index;
 
   void _onTabChanged() {
     if (_controller.indexIsChanging) return;
+    _bars.reset();
     setState(() => _built[_controller.index] = true);
   }
 
@@ -157,6 +160,7 @@ class MainShellState extends State<MainShell>
   void _select(int i) {
     if (i == _index) return;
     _controller.animateTo(i, duration: Duration.zero);
+    _bars.reset();
     setState(() => _built[i] = true);
   }
 
@@ -205,25 +209,34 @@ class MainShellState extends State<MainShell>
                   bottom: false,
                   child: Column(
                     children: [
-                      _Header(tab: current, onCreate: _create),
-
-                      _TabStrip(
-                        controller: _controller,
-                        tabs: tabs,
-                        onTap: _select,
+                      CollapsibleBars(
+                        controller: _bars,
+                        child: Column(
+                          children: [
+                            _Header(tab: current, onCreate: _create),
+                            _TabStrip(
+                              controller: _controller,
+                              tabs: tabs,
+                              onTap: _select,
+                            ),
+                          ],
+                        ),
                       ),
 
                       Expanded(
-                        child: ColoredBox(
-                          color: AppColors.backgroundSecondary,
-                          child: IndexedStack(
-                            index: _index,
-                            children: [
-                              for (var i = 0; i < tabs.length; i++)
-                                _built[i]
-                                    ? tabs[i].builder(context)
-                                    : const SizedBox.shrink(),
-                            ],
+                        child: ScrollHideArea(
+                          controller: _bars,
+                          child: ColoredBox(
+                            color: AppColors.backgroundSecondary,
+                            child: IndexedStack(
+                              index: _index,
+                              children: [
+                                for (var i = 0; i < tabs.length; i++)
+                                  _built[i]
+                                      ? tabs[i].builder(context)
+                                      : const SizedBox.shrink(),
+                              ],
+                            ),
                           ),
                         ),
                       ),
