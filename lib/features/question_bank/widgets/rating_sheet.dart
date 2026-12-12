@@ -159,9 +159,20 @@ class _LevelRow extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Text(
-                level.label,
-                style: theme.textTheme.bodyLarge?.copyWith(color: color),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    level.label,
+                    style: theme.textTheme.bodyLarge?.copyWith(color: color),
+                  ),
+                  Text(
+                    level.hint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

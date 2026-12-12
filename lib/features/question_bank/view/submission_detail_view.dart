@@ -339,7 +339,8 @@ class _QuestionBlock extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             [
-              if (level != null) 'Độ tự tin: ${level.value} - ${level.label}',
+              if (level != null)
+                'Độ tự tin: ${level.value} - ${level.confidenceLabel}',
               '${q.ratingCount} đánh giá',
             ].join(' · '),
             style: theme.textTheme.bodySmall?.copyWith(

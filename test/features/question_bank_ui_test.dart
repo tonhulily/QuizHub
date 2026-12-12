@@ -661,8 +661,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('0 · Hoàn toàn sai'), findsOneWidget);
-      final shaky = find.text('2 · Tác giả chưa vững');
+      expect(find.text('0 · Rất kém'), findsOneWidget);
+      final shaky = find.text('2 · Trung bình');
       expect(shaky, findsOneWidget);
       final text = tester.renderObject<RenderParagraph>(shaky);
       expect(text.didExceedMaxLines, isFalse);

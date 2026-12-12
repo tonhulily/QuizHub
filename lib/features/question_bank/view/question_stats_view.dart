@@ -264,7 +264,7 @@ class _Bar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          // Đủ rộng cho nhãn dài nhất ("2 · Tác giả chưa vững"); chữ to thì
+          // Đủ rộng cho nhãn dài nhất ("2 · Trung bình"); chữ to thì
           // xuống dòng thay vì bị cắt.
           SizedBox(
             width: caption == null ? 24 : 172,

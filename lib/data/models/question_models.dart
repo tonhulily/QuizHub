@@ -65,20 +65,28 @@ enum Difficulty {
   }
 }
 
-/// Thang 0-4 của backend, dùng chung cho "độ tự tin" khi đề xuất và "đánh
-/// giá" câu hỏi của người khác.
-///
-/// Nhãn theo đúng Swagger (`POST /questions/{id}/rate`): 0 là "Hoàn toàn sai".
+/// Thang 0-4 của backend, dùng cho hai việc khác nhau nên có hai bộ nhãn:
+/// - [label] / [hint]: người học đánh giá chất lượng câu hỏi (`rate`).
+/// - [confidenceLabel]: tác giả tự chấm độ chắc chắn khi đề xuất câu.
 enum RatingLevel {
-  wrong(0, 'Hoàn toàn sai'),
-  hallucinated(1, 'LLM bịa'),
-  shaky(2, 'Tác giả chưa vững'),
-  basic(3, 'Cơ bản'),
-  great(4, 'Câu hỏi hay');
+  wrong(0, 'Rất kém', 'Đề hoặc đáp án sai, khó hiểu', 'Không chắc'),
+  hallucinated(1, 'Kém', 'Nhiều chỗ chưa rõ, cần sửa nhiều', 'Ít chắc chắn'),
+  shaky(2, 'Trung bình', 'Dùng được nhưng còn chỗ chưa ổn', 'Tương đối chắc'),
+  basic(3, 'Tốt', 'Rõ ràng, đúng kiến thức', 'Khá chắc chắn'),
+  great(4, 'Rất tốt', 'Hay, đáng dùng để ôn tập', 'Rất chắc chắn');
 
   final int value;
+
+  /// Nhãn khi đánh giá câu hỏi, vd "Tốt".
   final String label;
-  const RatingLevel(this.value, this.label);
+
+  /// Giải thích ngắn cho mức đánh giá.
+  final String hint;
+
+  /// Nhãn độ tự tin của tác giả, vd "Khá chắc chắn".
+  final String confidenceLabel;
+
+  const RatingLevel(this.value, this.label, this.hint, this.confidenceLabel);
 
   static RatingLevel? fromValue(num? v) {
     if (v == null) return null;

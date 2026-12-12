@@ -16,7 +16,7 @@ Tài liệu của Bước 1 cho module "Question Bank + Exam + AI". Mỗi màn h
 | **Session (phiên đề xuất)** | Một **bộ** câu hỏi trắc nghiệm mà một người nộp cho **một môn học**. Không phải "phiên làm bài". "Submission" trong bảng phân công chính là session của mình. |
 | Trạng thái phiên | `PENDING` (chờ duyệt) → `REVIEWING` (giảng viên đã mở xem) → `RESOLVED` (đã xử lý xong). Chỉ sửa / xoá được khi `PENDING`. |
 | Trạng thái câu hỏi | `PENDING` / `APPROVED` / `REJECTED`, duyệt **từng câu**. Phiên `RESOLVED` vẫn có thể có câu bị từ chối. |
-| Thang 0 đến 4 | Dùng cho cả "độ tự tin" của tác giả và "đánh giá" của người khác: 0 sai hoàn toàn, 1 LLM bịa, 2 tác giả chưa vững, 3 cơ bản, 4 câu hỏi hay. |
+| Thang 0 đến 4 | Dùng cho cả "độ tự tin" của tác giả và "đánh giá" của người khác, nên app có hai bộ nhãn (`RatingLevel`). Đánh giá: 0 Rất kém, 1 Kém, 2 Trung bình, 3 Tốt, 4 Rất tốt. Độ tự tin: 0 Không chắc, 1 Ít chắc chắn, 2 Tương đối chắc, 3 Khá chắc chắn, 4 Rất chắc chắn. |
 | Nguồn câu hỏi | `HOMO_SAPIENS` (tự soạn) hoặc `LLM` (AI sinh). Lưu ý: khi **tạo** gửi `llm_generated: true/false`, khi **sửa** gửi `source`. |
 | Độ khó, chủ đề | `UNCLASSIFIED` / `EASY` / `MEDIUM` / `HARD`, kèm `topic`. Chỉ có trong đề thi và kết quả tìm kiếm, người đề xuất không chọn. |
 
