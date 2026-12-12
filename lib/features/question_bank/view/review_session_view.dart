@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/design_system/app_colors.dart';
 import '../../../core/design_system/app_icons.dart';
-import '../../../core/design_system/component_tokens.dart';
 import '../../../core/design_system/design_tokens.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/app_routes.dart';
@@ -19,6 +18,7 @@ import '../../../di/locator.dart';
 import '../cubit/ai_refine_cubit.dart';
 import '../cubit/load_cubit.dart';
 import '../widgets/qbank_widgets.dart';
+import '../widgets/sticky_question_list.dart';
 
 class ReviewSessionView extends StatefulWidget {
   final ReviewSession session;
@@ -127,12 +127,12 @@ class _ReviewSessionViewState extends State<ReviewSessionView> {
         return Column(
           children: [
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 16),
-                children: [
-                  _Summary(session: widget.session, detail: data),
-                  for (var i = 0; i < data.questions.length; i++) ...[
-                    const SizedBox(height: ComponentTokens.postGap),
+              // Đầu câu ("Câu N" + nội dung) dính khi cuộn qua đáp án
+              child: StickyQuestionList(
+                bottomPadding: 16,
+                header: [_Summary(session: widget.session, detail: data)],
+                questions: [
+                  for (var i = 0; i < data.questions.length; i++)
                     _ReviewQuestionCard(
                       index: i + 1,
                       question: data.questions[i],
@@ -141,8 +141,7 @@ class _ReviewSessionViewState extends State<ReviewSessionView> {
                       onApprove: () => _approve([data.questions[i].questionId]),
                       onReject: () => _reject(data.questions[i]),
                       onAiRefine: () => _aiRefine(data.questions[i], i),
-                    ),
-                  ],
+                    ).toSticky(context),
                 ],
               ),
             ),
@@ -233,7 +232,8 @@ class _Summary extends StatelessWidget {
   }
 }
 
-class _ReviewQuestionCard extends StatelessWidget {
+/// Một câu trong màn duyệt, dựng thành [StickyQuestion].
+class _ReviewQuestionCard {
   final int index;
   final ReviewQuestion question;
   final bool readOnly;
@@ -252,108 +252,93 @@ class _ReviewQuestionCard extends StatelessWidget {
     required this.onAiRefine,
   });
 
-  @override
-  Widget build(BuildContext context) {
+  StickyQuestion toSticky(BuildContext context) {
     final theme = Theme.of(context);
     final q = question;
-    return QbankBlock(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return StickyQuestion(
+      key: ValueKey(q.questionId),
+      label: 'Câu $index',
+      content: q.content,
+      imageUrls: q.imageUrls,
+      badges: [QuestionStatusChip(status: q.status)],
+      action: q.difficulty == Difficulty.unclassified
+          ? null
+          : Text(
+              q.difficulty.label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+      body: [
+        for (final o in q.options) ...[
+          OptionTile(
+            option: o,
+            look: o.isCorrect == true ? OptionLook.correct : OptionLook.idle,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if ((q.explanation ?? '').trim().isNotEmpty) ...[
+          const SizedBox(height: 4),
+          ExplanationBox(title: 'Lời giải', text: q.explanation!),
+        ],
+        for (final w in q.duplicates) ...[
+          const SizedBox(height: 8),
+          ExplanationBox(
+            title: _duplicateTitle(w),
+            text: w.snippet ?? '',
+            color: AppColors.warningDark,
+            background: AppColors.warningLight,
+            icon: AppIcons.info,
+          ),
+        ],
+        if (q.status == QuestionStatus.rejected &&
+            (q.rejectionCode != null ||
+                (q.rejectionReason ?? '').isNotEmpty)) ...[
+          const SizedBox(height: 8),
+          ExplanationBox(
+            title: q.rejectionCode?.label ?? 'Bị từ chối',
+            text: q.rejectionReason ?? '',
+            color: AppColors.errorDark,
+            background: AppColors.errorLight,
+          ),
+        ],
+        if (!readOnly) ...[
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: busy ? null : onAiRefine,
+              icon: const Icon(AppIcons.bolt, size: 16),
+              label: const Text('AI gợi ý'),
+            ),
+          ),
+          const SizedBox(height: 4),
           Row(
             children: [
-              Text(
-                'Câu $index',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: AppColors.primary600,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: AppButton(
+                  label: 'Từ chối',
+                  variant: AppButtonVariant.outline,
+                  small: true,
+                  onPressed: busy || q.status == QuestionStatus.rejected
+                      ? null
+                      : onReject,
                 ),
               ),
-              const SizedBox(width: 8),
-              QuestionStatusChip(status: q.status),
-              const Spacer(),
-              if (q.difficulty != Difficulty.unclassified)
-                Text(
-                  q.difficulty.label,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              const SizedBox(width: DesignTokens.spacingSM),
+              Expanded(
+                child: AppButton(
+                  label: 'Duyệt',
+                  small: true,
+                  onPressed: busy || q.status == QuestionStatus.approved
+                      ? null
+                      : onApprove,
                 ),
+              ),
             ],
           ),
-          const SizedBox(height: 10),
-          QuestionBody(content: q.content, imageUrls: q.imageUrls),
-          const SizedBox(height: 12),
-          for (final o in q.options) ...[
-            OptionTile(
-              option: o,
-              look: o.isCorrect == true ? OptionLook.correct : OptionLook.idle,
-            ),
-            const SizedBox(height: 8),
-          ],
-          if ((q.explanation ?? '').trim().isNotEmpty) ...[
-            const SizedBox(height: 4),
-            ExplanationBox(title: 'Lời giải', text: q.explanation!),
-          ],
-          for (final w in q.duplicates) ...[
-            const SizedBox(height: 8),
-            ExplanationBox(
-              title: _duplicateTitle(w),
-              text: w.snippet ?? '',
-              color: AppColors.warningDark,
-              background: AppColors.warningLight,
-              icon: AppIcons.info,
-            ),
-          ],
-          if (q.status == QuestionStatus.rejected &&
-              (q.rejectionCode != null ||
-                  (q.rejectionReason ?? '').isNotEmpty)) ...[
-            const SizedBox(height: 8),
-            ExplanationBox(
-              title: q.rejectionCode?.label ?? 'Bị từ chối',
-              text: q.rejectionReason ?? '',
-              color: AppColors.errorDark,
-              background: AppColors.errorLight,
-            ),
-          ],
-          if (!readOnly) ...[
-            const SizedBox(height: 4),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: busy ? null : onAiRefine,
-                icon: const Icon(AppIcons.bolt, size: 16),
-                label: const Text('AI gợi ý'),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: 'Từ chối',
-                    variant: AppButtonVariant.outline,
-                    small: true,
-                    onPressed: busy || q.status == QuestionStatus.rejected
-                        ? null
-                        : onReject,
-                  ),
-                ),
-                const SizedBox(width: DesignTokens.spacingSM),
-                Expanded(
-                  child: AppButton(
-                    label: 'Duyệt',
-                    small: true,
-                    onPressed: busy || q.status == QuestionStatus.approved
-                        ? null
-                        : onApprove,
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 

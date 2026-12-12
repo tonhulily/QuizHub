@@ -21,6 +21,7 @@ import '../widgets/qbank_widgets.dart';
 import '../widgets/question_social_bar.dart';
 import '../widgets/rating_sheet.dart';
 import '../widgets/report_question.dart';
+import '../widgets/sticky_question_list.dart';
 
 /// Luyện tập một phiên: từng câu một, nộp xong thấy ngay đúng / sai và lời
 /// giải, sau đó có thể đánh giá câu hỏi và xem thống kê.
@@ -208,124 +209,117 @@ class _QuestionPage extends StatelessWidget {
       (c) => c.state.profile?.role,
     );
 
-    return ListView(
+    // Một câu mỗi trang: đầu câu dính khi cuộn qua đáp án / lời giải dài
+    return StickyQuestionList(
       key: ValueKey(q.questionId),
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        QbankBlock(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    'Câu ${state.index + 1}/${state.questions.length}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: AppColors.primary600,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (q.questionCode != null) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        q.questionCode!,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textTertiary,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
-                  if (showsQuestionSource(role)) SourceChip(source: q.source),
-                  // Giảng viên sửa câu ngay khi xem (ghi đè câu trong ngân hàng)
-                  if (canApplyAi(role))
-                    TextButton.icon(
-                      onPressed: () => _aiRefine(context, q),
-                      icon: const Icon(AppIcons.bolt, size: 16),
-                      label: const Text('AI gợi ý'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              QuestionBody(content: q.content, imageUrls: q.imageUrls),
-              const SizedBox(height: 16),
-              for (final o in q.options) ...[
-                OptionTile(
-                  option: o,
-                  look: _look(q, o.key, correct),
-                  onTap: q.answered ? null : () => cubit.select(o.key),
+      gapBetween: false,
+      questions: [
+        StickyQuestion(
+          label: 'Câu ${state.index + 1}/${state.questions.length}',
+          content: q.content,
+          imageUrls: q.imageUrls,
+          badges: [
+            if (q.questionCode != null)
+              Text(
+                q.questionCode!,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.textTertiary,
                 ),
-                const SizedBox(height: 8),
-              ],
-              QuestionSocialBar(
-                questionId: q.questionId,
-                reactCount: q.reactCount,
-                commentCount: q.commentCount,
               ),
+          ],
+          action: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showsQuestionSource(role)) SourceChip(source: q.source),
+              // Giảng viên sửa câu ngay khi xem (ghi đè câu trong ngân hàng)
+              if (canApplyAi(role))
+                TextButton.icon(
+                  onPressed: () => _aiRefine(context, q),
+                  icon: const Icon(AppIcons.bolt, size: 16),
+                  label: const Text('AI gợi ý'),
+                ),
             ],
           ),
-        ),
-        if (q.answered) ...[
-          const SectionGap(),
-          QbankBlock(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (result != null)
-                  ExplanationBox(
-                    title: result.isCorrect
-                        ? 'Chính xác!'
-                        : 'Chưa đúng. Đáp án đúng: ${correct.join(', ')}',
-                    text: '',
-                    icon: result.isCorrect ? AppIcons.success : AppIcons.error,
-                    color: result.isCorrect
-                        ? AppColors.successDark
-                        : AppColors.errorDark,
-                    background: result.isCorrect
-                        ? AppColors.successLight
-                        : AppColors.errorLight,
-                  )
-                else
-                  ExplanationBox(
-                    title: correct.isEmpty
-                        ? 'Bạn đã làm câu này'
-                        : 'Bạn đã làm câu này. Đáp án đúng: ${correct.join(', ')}',
-                    text: '',
-                    icon: AppIcons.success,
-                    color: AppColors.textSecondary,
-                    background: AppColors.chip,
-                  ),
-                if (q.explanation != null &&
-                    q.explanation!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  ExplanationBox(title: 'Lời giải', text: q.explanation!),
-                ],
-                const SizedBox(height: 4),
-                Align(
-                  alignment: Alignment.centerRight,
-                  // Sinh viên báo đề / đáp án sai; giảng viên xem và thẩm
-                  // định các báo lỗi của câu.
-                  child: canApplyAi(role)
-                      ? TextButton.icon(
-                          onPressed: () => Navigator.of(context).pushNamed(
-                            AppRoutes.qbankQuestionReports,
-                            arguments: q.questionId,
-                          ),
-                          icon: const Icon(AppIcons.flag, size: 16),
-                          label: const Text('Báo lỗi của câu hỏi'),
-                        )
-                      : ReportQuestionButton(
-                          key: ValueKey(q.questionId),
-                          questionId: q.questionId,
-                          reported: q.reported,
-                        ),
-                ),
-              ],
+          body: [
+            for (final o in q.options) ...[
+              OptionTile(
+                option: o,
+                look: _look(q, o.key, correct),
+                onTap: q.answered ? null : () => cubit.select(o.key),
+              ),
+              const SizedBox(height: 8),
+            ],
+            QuestionSocialBar(
+              questionId: q.questionId,
+              reactCount: q.reactCount,
+              commentCount: q.commentCount,
             ),
-          ),
-        ],
+          ],
+          below: [
+            if (q.answered) ...[
+              const SectionGap(),
+              QbankBlock(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (result != null)
+                      ExplanationBox(
+                        title: result.isCorrect
+                            ? 'Chính xác!'
+                            : 'Chưa đúng. Đáp án đúng: ${correct.join(', ')}',
+                        text: '',
+                        icon: result.isCorrect
+                            ? AppIcons.success
+                            : AppIcons.error,
+                        color: result.isCorrect
+                            ? AppColors.successDark
+                            : AppColors.errorDark,
+                        background: result.isCorrect
+                            ? AppColors.successLight
+                            : AppColors.errorLight,
+                      )
+                    else
+                      ExplanationBox(
+                        title: correct.isEmpty
+                            ? 'Bạn đã làm câu này'
+                            : 'Bạn đã làm câu này. Đáp án đúng: ${correct.join(', ')}',
+                        text: '',
+                        icon: AppIcons.success,
+                        color: AppColors.textSecondary,
+                        background: AppColors.chip,
+                      ),
+                    if (q.explanation != null &&
+                        q.explanation!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      ExplanationBox(title: 'Lời giải', text: q.explanation!),
+                    ],
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      // Sinh viên báo đề / đáp án sai; giảng viên xem và thẩm
+                      // định các báo lỗi của câu.
+                      child: canApplyAi(role)
+                          ? TextButton.icon(
+                              onPressed: () => Navigator.of(context).pushNamed(
+                                AppRoutes.qbankQuestionReports,
+                                arguments: q.questionId,
+                              ),
+                              icon: const Icon(AppIcons.flag, size: 16),
+                              label: const Text('Báo lỗi của câu hỏi'),
+                            )
+                          : ReportQuestionButton(
+                              key: ValueKey(q.questionId),
+                              questionId: q.questionId,
+                              reported: q.reported,
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }
