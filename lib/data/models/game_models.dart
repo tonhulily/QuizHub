@@ -91,13 +91,17 @@ class GamePrediction extends Equatable {
   /// Mô tả kết quả thực tế (null khi chưa tổng kết / server không gửi).
   String? get actualText => resolved ? _describe(actualData) : null;
 
+  static dynamic _value(Map<String, dynamic> d, String key) =>
+      d[key] ??
+      d[key.replaceAllMapped(RegExp(r'_([a-z])'), (m) => m[1]!.toUpperCase())];
+
   /// Đọc số liệu theo từng loại game. Server không chốt tên khoá trong
   /// Swagger (`object`) nên thử cả tên trong request lẫn tên rút gọn.
   String? _describe(Map<String, dynamic> d) {
     if (d.isEmpty) return null;
     int? pick(List<String> keys) {
       for (final k in keys) {
-        if (J.asInt(d[k]) case final v?) return v;
+        if (J.asInt(_value(d, k)) case final v?) return v;
       }
       return null;
     }
