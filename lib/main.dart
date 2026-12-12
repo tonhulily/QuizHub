@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'core/firebase/firebase_fid_sync_service.dart';
 import 'core/firebase/firebase_messaging_service.dart';
+import 'core/notifications/local_notifier.dart';
 import 'core/widgets/app_feedback.dart';
 import 'di/locator.dart';
 import 'firebase_options.dart';
@@ -37,6 +38,13 @@ Future<void> main() async {
   }
 
   await setupLocator(firebaseMessagingEnabled: firebaseInitialized);
+
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS) &&
+      const bool.fromEnvironment('LOCAL_NOTIF', defaultValue: true)) {
+    getIt.registerSingleton<LocalNotifier>(FlutterLocalNotifier());
+  }
 
   // Chỉ theo dõi và đồng bộ FID nếu Firebase đã khởi tạo.
   if (firebaseInitialized) {

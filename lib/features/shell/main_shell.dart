@@ -5,17 +5,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/design_system/app_colors.dart';
+import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/notifications/local_notifier.dart';
+import '../../core/notifications/notification_realtime.dart';
+import '../../core/notifications/notification_watcher.dart';
+import '../../core/storage/token_storage.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/firebase/firebase_messaging_service.dart';
 import '../../core/widgets/fb_widgets.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/repositories/friend_repository.dart';
+import '../../data/repositories/notification_repository.dart';
 import '../../di/locator.dart';
 import '../home/home_tab.dart';
 import '../menu/menu_tab.dart';
 import '../notifications/cubit/notification_cubit.dart';
 import '../notifications/cubit/notification_state.dart';
+import '../notifications/navigation/notification_navigator.dart';
 import '../notifications/view/notifications_tab.dart';
 import '../question_bank/view/question_bank_tab.dart';
 import 'scroll_hide.dart';
@@ -96,7 +103,7 @@ class MainShell extends StatefulWidget {
 }
 
 class MainShellState extends State<MainShell>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   bool _loadingBlocks = true;
 
   StreamSubscription<void>? _foregroundPushSubscription;
@@ -113,9 +120,42 @@ class MainShellState extends State<MainShell>
     });
   }
 
+  NotificationWatcher? _watcher;
+  NotificationRealtime? _realtime;
+
+  void _startLocalNotifications(NotificationCubit cubit) {
+    if (!getIt.isRegistered<LocalNotifier>()) return;
+
+    final watcher = _watcher = NotificationWatcher(
+      getIt<NotificationRepository>(),
+      getIt<LocalNotifier>(),
+      onNew: () {
+        if (!cubit.isClosed) unawaited(cubit.onPushReceived());
+      },
+    );
+    getIt<LocalNotifier>().onTap = (id) {
+      final notification = watcher.find(id);
+      if (!mounted || cubit.isClosed || notification == null) return;
+      unawaited(cubit.markAsRead(notification));
+      unawaited(NotificationNavigator.open(context, notification));
+    };
+    unawaited(watcher.sync());
+    _realtime = NotificationRealtime(
+      getIt<ApiClient>(),
+      getIt<TokenStorage>(),
+      onChanged: () => unawaited(watcher.sync()),
+    )..connect();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_realtime?.connect());
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_loadBlocks());
   }
 
@@ -167,6 +207,13 @@ class MainShellState extends State<MainShell>
   @override
   void dispose() {
     _foregroundPushSubscription?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    if (_watcher != null) {
+      _realtime?.stop();
+      _watcher!.stop();
+      final notifier = getIt<LocalNotifier>()..onTap = null;
+      unawaited(notifier.cancelAll());
+    }
     _controller.dispose();
     super.dispose();
   }
@@ -183,6 +230,7 @@ class MainShellState extends State<MainShell>
 
         // Lắng nghe push foreground và đồng bộ unread count.
         _listenToForegroundPush(cubit);
+        _startLocalNotifications(cubit);
 
         return cubit;
       },
