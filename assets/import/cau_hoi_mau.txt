@@ -1,0 +1,17 @@
+Độ phức tạp trung bình của thao tác tìm kiếm trên bảng băm là?
+A. O(1)
+B. O(log n)
+C. O(n)
+D. O(n log n)
+ANSWER: A
+
+Cấu trúc dữ liệu nào hoạt động theo nguyên tắc LIFO?
+A. Hàng đợi (Queue)
+B. Ngăn xếp (Stack)
+ANSWER: B
+
+Thuật toán sắp xếp nào có độ phức tạp tệ nhất là O(n^2)?
+A. Merge sort
+B. Heap sort
+C. Quick sort
+ANSWER: C
