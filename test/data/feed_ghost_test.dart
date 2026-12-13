@@ -201,9 +201,7 @@ void main() {
 
       expect(page.items.map((i) => i.postId), [3, 4]);
       expect(storage.deletedPostIds, {2});
-      // Chỉ kiểm tra bài của mình, không gọi /posts/4 của người khác
-      expect(adapter.paths, containsAll(['/posts/2', '/posts/3']));
-      expect(adapter.paths, isNot(contains('/posts/4')));
+      expect(adapter.paths, containsAll(['/posts/2', '/posts/3', '/posts/4']));
     });
 
     test('network failure keeps the post (no false deletion)', () async {
@@ -264,6 +262,47 @@ void main() {
         },
       };
     }
+
+    test('bài người khác sửa được hiện nội dung mới ở mọi trang', () async {
+      final adapter = _Adapter((o) {
+        if (o.path == '/activity-feeds') {
+          return _json(
+            200,
+            feedResponse(
+              items: [
+                _item(5, 99),
+                _item(6, 99), // không còn được xem
+                {
+                  ..._item(7, 99),
+                  'actor': {'user_id': null, 'full_name': 'Hệ thống'},
+                },
+              ],
+            ),
+          );
+        }
+        if (o.path == '/posts/5') {
+          return _json(200, {
+            'code': '0000',
+            'message': 'ok',
+            'data': _post(content: 'Nội dung đã sửa').toJson(),
+          });
+        }
+        return _json(403, {'code': '4030', 'message': 'Forbidden'});
+      });
+      final repo = repoWith(adapter);
+
+      for (final after in [null, 'trang-2']) {
+        final page = await repo.getFeed(after: after);
+
+        expect(page.items.map((i) => i.postId), [5, 7]);
+        expect(page.items.first.toPost()!.content, 'Nội dung đã sửa');
+        // Bài thông báo của hệ thống giữ nguyên bản chụp.
+        expect(page.items.last.toPost()!.content, 'bài 7');
+      }
+      expect(adapter.paths, isNot(contains('/posts/7')));
+      // Không ghi nhớ lâu dài bài của người khác.
+      expect(storage.deletedPostIds, isEmpty);
+    });
 
     test('updateCachedPost updates only the matching post', () async {
       await storage.setHomeFeedCache({

@@ -11,8 +11,8 @@ import '../models/post_model.dart';
 
 /// Bảng tin trang chủ: GET /activity-feeds.
 ///
-/// Activity Feed quản lý danh sách và pagination.
-/// Post API là nguồn chuẩn cho nội dung các bài viết có localPost.
+/// Activity Feed quản lý danh sách và pagination, nhưng chỉ giữ bản chụp lúc
+/// đăng bài. Post API là nguồn chuẩn cho nội dung bài viết của người dùng.
 class FeedRepository {
   final ApiClient _api;
   final LocalStorage _storage;
@@ -56,15 +56,7 @@ class FeedRepository {
       },
     );
 
-    if (after != null) {
-      await _dropGhostsOfMine(freshPage);
-      return _withoutDeleted(freshPage);
-    }
-
-    if (responseJson == null) {
-      await _dropGhostsOfMine(freshPage);
-      return _withoutDeleted(freshPage);
-    }
+    if (responseJson == null) return _withoutDeleted(freshPage);
 
     // Khôi phục localPost từ cache và các cập nhật trong phiên hiện tại.
     var mergedJson = _mergeCachedOverrides(
@@ -73,20 +65,16 @@ class FeedRepository {
       _localPostOverrides,
     );
 
-    // Xác thực các bài có localPost bằng GET /posts/{id}.
-    mergedJson = await _hydrateLocalPosts(mergedJson);
+    // Lấy nội dung mới nhất bằng GET /posts/{id}.
+    mergedJson = await _hydratePosts(mergedJson);
 
     // Merge lần cuối để không ghi đè một cập nhật vừa phát sinh
     // trong lúc các request GET Post đang chạy.
     mergedJson = _mergeCachedOverrides(mergedJson, null, _localPostOverrides);
 
-    await _storage.setHomeFeedCache(mergedJson);
+    if (after == null) await _storage.setHomeFeedCache(mergedJson);
 
-    final result = CursorPage.fromJson(mergedJson, FeedItem.fromJson);
-
-    await _dropGhostsOfMine(result);
-
-    return _withoutDeleted(result);
+    return _withoutDeleted(CursorPage.fromJson(mergedJson, FeedItem.fromJson));
   }
 
   /// Cập nhật PostModel mới nhất vào cache.
@@ -105,15 +93,16 @@ class FeedRepository {
     await _storage.setHomeFeedCache(updatedJson);
   }
 
-  /// Đồng bộ nội dung bài viết từ Post API.
-  ///
-  /// Chỉ xử lý FeedItem đã có localPost. Các item khác tiếp tục
-  /// sử dụng snapshot rút gọn từ Activity Feed.
-  Future<Map<String, dynamic>> _hydrateLocalPosts(
+  /// Lấy bản mới của mọi bài người dùng đăng; bài thông báo của hệ thống giữ
+  /// nguyên bản chụp. Bài trả 404/403 bị bỏ khỏi trang.
+  Future<Map<String, dynamic>> _hydratePosts(
     Map<String, dynamic> feedJson,
   ) async {
     final rawItems = feedJson['items'];
     if (rawItems is! List) return feedJson;
+
+    final myId = J.asInt(_storage.cachedUser?['user_id']);
+    final deleted = _storage.deletedPostIds;
 
     final hydratedItems = await Future.wait(
       rawItems.map((value) async {
@@ -121,16 +110,21 @@ class FeedRepository {
 
         final itemJson = Map<String, dynamic>.from(value);
         final item = FeedItem.fromJson(itemJson);
-        final localPost = item.localPost;
+        final postId = item.postId;
+        final actorId = item.actor?.userId ?? 0;
 
-        if (localPost == null) return value;
+        if (postId == null ||
+            deleted.contains(postId) ||
+            (item.localPost == null && actorId <= 0)) {
+          return value;
+        }
 
         // Ghi nhận override tại thời điểm bắt đầu request.
-        final overrideAtStart = _localPostOverrides[localPost.postId];
+        final overrideAtStart = _localPostOverrides[postId];
 
         try {
           final serverPost = await _api.get<PostModel>(
-            ApiEndpoints.post(localPost.postId),
+            ApiEndpoints.post(postId),
             parser: (data) {
               final json = J.asMap(data);
               if (json == null) {
@@ -142,7 +136,7 @@ class FeedRepository {
 
           // Nếu người dùng vừa chỉnh sửa trong lúc GET đang chạy,
           // ưu tiên bản cập nhật mới phát sinh trong phiên hiện tại.
-          final latestOverride = _localPostOverrides[localPost.postId];
+          final latestOverride = _localPostOverrides[postId];
 
           final PostModel resolvedPost;
 
@@ -155,15 +149,19 @@ class FeedRepository {
             // GET đã xác thực thành công. Không cần giữ override cũ
             // trong bộ nhớ nữa; cache sẽ lưu serverPost.
             if (identical(latestOverride, overrideAtStart)) {
-              _localPostOverrides.remove(localPost.postId);
+              _localPostOverrides.remove(postId);
             }
           }
 
           itemJson['local_post'] = resolvedPost.toJson();
           return itemJson;
         } on ApiException catch (e) {
+          if (e.type == ApiErrorType.forbidden) return null;
+
           if (e.type == ApiErrorType.notFound) {
-            await _storage.addDeletedPostId(localPost.postId);
+            // Chỉ nhớ lâu dài bài của mình; bài người khác có thể hiện lại.
+            if (actorId == myId) await _storage.addDeletedPostId(postId);
+            return null;
           }
 
           // Lỗi mạng/server: giữ localPost để feed không mất nội dung.
@@ -172,7 +170,7 @@ class FeedRepository {
       }),
     );
 
-    return {...feedJson, 'items': hydratedItems};
+    return {...feedJson, 'items': hydratedItems.nonNulls.toList()};
   }
 
   /// Merge localPost từ cache và các cập nhật trong phiên hiện tại.
@@ -253,36 +251,6 @@ class FeedRepository {
     if (!changed) return null;
 
     return {...raw, 'items': updatedItems};
-  }
-
-  /// Kiểm tra các bài của chính mình chưa có localPost.
-  ///
-  /// Các bài đã được _hydrateLocalPosts kiểm tra thì không gọi GET lần hai.
-  Future<void> _dropGhostsOfMine(CursorPage<FeedItem> page) async {
-    final myId = J.asInt(_storage.cachedUser?['user_id']);
-    if (myId == null) return;
-
-    final deleted = _storage.deletedPostIds;
-
-    final mine = page.items.where(
-      (item) =>
-          item.postId != null &&
-          item.actor?.userId == myId &&
-          item.localPost == null &&
-          !deleted.contains(item.postId),
-    );
-
-    await Future.wait(
-      mine.map((item) async {
-        try {
-          await _api.get<void>(ApiEndpoints.post(item.postId!), parser: (_) {});
-        } on ApiException catch (e) {
-          if (e.type == ApiErrorType.notFound) {
-            await _storage.addDeletedPostId(item.postId!);
-          }
-        }
-      }),
-    );
   }
 
   /// Ẩn các bài đã xoá hoặc bị chặn.
