@@ -25,5 +25,17 @@ void main() {
         '1 câu AI · 3 câu tự soạn',
       );
     });
+
+    test('Game 5: đọc id câu bị báo lỗi ở cả hai kiểu khoá', () {
+      for (final key in ['question_id', 'questionId']) {
+        final p = GamePrediction.fromJson({
+          'game_type': 'GAME_5_REPORT_ERROR',
+          'target_type': 'SESSION',
+          'target_id': 9,
+          'prediction_data': {key: 1158},
+        });
+        expect(p.reportedQuestionId, 1158, reason: key);
+      }
+    });
   });
 }

@@ -110,7 +110,7 @@ class GamePrediction extends Equatable {
 
   /// Game 5: câu bị báo lỗi (`target_id` hoặc trong `prediction_data`).
   int? get reportedQuestionId =>
-      J.asInt(predictionData['question_id']) ??
+      J.asInt(_value(predictionData, 'question_id')) ??
       (targetType == null || targetType == 'QUESTION' ? targetId : null);
 
   /// Đọc số liệu theo từng loại game. Server không chốt tên khoá trong
