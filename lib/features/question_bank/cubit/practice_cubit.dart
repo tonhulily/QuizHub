@@ -183,18 +183,13 @@ class PracticeCubit extends Cubit<PracticeState> {
     }
   }
 
-  Future<ApiException?> rate({
-    required int rating,
-    bool isError = false,
-    String? comment,
-  }) async {
+  Future<ApiException?> rate({required int rating, String? comment}) async {
     final q = state.current;
     if (q == null) return null;
     try {
       final r = await _repo.rate(
         q.questionId,
         rating: rating,
-        isError: isError,
         comment: comment,
       );
       _replace(q.withRating(r));

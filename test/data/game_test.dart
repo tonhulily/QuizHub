@@ -11,6 +11,7 @@ import 'package:quizhub/data/models/game_models.dart';
 import 'package:quizhub/data/models/question_models.dart';
 import 'package:quizhub/data/models/session_models.dart';
 import 'package:quizhub/data/repositories/game_repository.dart';
+import 'package:quizhub/data/repositories/question_bank_repository.dart';
 import 'package:quizhub/data/repositories/submission_repository.dart';
 import 'package:quizhub/dev/preview_backend.dart';
 
@@ -223,6 +224,172 @@ void main() {
       expect(c.predictedCount, 4);
     });
   });
+
+  group('Tìm kiếm bảng xếp hạng', () {
+    test('tìm kiếm theo học kỳ gửi period và q', () async {
+      backend.routes['GET /games/leaderboard/search'] = (_) => _ok({
+        'entries': [
+          {
+            'rank': 3,
+            'user_id': 42,
+            'user_code': '20210001',
+            'full_name': 'Nguyễn Văn B',
+            'avatar_url': 'https://example.com/avatar.png',
+            'frame_url': null,
+            'total_points': 1520.5,
+            'is_current_user': false,
+          },
+        ],
+        'after': 'cursor-001',
+      });
+  
+      final result = await repo.searchLeaderboard(
+        query: 'Nguyễn Văn B',
+      );
+  
+      final q = backend.requests.last.queryParameters;
+  
+      expect(q['period'], 'SEMESTER');
+      expect(q['q'], 'Nguyễn Văn B');
+      expect(q.containsKey('subject_id'), isFalse);
+      expect(q.containsKey('after'), isFalse);
+  
+      expect(result.entries, hasLength(1));
+  
+      final entry = result.entries.single;
+      expect(entry.rank, 3);
+      expect(entry.userId, 42);
+      expect(entry.userCode, '20210001');
+      expect(entry.fullName, 'Nguyễn Văn B');
+      expect(entry.totalPoints, 1520.5);
+      expect(entry.isCurrentUser, isFalse);
+  
+      expect(result.after, 'cursor-001');
+    });
+  
+    test('tìm kiếm theo môn gửi subject_id', () async {
+      backend.routes['GET /games/leaderboard/search'] = (_) => _ok({
+        'entries': [],
+        'after': null,
+      });
+  
+      await repo.searchLeaderboard(
+        query: '20224980',
+        period: LeaderboardPeriod.subject,
+        subjectId: 10,
+      );
+  
+      final q = backend.requests.last.queryParameters;
+  
+      expect(q['period'], 'SUBJECT');
+      expect(q['subject_id'], 10);
+      expect(q['q'], '20224980');
+    });
+  
+    test('tìm kiếm trang tiếp theo gửi after cursor', () async {
+      backend.routes['GET /games/leaderboard/search'] = (_) => _ok({
+        'entries': [],
+        'after': null,
+      });
+  
+      await repo.searchLeaderboard(
+        query: 'Hiếu',
+        after: 'cursor-001',
+      );
+  
+      final q = backend.requests.last.queryParameters;
+  
+      expect(q['q'], 'Hiếu');
+      expect(q['after'], 'cursor-001');
+    });
+  
+    test('đọc kết quả có đánh dấu người dùng hiện tại', () async {
+      backend.routes['GET /games/leaderboard/search'] = (_) => _ok({
+        'entries': [
+          {
+            'rank': 12,
+            'user_id': 99,
+            'user_code': '20224980',
+            'full_name': 'Nguyễn Văn A',
+            'avatar_url': null,
+            'frame_url': null,
+            'total_points': 250.0,
+            'is_current_user': true,
+          },
+        ],
+        'after': null,
+      });
+  
+      final result = await repo.searchLeaderboard(query: '20224980');
+  
+      expect(result.entries.single.isCurrentUser, isTrue);
+      expect(result.entries.single.rank, 12);
+      expect(result.entries.single.userCode, '20224980');
+    });
+  
+    test('kết quả rỗng được parse đúng', () async {
+      backend.routes['GET /games/leaderboard/search'] = (_) => _ok({
+        'entries': [],
+        'after': null,
+      });
+  
+      final result = await repo.searchLeaderboard(query: 'Không tồn tại');
+  
+      expect(result.entries, isEmpty);
+      expect(result.after, isNull);
+    });
+  });
+
+  test('lịch sử: lượt Game 5 là báo lỗi, đọc mô tả và câu hỏi', () {
+    final p = GamePrediction.fromJson({
+      'prediction_id': 9,
+      'game_type': 'GAME_5_REPORT_ERROR',
+      'target_type': 'QUESTION',
+      'target_id': 105,
+      'prediction_data': {'description': 'Thiếu dữ kiện'},
+      'actual_data': {'notes': 'Đúng là thiếu'},
+      'status': 'RESOLVED',
+      'is_correct': true,
+    });
+    expect(p.isReport, isTrue);
+    expect(p.reportedQuestionId, 105);
+    expect(p.predictionText, 'Thiếu dữ kiện');
+    expect(p.actualText, 'Đúng là thiếu');
+    expect(
+      GamePrediction.fromJson({
+        'prediction_id': 10,
+        'game_type': 'GAME_5_REPORT_ERROR',
+      }).predictionText,
+      'Đã báo lỗi câu hỏi',
+    );
+  });
+
+  test(
+    'bản xem trước: báo lỗi hiện ở lịch sử, thẩm định thì có kết quả',
+    () async {
+      final api = _client(PreviewBackend());
+      final bank = QuestionBankRepository(api);
+      final games = GameRepository(api);
+      final page = await games.myPredictions();
+      final before = page.items.length;
+
+      // Câu 101 thuộc phiên đã duyệt trong dữ liệu mẫu
+      await bank.report(101, 'Đáp án sai');
+      await bank.report(101, 'Đáp án C mới đúng');
+      var items = (await games.myPredictions()).items;
+      expect(items.length, before + 1);
+      final mine = items.firstWhere((p) => p.isReport);
+      expect(mine.predictionText, 'Đáp án C mới đúng');
+      expect(mine.resolved, isFalse);
+
+      await bank.reviewError(101, 1, confirmed: true, notes: 'Đã sửa');
+      items = (await games.myPredictions()).items;
+      final done = items.firstWhere((p) => p.isReport);
+      expect(done.resolved, isTrue);
+      expect(done.isCorrect, isTrue);
+      expect(done.actualText, 'Đã sửa');
+    },
+  );
 
   test('formatPoints bỏ phần thập phân thừa', () {
     expect(formatPoints(12), '12');
