@@ -30,6 +30,7 @@ import '../data/repositories/game_repository.dart';
 import '../data/repositories/media_repository.dart';
 import '../data/repositories/post_repository.dart';
 import '../data/repositories/like_state_store.dart';
+import '../data/repositories/question_report_store.dart';
 import '../data/repositories/question_bank_repository.dart';
 import '../data/repositories/reaction_repository.dart';
 import '../data/repositories/report_repository.dart';
@@ -219,6 +220,9 @@ Future<void> setupLocator({
   );
   getIt.registerLazySingleton<UserDirectory>(
     () => UserDirectory(getIt<UserRepository>()),
+  );
+  getIt.registerLazySingleton<QuestionReportStore>(
+    () => QuestionReportStore(getIt<LocalStorage>()),
   );
   getIt.registerLazySingleton<LikeStateStore>(
     () => LikeStateStore(getIt<LocalStorage>()),

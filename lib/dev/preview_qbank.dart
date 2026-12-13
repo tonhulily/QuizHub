@@ -1,3 +1,4 @@
+import '../core/network/api_exception.dart';
 import '../core/utils/json_utils.dart';
 import 'preview_games.dart';
 
@@ -316,6 +317,14 @@ class PreviewQbank {
         'comment': 'Hơi cơ bản.',
         'created_at': _ago(2),
       },
+      {
+        'user_id': 7,
+        'reviewer_name': 'Phạm Minh Đức',
+        'rating': 0,
+        'is_error': true,
+        'comment': 'Lời giải ghi O(n) nhưng đáp án đúng đánh dấu O(log n).',
+        'created_at': _ago(1),
+      },
     ];
 
     _exams[1] = {
@@ -594,6 +603,9 @@ class PreviewQbank {
       'my_interaction': {
         'answered': answered,
         'rated': (_ratings[id] ?? const []).any((r) => r['user_id'] == _meId),
+        'reported': (_ratings[id] ?? const []).any(
+          (r) => r['user_id'] == _meId && r['is_error'] == true,
+        ),
       },
       'hidden_fields': {
         'correct_answer': answered ? correct.join(',') : null,
@@ -819,6 +831,37 @@ class PreviewQbank {
     }
 
     // ---- Tương tác với một câu hỏi ----
+    // ['', 'questions', '101', 'ratings', '7', 'review-error']
+    if (seg.length == 6 &&
+        seg[1] == 'questions' &&
+        seg[3] == 'ratings' &&
+        seg[5] == 'review-error' &&
+        m == 'POST') {
+      final id = int.tryParse(seg[2]);
+      final userId = int.tryParse(seg[4]);
+      final list = _ratings[id];
+      if (list == null) return null;
+      for (final r in list) {
+        if (r['user_id'] != userId) continue;
+        if (r['is_error'] != true) {
+          throw const ApiException(
+            type: ApiErrorType.validation,
+            statusCode: 400,
+            code: '1003',
+            message: 'Đánh giá này không phải là báo lỗi',
+          );
+        }
+        r['is_comfirmed'] = J.asBool(body['is_comfirmed']);
+        _games.resolveReport(
+          id!,
+          confirmed: J.asBool(body['is_comfirmed']),
+          notes: J.asString(body['notes']),
+        );
+        return 'OK';
+      }
+      return null;
+    }
+
     if (seg.length == 4 && seg[1] == 'questions') {
       final id = int.tryParse(seg[2]);
       final question = _questions[id];
@@ -856,6 +899,41 @@ class PreviewQbank {
               'new_avg_rating': sum / list.length,
               'new_rating_count': list.length,
             };
+          }
+        case 'report':
+          {
+            final approved =
+                question['status'] == 'APPROVED' &&
+                _sessions[question['session_id']]?['status'] == 'RESOLVED';
+            if (!approved) {
+              throw const ApiException(
+                type: ApiErrorType.forbidden,
+                statusCode: 403,
+                code: '2006',
+                message: 'Câu hỏi thuộc phiên chưa xét duyệt',
+              );
+            }
+            final text = J.asString(body['description'])?.trim() ?? '';
+            if (text.isEmpty || text.length > 500) {
+              throw const ApiException(
+                type: ApiErrorType.validation,
+                statusCode: 400,
+                code: '1004',
+                message: 'Mô tả lỗi từ 1 đến 500 ký tự',
+              );
+            }
+            final list = _ratings.putIfAbsent(id, () => []);
+            list.removeWhere((r) => r['user_id'] == _meId);
+            list.insert(0, {
+              'user_id': _meId,
+              'reviewer_name': 'Bạn',
+              'rating': 0,
+              'is_error': true,
+              'comment': text,
+              'created_at': _now(),
+            });
+            _games.recordReport(id, text);
+            return null;
           }
         case 'ratings':
           {

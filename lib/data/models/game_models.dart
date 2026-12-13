@@ -86,10 +86,21 @@ class GamePrediction extends Equatable {
   }
 
   /// Mô tả ngắn điều đã đoán, vd "Đoán 12 người".
-  String get predictionText => _describe(predictionData) ?? 'Đã đặt dự đoán';
+  String get predictionText =>
+      _describe(predictionData) ??
+      (isReport ? 'Đã báo lỗi câu hỏi' : 'Đã đặt dự đoán');
 
   /// Mô tả kết quả thực tế (null khi chưa tổng kết / server không gửi).
   String? get actualText => resolved ? _describe(actualData) : null;
+
+  /// Game 5: lượt báo lỗi câu hỏi (không phải dự đoán). "Trúng" nghĩa là
+  /// giảng viên xác nhận lỗi.
+  bool get isReport => gameType == GameType.reportError;
+
+  /// Game 5: câu bị báo lỗi (`target_id` hoặc trong `prediction_data`).
+  int? get reportedQuestionId =>
+      J.asInt(predictionData['question_id']) ??
+      (targetType == null || targetType == 'QUESTION' ? targetId : null);
 
   /// Đọc số liệu theo từng loại game. Server không chốt tên khoá trong
   /// Swagger (`object`) nên thử cả tên trong request lẫn tên rút gọn.
@@ -121,6 +132,13 @@ class GamePrediction extends Equatable {
         ]);
         if (llm == null && human == null) return null;
         return '${llm ?? 0} câu AI · ${human ?? 0} câu tự soạn';
+      case GameType.reportError:
+        // Server không chốt khoá trong Swagger: thử các tên hay gặp
+        for (final k in ['description', 'notes', 'note', 'reason', 'comment']) {
+          final t = J.asString(d[k])?.trim();
+          if (t != null && t.isNotEmpty) return t;
+        }
+        return null;
       case GameType.bankSize:
         final n = pick([
           'predicted_bank_size',

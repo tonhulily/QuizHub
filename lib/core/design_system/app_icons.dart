@@ -35,7 +35,6 @@ class AppIcons {
   static const like = PhosphorIconsRegular.thumbsUp;
   static const likeFill = PhosphorIconsFill.thumbsUp;
   static const comment = PhosphorIconsRegular.chatCircle;
-  static const share = PhosphorIconsRegular.shareFat;
   static const more = PhosphorIconsBold.dotsThree;
   static const audienceEveryone = PhosphorIconsFill.globeHemisphereWest;
   static const audienceFriends = PhosphorIconsFill.users;
