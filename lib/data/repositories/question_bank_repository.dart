@@ -120,14 +120,15 @@ class QuestionBankRepository {
     parser: (d) => AnswerResult.fromJson(J.asMap(d) ?? const {}),
   );
 
-  /// `POST /questions/{id}/rate` - [rating] từ 0 đến 4 (`RatingLevel`);
-  /// [isError] = true thì app gửi điểm 0 kèm ghi chú. Swagger chỉ có
-  /// `rating` + `comment`: gửi thêm `is_error` bị server trả 400/1003
-  /// ("Dữ liệu JSON gửi lên không đúng định dạng").
+  /// Độ dài tối đa mô tả báo lỗi (`ReportQuestionRequest.description`).
+  static const maxReportLength = 500;
+
+  /// `POST /questions/{id}/rate` - [rating] từ 0 đến 4 (`RatingLevel`).
+  /// Chỉ gửi `rating` + `comment` như Swagger (thêm trường lạ bị 400/1003).
+  /// Báo lỗi câu hỏi dùng [report], không đi qua đây.
   Future<RateResult> rate(
     int questionId, {
     required int rating,
-    bool isError = false,
     String? comment,
   }) {
     assert(rating >= 0 && rating <= 4, 'rating phải trong khoảng 0-4');
@@ -135,10 +136,38 @@ class QuestionBankRepository {
     return _api.post<RateResult>(
       ApiEndpoints.questionRate(questionId),
       body: {
-        'rating': isError ? 0 : rating,
+        'rating': rating,
         if (note != null && note.isNotEmpty) 'comment': note,
       },
       parser: (d) => RateResult.fromJson(J.asMap(d) ?? const {}),
+    );
+  }
+
+  /// `PUT /questions/{id}/report` - báo đề / đáp án sai. Gửi lại thì server
+  /// cập nhật báo lỗi cũ. Chỉ câu thuộc phiên đã duyệt (ngược lại 403).
+  Future<void> report(int questionId, String description) => _api.put<void>(
+    ApiEndpoints.questionReport(questionId),
+    body: {'description': description.trim()},
+    parser: (_) {},
+  );
+
+  /// `POST /questions/{id}/ratings/{ratingUserId}/review-error` - giảng viên
+  /// thẩm định báo lỗi của [ratingUserId]. Swagger đặt tên trường là
+  /// `is_comfirmed` (sai chính tả): phải gửi đúng như vậy.
+  Future<void> reviewError(
+    int questionId,
+    int ratingUserId, {
+    required bool confirmed,
+    String? notes,
+  }) {
+    final n = notes?.trim();
+    return _api.post<void>(
+      ApiEndpoints.questionReviewError(questionId, ratingUserId),
+      body: {
+        'is_comfirmed': confirmed,
+        if (n != null && n.isNotEmpty) 'notes': n,
+      },
+      parser: (_) {},
     );
   }
 

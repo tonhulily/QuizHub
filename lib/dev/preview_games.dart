@@ -106,6 +106,38 @@ class PreviewGames {
     return p;
   }
 
+  /// Game 5: báo lỗi câu hỏi. Gửi lại thì cập nhật lượt đang chờ.
+  void recordReport(int questionId, String description) {
+    for (final p in _predictions) {
+      if (p['game_type'] == 'GAME_5_REPORT_ERROR' &&
+          p['target_id'] == questionId &&
+          p['status'] == 'PENDING') {
+        p['prediction_data'] = {'description': description};
+        return;
+      }
+    }
+    _add('GAME_5_REPORT_ERROR', 'QUESTION', questionId, {
+      'description': description,
+    });
+  }
+
+  /// Giảng viên thẩm định: chốt lượt Game 5 của câu (bản preview chỉ có một
+  /// người dùng nên chốt lượt của chính mình).
+  void resolveReport(int questionId, {required bool confirmed, String? notes}) {
+    for (final p in _predictions) {
+      if (p['game_type'] == 'GAME_5_REPORT_ERROR' &&
+          p['target_id'] == questionId &&
+          p['status'] == 'PENDING') {
+        p['status'] = 'RESOLVED';
+        p['is_correct'] = confirmed;
+        p['actual_data'] = {
+          if (notes != null && notes.isNotEmpty) 'notes': notes,
+        };
+        p['resolved_at'] = DateTime.now().toUtc().toIso8601String();
+      }
+    }
+  }
+
   dynamic route(String m, String path, Map<String, dynamic> q, Map body) {
     if (path == '/games/prediction/game-1/classes') {
       return [

@@ -15,6 +15,7 @@ import 'package:quizhub/features/minigame/view/game1_view.dart';
 import 'package:quizhub/features/minigame/view/game4_view.dart';
 import 'package:quizhub/features/minigame/view/leaderboard_view.dart';
 import 'package:quizhub/features/minigame/view/minigame_hub_view.dart';
+import 'package:quizhub/features/minigame/widgets/game_widgets.dart';
 
 import '../helpers/fake_profile.dart';
 
@@ -171,6 +172,41 @@ void main() {
   });
 
   tearDown(getIt.reset);
+
+  for (final (resolved, correct, chip) in [
+    (false, false, 'Chờ thẩm định'),
+    (true, true, 'Được xác nhận lỗi'),
+    (true, false, 'Bị từ chối'),
+  ]) {
+    testWidgets('lịch sử: báo lỗi hiện "$chip"', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: PredictionTile(
+              prediction: GamePrediction(
+                predictionId: 1,
+                gameType: GameType.reportError,
+                targetType: 'QUESTION',
+                targetId: 105,
+                predictionData: const {'description': 'Sai đáp án'},
+                resolved: resolved,
+                isCorrect: correct,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text(chip), findsOneWidget);
+      expect(find.text('Bạn báo: Sai đáp án'), findsOneWidget);
+      expect(find.text('Câu hỏi #105'), findsOneWidget);
+      expect(find.textContaining('Bạn đoán'), findsNothing);
+      expect(
+        find.textContaining('được cộng điểm'),
+        resolved && correct ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   testWidgets('màn Minigame: thứ hạng + 3 game, mở được Game 1', (
     tester,

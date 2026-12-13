@@ -10,7 +10,6 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/time_format.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_feedback.dart';
-import '../../../core/widgets/fb_widgets.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../data/models/auth_session.dart';
 import '../../../data/models/exam_models.dart';
@@ -20,6 +19,7 @@ import '../../profile/cubit/profile_cubit.dart';
 import '../../question_bank/cubit/ai_refine_cubit.dart';
 import '../../question_bank/cubit/load_cubit.dart';
 import '../../question_bank/widgets/qbank_widgets.dart';
+import '../../question_bank/widgets/sticky_question_list.dart';
 import '../widgets/exam_widgets.dart';
 
 /// Chi tiết / xem trước đề thi: câu hỏi theo thứ tự, độ khó, chủ đề, đáp án;
@@ -135,18 +135,18 @@ class _BodyState extends State<_Body> {
               error: state.error,
               onRetry: context.read<LoadCubit<ExamDetail>>().load,
             ),
-            LoadStatus.loaded => ListView(
-              padding: const EdgeInsets.only(bottom: 24),
-              children: [
-                _Header(exam: exam!, isPreview: widget.isPreview),
-                for (final q in exam.questions) ...[
-                  const SectionGap(),
+            // Đầu câu ("Câu N" + nội dung) dính khi cuộn qua đáp án
+            LoadStatus.loaded => StickyQuestionList(
+              header: [_Header(exam: exam!, isPreview: widget.isPreview)],
+              questions: [
+                for (final q in exam.questions)
                   _QuestionBlock(
                     question: q,
                     showAnswer: _showAnswers,
                     onAiRefine: canAi ? () => _aiRefine(q) : null,
-                  ),
-                ],
+                  ).toSticky(context),
+              ],
+              footer: [
                 if (exam.questions.isEmpty)
                   const SizedBox(
                     height: 260,
@@ -235,7 +235,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _QuestionBlock extends StatelessWidget {
+class _QuestionBlock {
   final ExamQuestion question;
   final bool showAnswer;
 
@@ -248,57 +248,42 @@ class _QuestionBlock extends StatelessWidget {
     this.onAiRefine,
   });
 
-  @override
-  Widget build(BuildContext context) {
+  StickyQuestion toSticky(BuildContext context) {
     final theme = Theme.of(context);
     final q = question;
-    return QbankBlock(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Text(
-                'Câu ${q.order}',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: AppColors.primary600,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 8),
-              DifficultyChip(difficulty: q.difficulty),
-              const Spacer(),
-              if (onAiRefine != null)
-                TextButton.icon(
-                  onPressed: onAiRefine,
-                  icon: const Icon(AppIcons.bolt, size: 16),
-                  label: const Text('AI gợi ý'),
-                ),
-            ],
+    return StickyQuestion(
+      key: ValueKey(q.questionId),
+      label: 'Câu ${q.order}',
+      content: q.content,
+      imageUrls: q.imageUrls,
+      badges: [DifficultyChip(difficulty: q.difficulty)],
+      action: onAiRefine == null
+          ? null
+          : TextButton.icon(
+              onPressed: onAiRefine,
+              icon: const Icon(AppIcons.bolt, size: 16),
+              label: const Text('AI gợi ý'),
+            ),
+      body: [
+        if (q.topic != null) ...[
+          Text(
+            q.topic!,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textTertiary,
+            ),
           ),
-          if (q.topic != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              q.topic!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ],
           const SizedBox(height: 8),
-          QuestionBody(content: q.content, imageUrls: q.imageUrls),
-          const SizedBox(height: 12),
-          for (final o in q.options) ...[
-            OptionTile(
-              option: o,
-              look: showAnswer && o.isCorrect == true
-                  ? OptionLook.correct
-                  : OptionLook.idle,
-            ),
-            const SizedBox(height: 8),
-          ],
         ],
-      ),
+        for (final o in q.options) ...[
+          OptionTile(
+            option: o,
+            look: showAnswer && o.isCorrect == true
+                ? OptionLook.correct
+                : OptionLook.idle,
+          ),
+          const SizedBox(height: 8),
+        ],
+      ],
     );
   }
 }

@@ -65,20 +65,28 @@ enum Difficulty {
   }
 }
 
-/// Thang 0-4 của backend, dùng chung cho "độ tự tin" khi đề xuất và "đánh
-/// giá" câu hỏi của người khác.
-///
-/// Nhãn theo đúng Swagger (`POST /questions/{id}/rate`): 0 là "Hoàn toàn sai".
+/// Thang 0-4 của backend, dùng cho hai việc khác nhau nên có hai bộ nhãn:
+/// - [label] / [hint]: người học đánh giá chất lượng câu hỏi (`rate`).
+/// - [confidenceLabel]: tác giả tự chấm độ chắc chắn khi đề xuất câu.
 enum RatingLevel {
-  wrong(0, 'Hoàn toàn sai'),
-  hallucinated(1, 'LLM bịa'),
-  shaky(2, 'Tác giả chưa vững'),
-  basic(3, 'Cơ bản'),
-  great(4, 'Câu hỏi hay');
+  wrong(0, 'Rất kém', 'Đề hoặc đáp án sai, khó hiểu', 'Không chắc'),
+  hallucinated(1, 'Kém', 'Nhiều chỗ chưa rõ, cần sửa nhiều', 'Ít chắc chắn'),
+  shaky(2, 'Trung bình', 'Dùng được nhưng còn chỗ chưa ổn', 'Tương đối chắc'),
+  basic(3, 'Tốt', 'Rõ ràng, đúng kiến thức', 'Khá chắc chắn'),
+  great(4, 'Rất tốt', 'Hay, đáng dùng để ôn tập', 'Rất chắc chắn');
 
   final int value;
+
+  /// Nhãn khi đánh giá câu hỏi, vd "Tốt".
   final String label;
-  const RatingLevel(this.value, this.label);
+
+  /// Giải thích ngắn cho mức đánh giá.
+  final String hint;
+
+  /// Nhãn độ tự tin của tác giả, vd "Khá chắc chắn".
+  final String confidenceLabel;
+
+  const RatingLevel(this.value, this.label, this.hint, this.confidenceLabel);
 
   static RatingLevel? fromValue(num? v) {
     if (v == null) return null;
@@ -206,6 +214,9 @@ class PracticeQuestion extends Equatable {
   final String? updatedAtRaw;
   final bool answered;
   final bool rated;
+
+  /// Đã báo lỗi câu này (`my_interaction.reported`).
+  final bool reported;
   final String? correctAnswer;
   final String? explanation;
   final int reactCount;
@@ -224,6 +235,7 @@ class PracticeQuestion extends Equatable {
     this.updatedAtRaw,
     this.answered = false,
     this.rated = false,
+    this.reported = false,
     this.correctAnswer,
     this.explanation,
     this.reactCount = 0,
@@ -246,6 +258,7 @@ class PracticeQuestion extends Equatable {
       updatedAtRaw: J.asString(json['updated_at']),
       answered: J.asBool(mine['answered']),
       rated: J.asBool(mine['rated']),
+      reported: J.asBool(mine['reported']),
       correctAnswer: J.asString(hidden['correct_answer']),
       explanation: J.asString(hidden['explanation']),
       reactCount: J.intOr(json['react_count']),
@@ -272,6 +285,7 @@ class PracticeQuestion extends Equatable {
     updatedAtRaw: updatedAtRaw,
     answered: answered ?? this.answered,
     rated: rated ?? this.rated,
+    reported: reported,
     correctAnswer: correctAnswer ?? this.correctAnswer,
     explanation: explanation ?? this.explanation,
     reactCount: reactCount,
@@ -300,6 +314,7 @@ class PracticeQuestion extends Equatable {
     updatedAtRaw,
     answered,
     rated,
+    reported,
     correctAnswer,
     explanation,
     reactCount,
@@ -361,31 +376,62 @@ class RateResult extends Equatable {
 /// Backend chỉ trả `user_id`, chưa có tên / ảnh người đánh giá.
 class RatingItem extends Equatable {
   final int userId;
+
+  /// Tên người đánh giá (`reviewer_name`), có thể thiếu.
+  final String? reviewerName;
   final double rating;
   final bool isError;
   final String? comment;
   final DateTime? createdAt;
 
+  /// Kết quả thẩm định báo lỗi nếu server trả về: true = xác nhận lỗi,
+  /// false = từ chối, null = chưa thẩm định / không rõ.
+  final bool? errorConfirmed;
+
   const RatingItem({
     required this.userId,
     required this.rating,
+    this.reviewerName,
     this.isError = false,
     this.comment,
     this.createdAt,
+    this.errorConfirmed,
   });
 
   RatingLevel? get level => RatingLevel.fromValue(rating);
 
+  /// Lượt này là báo lỗi (`PUT /questions/{id}/report`). Báo lỗi lưu cùng
+  /// bản ghi đánh giá theo cặp người dùng + câu hỏi; Swagger của
+  /// `RatingItemDto` không có cờ riêng nên ngoài `is_error` còn coi lượt 0
+  /// điểm có mô tả là báo lỗi. Nếu nhầm, server trả 400 khi thẩm định.
+  bool get isReport =>
+      isError || (rating == 0 && (comment ?? '').trim().isNotEmpty);
+
   factory RatingItem.fromJson(Map<String, dynamic> json) => RatingItem(
     userId: J.intOr(json['user_id']),
+    reviewerName: J.asString(json['reviewer_name']),
     rating: J.asDouble(json['rating']) ?? 0,
-    isError: J.asBool(json['is_error']),
-    comment: J.asString(json['comment']),
+    isError: J.asBool(json['is_error']) || J.asBool(json['is_reported']),
+    comment:
+        J.asString(json['comment']) ??
+        J.asString(json['description']) ??
+        J.asString(json['error_description']),
     createdAt: J.asDate(json['created_at']),
+    errorConfirmed: json['is_confirmed'] == null
+        ? (json['is_comfirmed'] == null ? null : J.asBool(json['is_comfirmed']))
+        : J.asBool(json['is_confirmed']),
   );
 
   @override
-  List<Object?> get props => [userId, rating, isError, comment, createdAt];
+  List<Object?> get props => [
+    userId,
+    reviewerName,
+    rating,
+    isError,
+    comment,
+    createdAt,
+    errorConfirmed,
+  ];
 }
 
 /// Thống kê một câu hỏi (`GET /questions/{id}/statistics`).
