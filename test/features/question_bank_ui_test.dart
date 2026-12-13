@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quizhub/core/config/app_config.dart';
@@ -33,6 +36,10 @@ import 'package:quizhub/features/question_bank/cubit/submission_form_cubit.dart'
 import 'package:quizhub/features/question_bank/view/practice_view.dart';
 import 'package:quizhub/features/question_bank/view/question_stats_view.dart';
 import 'package:quizhub/features/question_bank/view/submission_form_view.dart';
+import 'package:quizhub/features/question_bank/import/question_import_ui.dart';
+import 'package:quizhub/features/question_bank/import/question_txt_parser.dart';
+import 'package:quizhub/features/question_bank/view/import_review_view.dart';
+import 'package:quizhub/core/widgets/app_button.dart';
 
 import '../helpers/fake_profile.dart';
 
@@ -674,6 +681,174 @@ void main() {
         expect(find.text('AI sinh'), visible ? findsOneWidget : findsNothing);
       });
     }
+
+    group('form: import từ file .txt', () {
+      final original = pickTextFile;
+      tearDown(() => pickTextFile = original);
+
+      void fakeFile(String name, String text) =>
+          pickTextFile = () async =>
+              (name: name, bytes: Uint8List.fromList(utf8.encode(text)));
+
+      Future<void> tapImport(WidgetTester tester) async {
+        await tester.pumpWidget(app(const SubmissionFormView()));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Import từ file .txt'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('thành công: báo số câu rồi mở màn duyệt', (tester) async {
+        fakeFile(
+          'de.txt',
+          'Câu một?\nA. a\nB. b\nANSWER: B\n\nCâu hai?\nA. x\nB. y\nANSWER: A',
+        );
+        await tapImport(tester);
+
+        expect(find.text('Tải file thành công: 2 câu'), findsOneWidget);
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(find.text('Duyệt câu import'), findsOneWidget);
+        expect(find.text('Đã duyệt 0/2'), findsOneWidget);
+        expect(find.text('Câu một?'), findsOneWidget);
+        expect(submissions.proposed, isEmpty);
+      });
+
+      testWidgets('lỗi: file không phải .txt thì báo, không crash', (
+        tester,
+      ) async {
+        fakeFile('de.pdf', 'x');
+        await tapImport(tester);
+        expect(find.text('Tải file thất bại'), findsOneWidget);
+        expect(find.textContaining('Hãy chọn file .txt'), findsOneWidget);
+      });
+
+      testWidgets('lỗi: quá 50 câu thì báo rõ', (tester) async {
+        fakeFile(
+          'de.txt',
+          [
+            for (var i = 0; i < 51; i++) 'Câu $i?\nA. a\nB. b\nANSWER: A\n',
+          ].join('\n'),
+        );
+        await tapImport(tester);
+        expect(find.textContaining('File có 51 câu hợp lệ'), findsOneWidget);
+        expect(find.textContaining('50 câu/phiên'), findsOneWidget);
+      });
+    });
+
+    group('duyệt câu import', () {
+      final five = [
+        for (var i = 1; i <= 5; i++)
+          ParsedQuestion(
+            content: 'Câu số $i?',
+            options: ['Đúng $i', 'Sai $i'],
+            correctIndex: 0,
+            line: i,
+          ),
+      ];
+
+      Future<void> open(WidgetTester tester, {String title = 'Ôn tập'}) async {
+        tester.view.physicalSize = const Size(900, 3000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          app(
+            BlocProvider(
+              create: (_) =>
+                  SubmissionFormCubit(submissions, _FakeSubjects())
+                    ..loadClasses(),
+              child: ImportReviewView(
+                questions: five,
+                courseClassId: 100,
+                title: title,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tapText(WidgetTester tester, String text) async {
+        await tester.tap(find.text(text));
+        await tester.pumpAndSettle();
+      }
+
+      bool sendEnabled(WidgetTester tester) =>
+          tester
+              .widget<AppButton>(find.widgetWithText(AppButton, 'Gửi đề xuất'))
+              .onPressed !=
+          null;
+
+      testWidgets('còn câu chưa duyệt thì không gửi được, có lý do', (
+        tester,
+      ) async {
+        await open(tester);
+        expect(find.text('Đã duyệt 0/5'), findsOneWidget);
+        expect(find.text('Còn 5 câu chưa duyệt.'), findsOneWidget);
+        expect(sendEnabled(tester), isFalse);
+
+        await tapText(tester, 'Duyệt');
+        expect(find.text('Đã duyệt 1/5'), findsOneWidget);
+        expect(find.text('Còn 4 câu chưa duyệt.'), findsOneWidget);
+        expect(sendEnabled(tester), isFalse);
+        expect(submissions.proposed, isEmpty);
+      });
+
+      testWidgets('thiếu tiêu đề thì không gửi được', (tester) async {
+        await open(tester, title: '');
+        for (var i = 0; i < 5; i++) {
+          await tapText(tester, 'Duyệt');
+        }
+        expect(find.text('Chưa nhập tiêu đề phiên.'), findsOneWidget);
+        expect(sendEnabled(tester), isFalse);
+      });
+
+      testWidgets('import 5 câu, sửa 1, bỏ 1, gửi: phiên có đúng 4 câu', (
+        tester,
+      ) async {
+        await open(tester);
+
+        await tapText(tester, 'Duyệt'); // câu 1
+        await tapText(tester, 'Sửa'); // câu 2
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Câu số 2?'),
+          'Câu số 2 đã sửa?',
+        );
+        await tapText(tester, 'Lưu & duyệt');
+        await tapText(tester, 'Bỏ'); // câu 3
+        await tapText(tester, 'Duyệt'); // câu 4
+        await tapText(tester, 'Duyệt'); // câu 5
+
+        expect(find.text('Đã duyệt 5/5'), findsOneWidget);
+        expect(sendEnabled(tester), isTrue);
+        await tapText(tester, 'Gửi đề xuất');
+
+        final sent = submissions.proposed.single;
+        expect(sent.courseClassId, 100);
+        expect(sent.title, 'Ôn tập');
+        expect(
+          [for (final q in sent.questions) q.content],
+          ['Câu số 1?', 'Câu số 2 đã sửa?', 'Câu số 4?', 'Câu số 5?'],
+        );
+      });
+
+      testWidgets('nhảy tới câu chưa duyệt', (tester) async {
+        await open(tester);
+        await tapText(tester, 'Duyệt'); // tới câu 2
+        await tester.tap(find.bySemanticsLabel('Câu 1: Đã duyệt'));
+        await tester.pumpAndSettle();
+        expect(find.text('1/5'), findsOneWidget);
+        await tapText(tester, 'Tới câu chưa duyệt');
+        expect(find.text('2/5'), findsOneWidget);
+      });
+
+      testWidgets('thoát giữa chừng phải xác nhận', (tester) async {
+        await open(tester);
+        final nav = tester.state<NavigatorState>(find.byType(Navigator));
+        nav.maybePop();
+        await tester.pumpAndSettle();
+        expect(find.text('Thoát duyệt câu import?'), findsOneWidget);
+      });
+    });
 
     testWidgets('form: báo cho sinh viên giảng viên không thấy nguồn', (
       tester,

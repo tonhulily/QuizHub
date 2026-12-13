@@ -17,7 +17,9 @@ class SubmissionLimits {
 
   /// `ProposeSessionRequest.questions` có `minItems: 3` trên Swagger.
   static const int minQuestions = 3;
-  static const int maxOptions = 6;
+
+  /// Đáp án đánh chữ A - Z (khớp định dạng import file .txt).
+  static const int maxOptions = 26;
   static const int maxQuestions = 50;
   static const int maxTitleLength = 200;
   static const int maxWords = 500;
@@ -107,68 +109,70 @@ DraftIssue? checkSessionDraft(SessionDraft d) {
     );
   }
   for (var i = 0; i < d.questions.length; i++) {
-    final q = d.questions[i];
-    final n = 'Câu ${i + 1}';
-    DraftIssue at(String m, DraftField f, {int? option}) =>
-        DraftIssue('$n: $m', f, question: i, option: option);
+    if (checkQuestionDraft(d.questions[i], i) case final issue?) return issue;
+  }
+  return null;
+}
 
-    if (q.content.trim().isEmpty) {
-      return at('hãy nhập nội dung câu hỏi.', DraftField.content);
-    }
-    if (Validators.wordCount(q.content) > SubmissionLimits.maxWords) {
+/// Kiểm tra một câu hỏi (chỉ số [i] từ 0, dùng cho chữ "Câu i+1" và vị trí
+/// lỗi). Dùng riêng khi duyệt từng câu import.
+DraftIssue? checkQuestionDraft(QuestionDraft q, int i) {
+  final n = 'Câu ${i + 1}';
+  DraftIssue at(String m, DraftField f, {int? option}) =>
+      DraftIssue('$n: $m', f, question: i, option: option);
+
+  if (q.content.trim().isEmpty) {
+    return at('hãy nhập nội dung câu hỏi.', DraftField.content);
+  }
+  if (Validators.wordCount(q.content) > SubmissionLimits.maxWords) {
+    return at(
+      'nội dung tối đa ${SubmissionLimits.maxWords} từ.',
+      DraftField.content,
+    );
+  }
+  if (q.mediaUrls.length > SubmissionLimits.maxImagesPerQuestion) {
+    return at(
+      'tối đa ${SubmissionLimits.maxImagesPerQuestion} ảnh.',
+      DraftField.images,
+    );
+  }
+  if (q.options.length < SubmissionLimits.minOptions) {
+    return at(
+      'cần ít nhất ${SubmissionLimits.minOptions} phương án.',
+      DraftField.options,
+    );
+  }
+  if (q.options.length > SubmissionLimits.maxOptions) {
+    return at(
+      'tối đa ${SubmissionLimits.maxOptions} phương án.',
+      DraftField.options,
+    );
+  }
+  for (var j = 0; j < q.options.length; j++) {
+    final o = q.options[j];
+    if (o.text.trim().isEmpty && o.mediaUrl == null) {
       return at(
-        'nội dung tối đa ${SubmissionLimits.maxWords} từ.',
-        DraftField.content,
-      );
-    }
-    if (q.mediaUrls.length > SubmissionLimits.maxImagesPerQuestion) {
-      return at(
-        'tối đa ${SubmissionLimits.maxImagesPerQuestion} ảnh.',
-        DraftField.images,
-      );
-    }
-    if (q.options.length < SubmissionLimits.minOptions) {
-      return at(
-        'cần ít nhất ${SubmissionLimits.minOptions} phương án.',
+        'phương án ${o.key} đang để trống.',
         DraftField.options,
+        option: j,
       );
     }
-    if (q.options.length > SubmissionLimits.maxOptions) {
-      return at(
-        'tối đa ${SubmissionLimits.maxOptions} phương án.',
-        DraftField.options,
-      );
+  }
+  // Phương án chỉ có ảnh (text rỗng) không tính là trùng nhau
+  final seen = <String>{};
+  for (var j = 0; j < q.options.length; j++) {
+    final t = q.options[j].text.trim().toLowerCase();
+    if (t.isNotEmpty && !seen.add(t)) {
+      return at('có hai phương án trùng nhau.', DraftField.options, option: j);
     }
-    for (var j = 0; j < q.options.length; j++) {
-      final o = q.options[j];
-      if (o.text.trim().isEmpty && o.mediaUrl == null) {
-        return at(
-          'phương án ${o.key} đang để trống.',
-          DraftField.options,
-          option: j,
-        );
-      }
-    }
-    // Phương án chỉ có ảnh (text rỗng) không tính là trùng nhau
-    final seen = <String>{};
-    for (var j = 0; j < q.options.length; j++) {
-      final t = q.options[j].text.trim().toLowerCase();
-      if (t.isNotEmpty && !seen.add(t)) {
-        return at(
-          'có hai phương án trùng nhau.',
-          DraftField.options,
-          option: j,
-        );
-      }
-    }
-    final correct = q.options.where((o) => o.isCorrect == true).length;
-    if (correct != 1) {
-      return at('hãy chọn đúng một đáp án đúng.', DraftField.correct);
-    }
-    final c = q.confidence;
-    if (c != null && (c < 0 || c > 4)) {
-      return at('độ tự tin phải trong khoảng 0 - 4.', DraftField.confidence);
-    }
+  }
+  final correct = q.options.where((o) => o.isCorrect == true).length;
+  if (correct != 1) {
+    return at('hãy chọn đúng một đáp án đúng.', DraftField.correct);
+  }
+  final c = q.confidence;
+  if (c != null && (c < 0 || c > 4)) {
+    return at('độ tự tin phải trong khoảng 0 - 4.', DraftField.confidence);
   }
   return null;
 }
