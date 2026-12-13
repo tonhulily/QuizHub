@@ -98,6 +98,34 @@ class GameRepository {
     parser: (d) => Leaderboard.fromJson(J.asMap(d) ?? const {}),
   );
 
+  /// GET /games/leaderboard/search
+  ///
+  /// Tìm kiếm người dùng trong bảng xếp hạng.
+  /// [subjectId] bắt buộc khi [period] = SUBJECT.
+  /// [after] là cursor trả về từ response trước.
+  Future<LeaderboardSearchResult> searchLeaderboard({
+    required String query,
+    LeaderboardPeriod period = LeaderboardPeriod.semester,
+    int? subjectId,
+    String? after,
+  }) {
+    assert(
+      period != LeaderboardPeriod.subject || subjectId != null,
+      'subjectId is required for SUBJECT leaderboard',
+    );
+
+    return _api.get<LeaderboardSearchResult>(
+      ApiEndpoints.leaderboardSearch,
+      query: {
+        'period': period.apiValue,
+        if (period == LeaderboardPeriod.subject) 'subject_id': subjectId,
+        'q': query,
+        'after': after,
+      },
+      parser: (d) => LeaderboardSearchResult.fromJson(J.asMap(d) ?? const {}),
+    );
+  }
+
   static GamePrediction _prediction(dynamic d) =>
       GamePrediction.fromJson(J.asMap(d) ?? const {});
 }

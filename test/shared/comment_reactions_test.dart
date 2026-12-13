@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quizhub/core/design_system/app_colors.dart';
 import 'package:quizhub/core/design_system/app_theme.dart';
 import 'package:quizhub/core/network/api_exception.dart';
 import 'package:quizhub/data/models/author_model.dart';
@@ -87,11 +86,6 @@ CommentsCubit _cubit(_Reactions reactions) => CommentsCubit(
   reactions: reactions,
   targetType: TargetType.post,
   targetId: 13,
-);
-
-Finder _like(int id) => find.descendant(
-  of: find.byKey(ValueKey('comment_$id')),
-  matching: find.text('Thích'),
 );
 
 Finder _count(int id) => find.byKey(ValueKey('comment_reaction_count_$id'));
@@ -226,7 +220,8 @@ void main() {
     });
     tearDown(getIt.reset);
 
-    testWidgets('root and reply show Like/counts on a narrow phone screen', (
+    // Backend chưa nhận thích bình luận nên nút bị ẩn; số lượt thích vẫn hiện.
+    testWidgets('root and reply keep counts but have no Like button', (
       tester,
     ) async {
       final reactions = _Reactions();
@@ -237,53 +232,14 @@ void main() {
       await tester.pumpWidget(_app());
       await tester.tap(find.text('Mở bình luận'));
       await tester.pumpAndSettle();
-      await tester.tap(_like(201));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Text>(_count(201)).data, '4');
-      expect(tester.widget<Text>(_like(201)).style!.color, AppColors.like);
-      await tester.tap(_like(201));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Text>(_count(201)).data, '3');
-      expect(
-        tester.widget<Text>(_like(201)).style!.color,
-        AppColors.textSecondary,
-      );
       await tester.tap(find.text('Xem 1 phản hồi'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(_like(202));
-      await tester.tap(_like(202));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Text>(_count(202)).data, '3');
-      expect(reactions.calls, [
-        (TargetType.comment, 201),
-        (TargetType.comment, 201),
-        (TargetType.comment, 202),
-      ]);
-      expect(tester.takeException(), isNull);
-    });
 
-    testWidgets('failed like rolls back and shows the server error', (
-      tester,
-    ) async {
-      getIt.registerSingleton<ReactionRepository>(
-        _Reactions((_) async {
-          throw const ApiException(
-            type: ApiErrorType.business,
-            message: 'Không thể thích bình luận này',
-          );
-        }),
-      );
-      await tester.pumpWidget(_app());
-      await tester.tap(find.text('Mở bình luận'));
-      await tester.pumpAndSettle();
-      await tester.tap(_like(201));
-      await tester.pumpAndSettle();
+      expect(find.text('Thích'), findsNothing);
       expect(tester.widget<Text>(_count(201)).data, '3');
-      expect(
-        tester.widget<Text>(_like(201)).style!.color,
-        AppColors.textSecondary,
-      );
-      expect(find.text('Không thể thích bình luận này'), findsOneWidget);
+      expect(tester.widget<Text>(_count(202)).data, '2');
+      expect(reactions.calls, isEmpty);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('hidden comment has no reaction button', (tester) async {

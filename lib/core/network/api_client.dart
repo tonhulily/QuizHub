@@ -271,7 +271,7 @@ class ApiClient {
     if (location == null || location.isEmpty) return null;
     return res.requestOptions.uri.resolve(location).toString();
   }
-  
+
   bool _isSameOrigin(Uri from, Uri to) {
     if (from.host != to.host) return false;
     if (from.scheme == to.scheme) return from.port == to.port;

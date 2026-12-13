@@ -168,6 +168,27 @@ class PostModel extends Equatable {
     sessionId: sessionId,
   );
 
+  Map<String, dynamic> toJson() => {
+    'post_id': postId,
+    'content': content,
+    'post_type': postType.apiValue,
+    'media_urls': media.map((item) => item.toJson()).toList(),
+    'visibility': visibility.apiValue,
+    'author': author.toJson(),
+    'react_count': reactCount,
+    'comment_count': commentCount,
+    'reacted_by_me': reactedByMe,
+    'created_at': createdAt?.toIso8601String(),
+    'updated_at': updatedAt?.toIso8601String(),
+    'lecturer_note': lecturerNote,
+    'lecturer_note_added_at': lecturerNoteAddedAt?.toIso8601String(),
+    'noted_lecturer': notedLecturer?.toJson(),
+    'subject_id': subjectId,
+    'subject_name': subjectName,
+    'subject_code': subjectCode,
+    'session_id': sessionId,
+  };
+
   @override
   List<Object?> get props => [
     postId,
@@ -182,7 +203,11 @@ class PostModel extends Equatable {
     createdAt,
     updatedAt,
     lecturerNote,
+    lecturerNoteAddedAt,
+    notedLecturer,
     subjectId,
+    subjectName,
+    subjectCode,
     sessionId,
   ];
 }
