@@ -103,6 +103,7 @@ class GamePrediction extends Equatable {
   static dynamic _value(Map<String, dynamic> d, String key) =>
       d[key] ??
       d[key.replaceAllMapped(RegExp(r'_([a-z])'), (m) => m[1]!.toUpperCase())];
+
   /// Game 5: lượt báo lỗi câu hỏi (không phải dự đoán). "Trúng" nghĩa là
   /// giảng viên xác nhận lỗi.
   bool get isReport => gameType == GameType.reportError;
@@ -478,6 +479,8 @@ class CheckInResult extends Equatable {
 
   @override
   List<Object?> get props => [coinEarned, coinBalance, currentStreak, message];
+}
+
 /// GET /games/leaderboard/search
 class LeaderboardSearchResult extends Equatable {
   final List<LeaderboardEntry> entries;
