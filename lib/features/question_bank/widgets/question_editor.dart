@@ -416,7 +416,7 @@ class QuestionEditorCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Độ tự tin: ${level.value} - ${level.label}',
+            'Độ tự tin: ${level.value} - ${level.confidenceLabel}',
             key: e.confidenceKey,
             style: theme.textTheme.labelLarge?.copyWith(
               color: AppColors.textSecondary,
@@ -427,7 +427,7 @@ class QuestionEditorCard extends StatelessWidget {
             min: 0,
             max: 4,
             divisions: 4,
-            label: level.label,
+            label: level.confidenceLabel,
             activeColor: AppColors.primary600,
             onChanged: (v) {
               e.confidence = v;

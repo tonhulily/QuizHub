@@ -336,8 +336,13 @@ class PredictionResultChip extends StatelessWidget {
     final p = prediction;
     if (p.game5 case final g?) {
       return switch (g.verdict) {
-        Game5Verdict.pending => _neutral('Chờ thẩm định'),
-        Game5Verdict.accepted => _good('Được cộng điểm'),
+        Game5Verdict.pending => const QbankChip(
+          label: 'Chờ thẩm định',
+          icon: AppIcons.joined,
+          color: AppColors.infoDark,
+          background: AppColors.infoLight,
+        ),
+        Game5Verdict.accepted => _good('Được xác nhận lỗi'),
         Game5Verdict.rejected => _bad('Bị từ chối'),
       };
     }
@@ -391,19 +396,14 @@ class PredictionTile extends StatelessWidget {
       ];
     }
     if (p.game5 case final g?) {
-      final code = g.questionCode ?? g.questionId?.toString();
       return [
-        if (code != null) 'Câu đã báo lỗi: $code',
+        if (g.questionCode != null) 'Câu đã báo lỗi: ${g.questionCode}',
         if (g.questionContent != null) g.questionContent!,
-        if (g.reason != null) 'Lỗi đã báo: ${g.reason}',
-        switch (g.verdict) {
-          Game5Verdict.pending => 'Trạng thái: chờ giảng viên thẩm định',
-          Game5Verdict.accepted =>
-            g.points == null
-                ? 'Được cộng điểm cho người báo'
-                : 'Được cộng +${formatPoints(g.points!)} điểm cho người báo',
-          Game5Verdict.rejected => 'Báo lỗi bị từ chối',
-        },
+        'Bạn báo: ${g.reason ?? p.predictionText}',
+        if (g.verdict == Game5Verdict.accepted)
+          g.points == null
+              ? 'Bạn được cộng điểm (thông báo gần cuối kỳ).'
+              : 'Được cộng +${formatPoints(g.points!)} điểm cho người báo',
         if (g.verdict != Game5Verdict.pending && g.lecturerNote != null)
           'Giảng viên: ${g.lecturerNote}',
       ];
@@ -433,7 +433,8 @@ class PredictionTile extends StatelessWidget {
     );
     final lines = _lines();
     final time = [
-      if (p.createdAt != null) 'Đặt ${TimeFormat.ago(p.createdAt)}',
+      if (p.createdAt != null)
+        '${p.isReport ? 'Gửi' : 'Đặt'} ${TimeFormat.ago(p.createdAt)}',
       if (p.resolvedAt != null) 'Tổng kết ${TimeFormat.dateTime(p.resolvedAt)}',
     ].join(' · ');
     final body = Column(
@@ -455,6 +456,9 @@ class PredictionTile extends StatelessWidget {
         if (targetLabel != null) ...[
           const SizedBox(height: 4),
           Text(targetLabel!, style: muted),
+        ] else if (p.isReport && p.reportedQuestionId != null) ...[
+          const SizedBox(height: 4),
+          Text('Câu hỏi #${p.reportedQuestionId}', style: muted),
         ],
         if (lines.isNotEmpty) const SizedBox(height: 8),
         for (final l in lines)

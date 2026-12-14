@@ -38,6 +38,8 @@ class AppRoutes {
   static const qbankPractice = '/qbank/practice';
   // arguments: ({int questionId, List<String> correctKeys})
   static const qbankQuestionStats = '/qbank/question/stats';
+  // arguments: int questionId - giảng viên thẩm định báo lỗi của câu
+  static const qbankQuestionReports = '/qbank/question/reports';
   // arguments: AiRefineArgs; pop -> true nếu đã lưu bản AI
   static const qbankAiRefine = '/qbank/ai-refine';
 
@@ -48,6 +50,8 @@ class AppRoutes {
   static const minigameBankSize = '/games/bank-size'; // Game 4
   static const minigamePredictions = '/games/my-predictions';
   static const leaderboard = '/games/leaderboard';
+  static const classMyClasses = '/classes';
+  static const classDetail = '/classes/detail';
 
   // Đề thi (chỉ giảng viên)
   static const examMyExams = '/exam/my-exams';

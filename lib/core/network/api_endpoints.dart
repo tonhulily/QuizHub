@@ -78,6 +78,9 @@ class ApiEndpoints {
   static String questionRate(int id) => '/questions/$id/rate';
   static String questionRatings(int id) => '/questions/$id/ratings';
   static String questionStatistics(int id) => '/questions/$id/statistics';
+  static String questionReport(int id) => '/questions/$id/report';
+  static String questionReviewError(int id, int ratingUserId) =>
+      '/questions/$id/ratings/$ratingUserId/review-error';
   static String mySubmission(int id) => '/sessions/my-submissions/$id';
   static const String lecturerReviewable = '/lecturer/sessions/reviewable';
   static String lecturerSession(int id) => '/lecturer/sessions/$id';
@@ -88,6 +91,8 @@ class ApiEndpoints {
 
   // ---- 16. Course classes (giảng viên) ----
   static const String lecturerMyClasses = '/lecturer/course-classes/my-classes';
+  static String lecturerClassStudents(int id) =>
+      '/lecturer/course-classes/$id/students';
 
   // ---- 20. Exams (chỉ giảng viên, nằm dưới /lecturer — QH-QA-018) ----
   static const String examGenerate = '/lecturer/exams/generate';
@@ -101,6 +106,7 @@ class ApiEndpoints {
 
   // ---- 21. Gamification ----
   static const String leaderboard = '/games/leaderboard';
+  static const String leaderboardSearch = '/games/leaderboard/search';
   static const String myPredictions = '/games/my-predictions';
   static const String checkIn = '/games/check-in';
   static const String game1Classes = '/games/prediction/game-1/classes';

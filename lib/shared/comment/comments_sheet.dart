@@ -135,11 +135,6 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     if (error != null && mounted) AppFeedback.error(context, error);
   }
 
-  Future<void> _like(CommentModel comment) async {
-    final error = await context.read<CommentsCubit>().toggleLike(comment);
-    if (error != null && mounted) AppFeedback.error(context, error);
-  }
-
   void _openAuthor(CommentModel c) {
     final id = c.author?.userId;
     if (id == null) return;
@@ -248,11 +243,12 @@ class _CommentsSheetState extends State<_CommentsSheet> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Không truyền onLike nên không có nút "Thích": backend từ chối
+            // POST /react với bình luận (400, mã 1003). Khi backend hỗ trợ,
+            // truyền lại onLike/liking và gọi CommentsCubit.toggleLike.
             CommentTile(
               key: ValueKey('comment_${c.commentId}'),
               comment: state.withReaction(c),
-              liking: state.reactingIds.contains(c.commentId),
-              onLike: () => _like(c),
               isMine: c.author?.userId == myId,
               onReply: () {
                 cubit.startReply(c);
@@ -278,8 +274,6 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         CommentTile(
                           key: ValueKey('comment_${r.commentId}'),
                           comment: state.withReaction(r),
-                          liking: state.reactingIds.contains(r.commentId),
-                          onLike: () => _like(r),
                           isReply: true,
                           isMine: r.author?.userId == myId,
                           onReply: () {

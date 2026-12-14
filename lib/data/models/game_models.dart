@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../core/utils/json_utils.dart';
 import 'cursor_page.dart';
+import 'question_models.dart';
 
 /// Loại minigame (`game_type` của `GamePredictionResponse`).
 ///
@@ -106,14 +107,31 @@ class GamePrediction extends Equatable {
       : null;
 
   /// Mô tả ngắn điều đã đoán, vd "Đoán 12 người".
-  String get predictionText => _describe(predictionData) ?? 'Đã đặt dự đoán';
+  String get predictionText =>
+      _describe(predictionData) ??
+      (isReport ? 'Đã báo lỗi câu hỏi' : 'Đã đặt dự đoán');
 
   /// Mô tả kết quả thực tế (null khi chưa tổng kết / server không gửi).
   String? get actualText => resolved ? _describe(actualData) : null;
 
+  List<int> get selectedLlmQuestionIds => [
+    for (final id in J.asList(_value(predictionData, _selectedKey)))
+      ?J.asInt(id),
+  ];
+
+  static const _selectedKey = 'selected_llm_question_ids';
   static dynamic _value(Map<String, dynamic> d, String key) =>
       d[key] ??
       d[key.replaceAllMapped(RegExp(r'_([a-z])'), (m) => m[1]!.toUpperCase())];
+
+  /// Game 5: lượt báo lỗi câu hỏi (không phải dự đoán). "Trúng" nghĩa là
+  /// giảng viên xác nhận lỗi.
+  bool get isReport => gameType == GameType.reportError;
+
+  /// Game 5: câu bị báo lỗi (`target_id` hoặc trong `prediction_data`).
+  int? get reportedQuestionId =>
+      J.asInt(_value(predictionData, 'question_id')) ??
+      (targetType == null || targetType == 'QUESTION' ? targetId : null);
 
   /// Đọc số liệu theo từng loại game. Server không chốt tên khoá trong
   /// Swagger (`object`) nên thử cả tên trong request lẫn tên rút gọn.
@@ -153,10 +171,12 @@ class GamePrediction extends Equatable {
             .length;
         return n == 0 ? null : '$n câu';
       case GameType.reportError:
-        final code = J.asString(
-          _pick(d, const ['question_code', 'code', 'question_id']),
-        );
-        return code == null ? null : 'Câu $code';
+        // Server không chốt khoá trong Swagger: thử các tên hay gặp
+        for (final k in ['description', 'notes', 'note', 'reason', 'comment']) {
+          final t = J.asString(d[k])?.trim();
+          if (t != null && t.isNotEmpty) return t;
+        }
+        return null;
       case GameType.llmIdentification:
         final n = Game6Result.fromData(d, const {}).selectedCount;
         return n == null ? null : 'Chọn $n câu do AI tạo';
@@ -514,6 +534,7 @@ class Game5Result extends Equatable {
           'error_type',
           'message',
           'note',
+          'notes',
         ]),
       ),
       verdict: verdict,
@@ -534,6 +555,7 @@ class Game5Result extends Equatable {
           'feedback',
           'comment',
           'note',
+          'notes',
           'reason',
         ]),
       ),
@@ -774,4 +796,141 @@ class Leaderboard extends Equatable {
 String formatPoints(double v) {
   if (v == v.roundToDouble()) return v.toInt().toString();
   return v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+}
+
+class Game6Question extends Equatable {
+  final int questionId;
+  final String content;
+  final List<QuestionOption> options;
+  final String? explanation;
+  final List<String> imageUrls;
+
+  const Game6Question({
+    required this.questionId,
+    this.content = '',
+    this.options = const [],
+    this.explanation,
+    this.imageUrls = const [],
+  });
+
+  factory Game6Question.fromJson(Map<String, dynamic> json) => Game6Question(
+    questionId: J.intOr(json['question_id'] ?? json['id']),
+    content: J.stringOr(json['content']),
+    options: J.list(json['options'], QuestionOption.fromJson),
+    explanation: J.asString(json['explanation']),
+    imageUrls: [for (final u in J.asList(json['image_urls'])) ?J.asString(u)],
+  );
+
+  @override
+  List<Object?> get props => [
+    questionId,
+    content,
+    options,
+    explanation,
+    imageUrls,
+  ];
+}
+
+class Game6Session extends Equatable {
+  final int sessionId;
+  final int? weekNumber;
+  final int? year;
+  final DateTime? startTime;
+  final DateTime? endTime;
+  final List<Game6Question> questions;
+
+  const Game6Session({
+    required this.sessionId,
+    this.weekNumber,
+    this.year,
+    this.startTime,
+    this.endTime,
+    this.questions = const [],
+  });
+
+  factory Game6Session.fromJson(Map<String, dynamic> json) => Game6Session(
+    sessionId: J.intOr(json['session_id'] ?? json['minigame_session_id']),
+    weekNumber: J.asInt(json['week_number']),
+    year: J.asInt(json['year']),
+    startTime: J.asDate(json['start_time']),
+    endTime: J.asDate(json['end_time']),
+    questions: J.list(json['questions'], Game6Question.fromJson),
+  );
+
+  bool isClosed(DateTime now) => endTime != null && !now.isBefore(endTime!);
+
+  @override
+  List<Object?> get props => [
+    sessionId,
+    weekNumber,
+    year,
+    startTime,
+    endTime,
+    questions,
+  ];
+}
+
+class CheckInStatus extends Equatable {
+  final int currentStreak;
+  final bool checkedInToday;
+  final DateTime? lastCheckInDate;
+
+  const CheckInStatus({
+    this.currentStreak = 0,
+    this.checkedInToday = false,
+    this.lastCheckInDate,
+  });
+
+  factory CheckInStatus.fromJson(Map<String, dynamic> json) => CheckInStatus(
+    currentStreak: J.intOr(json['current_streak']),
+    checkedInToday: J.asBool(json['has_checked_in_today']),
+    lastCheckInDate: J.asDate(json['last_check_in_date']),
+  );
+
+  @override
+  List<Object?> get props => [currentStreak, checkedInToday, lastCheckInDate];
+}
+
+class CheckInResult extends Equatable {
+  final double coinEarned;
+  final double? coinBalance;
+  final int currentStreak;
+  final String? message;
+
+  const CheckInResult({
+    this.coinEarned = 0,
+    this.coinBalance,
+    this.currentStreak = 0,
+    this.message,
+  });
+
+  factory CheckInResult.fromJson(Map<String, dynamic> json) => CheckInResult(
+    coinEarned: J.asDouble(json['coin_earned']) ?? 0,
+    coinBalance: J.asDouble(json['current_coin_balance']),
+    currentStreak: J.intOr(json['current_streak']),
+    message: J.asString(json['message']),
+  );
+
+  @override
+  List<Object?> get props => [coinEarned, coinBalance, currentStreak, message];
+}
+
+/// GET /games/leaderboard/search
+class LeaderboardSearchResult extends Equatable {
+  final List<LeaderboardEntry> entries;
+  final String? after;
+
+  const LeaderboardSearchResult({this.entries = const [], this.after});
+
+  bool get hasMore => after != null && after!.isNotEmpty;
+
+  factory LeaderboardSearchResult.fromJson(Map<String, dynamic> json) {
+    return LeaderboardSearchResult(
+      entries: J.list(json['entries'], LeaderboardEntry.fromJson),
+      after: J.asString(json['after']),
+    );
+  }
+
+  @override
+  List<Object?> get props => [entries, after];
 }

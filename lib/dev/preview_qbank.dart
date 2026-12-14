@@ -1,3 +1,4 @@
+import '../core/network/api_exception.dart';
 import '../core/utils/json_utils.dart';
 import 'preview_games.dart';
 
@@ -61,8 +62,36 @@ class PreviewQbank {
   /// questionId -> các phương án tôi đã chọn
   final Map<int, List<String>> _answers = {};
   final Map<int, List<Map<String, dynamic>>> _ratings = {};
+  final Map<int, List<Map<String, dynamic>>> _classStudents = {};
+  static List<Map<String, dynamic>> _seedRoster() {
+    const people = [
+      ('20225101', 'Nguyễn Văn An'),
+      ('20225102', 'Trần Thị Bích'),
+      ('20225103', 'Lê Hoàng Cường'),
+      ('20225104', 'Phạm Quỳnh Như'),
+      ('20225105', 'Đỗ Minh Đức'),
+      ('20225106', 'Nguyễn Thị Hạnh'),
+      ('20225107', 'Bùi Tuấn Kiệt'),
+      ('20225108', 'Vũ Thu Hà'),
+    ];
+    return [
+      for (var i = 0; i < people.length; i++)
+        {
+          'user_id': 2000 + i,
+          'student_code': people[i].$1,
+          'full_name': people[i].$2,
+          'email': '${people[i].$1}@sis.hust.edu.vn',
+          'enrolled_at': '2025-09-05T08:00:00Z',
+        },
+    ];
+  }
 
-  /// editLogId -> bản gợi ý của AI đang chờ áp dụng
+  static const Map<String, String> _studentDirectory = {
+    '20235184': 'Mai Tố Như',
+    '20235185': 'Nguyễn Văn Bình',
+    '20235186': 'Trần Thị Cẩm',
+    '20235187': 'Lê Hoàng Dũng',
+  };
   final Map<int, Map<String, dynamic>> _aiLogs = {};
   final Map<int, Map<String, dynamic>> _exams = {};
 
@@ -287,6 +316,14 @@ class PreviewQbank {
         'is_error': false,
         'comment': 'Hơi cơ bản.',
         'created_at': _ago(2),
+      },
+      {
+        'user_id': 7,
+        'reviewer_name': 'Phạm Minh Đức',
+        'rating': 0,
+        'is_error': true,
+        'comment': 'Lời giải ghi O(n) nhưng đáp án đúng đánh dấu O(log n).',
+        'created_at': _ago(1),
       },
     ];
 
@@ -566,6 +603,9 @@ class PreviewQbank {
       'my_interaction': {
         'answered': answered,
         'rated': (_ratings[id] ?? const []).any((r) => r['user_id'] == _meId),
+        'reported': (_ratings[id] ?? const []).any(
+          (r) => r['user_id'] == _meId && r['is_error'] == true,
+        ),
       },
       'hidden_fields': {
         'correct_answer': answered ? correct.join(',') : null,
@@ -671,7 +711,7 @@ class PreviewQbank {
   ) {
     final seg = path.split('/'); // ['', 'sessions', '12', 'questions']
 
-    if (path.startsWith('/games/') && path != '/games/check-in') {
+    if (path.startsWith('/games/')) {
       return _games.route(m, path, q, body);
     }
     if (path == '/subjects') return _subjects;
@@ -791,6 +831,37 @@ class PreviewQbank {
     }
 
     // ---- Tương tác với một câu hỏi ----
+    // ['', 'questions', '101', 'ratings', '7', 'review-error']
+    if (seg.length == 6 &&
+        seg[1] == 'questions' &&
+        seg[3] == 'ratings' &&
+        seg[5] == 'review-error' &&
+        m == 'POST') {
+      final id = int.tryParse(seg[2]);
+      final userId = int.tryParse(seg[4]);
+      final list = _ratings[id];
+      if (list == null) return null;
+      for (final r in list) {
+        if (r['user_id'] != userId) continue;
+        if (r['is_error'] != true) {
+          throw const ApiException(
+            type: ApiErrorType.validation,
+            statusCode: 400,
+            code: '1003',
+            message: 'Đánh giá này không phải là báo lỗi',
+          );
+        }
+        r['is_comfirmed'] = J.asBool(body['is_comfirmed']);
+        _games.resolveReport(
+          id!,
+          confirmed: J.asBool(body['is_comfirmed']),
+          notes: J.asString(body['notes']),
+        );
+        return 'OK';
+      }
+      return null;
+    }
+
     if (seg.length == 4 && seg[1] == 'questions') {
       final id = int.tryParse(seg[2]);
       final question = _questions[id];
@@ -828,6 +899,41 @@ class PreviewQbank {
               'new_avg_rating': sum / list.length,
               'new_rating_count': list.length,
             };
+          }
+        case 'report':
+          {
+            final approved =
+                question['status'] == 'APPROVED' &&
+                _sessions[question['session_id']]?['status'] == 'RESOLVED';
+            if (!approved) {
+              throw const ApiException(
+                type: ApiErrorType.forbidden,
+                statusCode: 403,
+                code: '2006',
+                message: 'Câu hỏi thuộc phiên chưa xét duyệt',
+              );
+            }
+            final text = J.asString(body['description'])?.trim() ?? '';
+            if (text.isEmpty || text.length > 500) {
+              throw const ApiException(
+                type: ApiErrorType.validation,
+                statusCode: 400,
+                code: '1004',
+                message: 'Mô tả lỗi từ 1 đến 500 ký tự',
+              );
+            }
+            final list = _ratings.putIfAbsent(id, () => []);
+            list.removeWhere((r) => r['user_id'] == _meId);
+            list.insert(0, {
+              'user_id': _meId,
+              'reviewer_name': 'Bạn',
+              'rating': 0,
+              'is_error': true,
+              'comment': text,
+              'created_at': _now(),
+            });
+            _games.recordReport(id, text);
+            return null;
           }
         case 'ratings':
           {
@@ -974,6 +1080,42 @@ class PreviewQbank {
 
     // ---- Đề thi (backend thật: chỉ giảng viên) ----
     if (path == '/lecturer/course-classes/my-classes') return _classes;
+    if (seg.length == 5 &&
+        seg[1] == 'lecturer' &&
+        seg[2] == 'course-classes' &&
+        seg[4] == 'students') {
+      final id = int.tryParse(seg[3]) ?? 0;
+      final list = _classStudents.putIfAbsent(id, _seedRoster);
+      if (m == 'POST') {
+        var enrolled = 0, already = 0;
+        final notFound = <String>[];
+        for (final code in J.asList(body['student_codes'])) {
+          final c = code.toString();
+          final name = _studentDirectory[c];
+          if (name == null) {
+            notFound.add(c);
+          } else if (list.any((x) => x['student_code'] == c)) {
+            already++;
+          } else {
+            enrolled++;
+            list.add({
+              'user_id': 1000 + list.length,
+              'student_code': c,
+              'full_name': name,
+              'email': '$c@sis.hust.edu.vn',
+              'enrolled_at': _now(),
+            });
+          }
+        }
+        return {
+          'total_enrolled': enrolled,
+          'already_enrolled_count': already,
+          'not_found_count': notFound.length,
+          'not_found_codes': notFound,
+        };
+      }
+      return list;
+    }
     if (path == '/lecturer/exams/generate' && m == 'POST') {
       final subjectId = J.intOr(body['subject_id'], 10);
       final count = J.intOr(body['question_count'], 10);

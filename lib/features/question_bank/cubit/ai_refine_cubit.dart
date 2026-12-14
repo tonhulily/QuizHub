@@ -6,6 +6,7 @@ import '../../../data/models/ai_models.dart';
 import '../../../data/models/auth_session.dart';
 import '../../../data/models/exam_models.dart';
 import '../../../data/models/question_models.dart';
+import '../../../data/models/review_models.dart';
 import '../../../data/models/session_models.dart';
 import '../../../data/repositories/ai_repository.dart';
 import '../../../data/repositories/submission_repository.dart';
@@ -56,6 +57,16 @@ class AiTarget extends Equatable {
     explanation: q.explanation,
   );
 
+  /// Câu trong phiên giảng viên đang duyệt.
+  factory AiTarget.fromReview(ReviewQuestion q, int index) => AiTarget(
+    questionId: q.questionId,
+    label: 'Câu ${index + 1}',
+    content: q.content,
+    imageUrls: q.imageUrls,
+    options: q.options,
+    explanation: q.explanation,
+  );
+
   factory AiTarget.fromExam(ExamQuestion q) => AiTarget(
     questionId: q.questionId,
     label: 'Câu ${q.order}',
@@ -90,6 +101,22 @@ class AiRefineArgs {
         questionIndex: index,
       );
 }
+
+/// Thông báo khi backend từ chối quyền dùng AI (403, mã 2006): AI chỉ dành
+/// cho giảng viên phụ trách lớp của câu hỏi.
+const aiForbiddenMessage =
+    'Chỉ giảng viên phụ trách lớp mới dùng được AI chỉnh sửa.';
+
+/// Đổi lỗi 403 / mã 2006 sang thông báo tiếng Việt dễ hiểu.
+ApiException mapAiForbidden(ApiException e) =>
+    e.type == ApiErrorType.forbidden || e.statusCode == 403 || e.code == '2006'
+    ? ApiException(
+        type: ApiErrorType.forbidden,
+        code: e.code,
+        statusCode: e.statusCode,
+        message: aiForbiddenMessage,
+      )
+    : e;
 
 enum AiRefineStatus { idle, refining, ready, saving }
 
@@ -161,7 +188,7 @@ class AiRefineCubit extends Cubit<AiRefineState> {
               'yêu cầu (chỉ nói về cách sửa câu hỏi).',
         );
       }
-      return e;
+      return mapAiForbidden(e);
     }
   }
 
@@ -175,7 +202,7 @@ class AiRefineCubit extends Cubit<AiRefineState> {
     if (!canAccept) {
       return const ApiException(
         type: ApiErrorType.forbidden,
-        message: 'Chỉ giảng viên mới áp dụng được bản AI cho câu hỏi này.',
+        message: aiForbiddenMessage,
       );
     }
     emit(AiRefineState(status: AiRefineStatus.saving, result: r));
@@ -201,7 +228,7 @@ class AiRefineCubit extends Cubit<AiRefineState> {
     } on ApiException catch (e) {
       if (isClosed) return e;
       emit(AiRefineState(status: AiRefineStatus.ready, result: r));
-      return e;
+      return mapAiForbidden(e);
     }
   }
 
@@ -218,7 +245,7 @@ class AiRefineCubit extends Cubit<AiRefineState> {
       );
       return null;
     } on ApiException catch (e) {
-      return e;
+      return mapAiForbidden(e);
     }
   }
 
