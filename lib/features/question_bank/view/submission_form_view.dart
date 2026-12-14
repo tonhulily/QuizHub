@@ -181,6 +181,20 @@ class _FormState extends State<_Form> {
   /// (không trống) được gửi kèm. Gửi thành công ở màn duyệt thì đóng form.
   Future<void> _importFromTxt() async {
     FocusScope.of(context).unfocus();
+    var issue = checkSourceUrl(_source.text);
+    for (var i = 0; issue == null && i < _questions.length; i++) {
+      if (!_questions[i].isBlank) {
+        issue = checkQuestionDraft(_questions[i].toDraft(), i);
+      }
+    }
+    if (issue != null) {
+      _showIssue(issue);
+      AppFeedback.errorMessage(
+        context,
+        '${issue.message} Hãy sửa trước khi import.',
+      );
+      return;
+    }
     final result = await pickAndParseQuestionFile(context);
     if (result == null || !mounted) return;
     final kept = _questions.where((q) => !q.isBlank).toList();
@@ -196,11 +210,7 @@ class _FormState extends State<_Form> {
       );
       return;
     }
-    await showImportSuccess(
-      context,
-      count: result.questions.length,
-      issues: result.issues,
-    );
+    await showImportSuccess(context, count: result.questions.length);
     if (!mounted) return;
     final cubit = context.read<SubmissionFormCubit>();
     final sent = await Navigator.of(context).push<bool>(

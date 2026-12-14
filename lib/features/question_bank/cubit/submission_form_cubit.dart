@@ -89,13 +89,7 @@ DraftIssue? checkSessionDraft(SessionDraft d) {
       DraftField.title,
     );
   }
-  final url = d.sourceUrl?.trim() ?? '';
-  if (url.isNotEmpty && !RegExp(r'^https?://\S+$').hasMatch(url)) {
-    return const DraftIssue(
-      'Link nguồn phải bắt đầu bằng http:// hoặc https://',
-      DraftField.source,
-    );
-  }
+  if (checkSourceUrl(d.sourceUrl) case final issue?) return issue;
   if (d.questions.length < SubmissionLimits.minQuestions) {
     return const DraftIssue(
       'Phiên phải có ít nhất ${SubmissionLimits.minQuestions} câu hỏi.',
@@ -112,6 +106,15 @@ DraftIssue? checkSessionDraft(SessionDraft d) {
     if (checkQuestionDraft(d.questions[i], i) case final issue?) return issue;
   }
   return null;
+}
+
+DraftIssue? checkSourceUrl(String? sourceUrl) {
+  final url = sourceUrl?.trim() ?? '';
+  if (url.isEmpty || RegExp(r'^https?://\S+$').hasMatch(url)) return null;
+  return const DraftIssue(
+    'Link nguồn phải bắt đầu bằng http:// hoặc https://',
+    DraftField.source,
+  );
 }
 
 /// Kiểm tra một câu hỏi (chỉ số [i] từ 0, dùng cho chữ "Câu i+1" và vị trí

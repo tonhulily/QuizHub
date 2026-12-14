@@ -361,11 +361,7 @@ class QuestionDraft extends Equatable {
 
   /// Độ tự tin của tác giả, 0.0 - 4.0 (xem [RatingLevel])
   final double? confidence;
-
-  /// Chủ đề (tuỳ chọn, đặt khi duyệt câu import). `QuestionProposeDto` trên
-  /// Swagger chưa có trường này: chỉ gửi khi có nhập, backend bỏ qua nếu
-  /// chưa hỗ trợ.
-  final String? topic;
+  final int? topicId;
 
   const QuestionDraft({
     this.questionId,
@@ -375,7 +371,7 @@ class QuestionDraft extends Equatable {
     this.explanation,
     this.source = QuestionSource.human,
     this.confidence,
-    this.topic,
+    this.topicId,
   });
 
   /// Mở lại câu đã nộp để sửa.
@@ -397,7 +393,7 @@ class QuestionDraft extends Equatable {
     'explanation': ?_clean(explanation),
     'llm_generated': source == QuestionSource.llm,
     if (confidence != null) 'confidence': confidence,
-    'topic': ?_clean(topic),
+    'topic_id': ?topicId,
   };
 
   /// `QuestionUpdateDto` của `PUT /sessions/my-submissions/{id}`.
@@ -420,7 +416,7 @@ class QuestionDraft extends Equatable {
     explanation,
     source,
     confidence,
-    topic,
+    topicId,
   ];
 }
 

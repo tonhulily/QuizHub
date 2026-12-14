@@ -26,7 +26,6 @@ void main() {
 
   test('đọc từng câu: nội dung, đáp án, đáp án đúng', () {
     final r = _parse(two);
-    expect(r.issues, isEmpty);
     expect(r.questions, hasLength(2));
     expect(r.questions[0].content, 'Câu 1?');
     expect(r.questions[0].options, ['Một', 'Hai']);
@@ -92,12 +91,27 @@ void main() {
     );
   });
 
-  group('câu sai bị bỏ qua, câu đúng vẫn được nhận', () {
-    void expectSkip(String bad, String issuePart) {
-      final r = _parse('$bad\n\nĐúng?\nA. a\nB. b\nANSWER: A\n');
-      expect(r.questions.single.content, 'Đúng?');
-      expect(r.issues.single.message, contains(issuePart));
+  group('một câu sai thì từ chối cả file', () {
+    List<ParseIssue> issuesOf(String text) {
+      try {
+        _parse(text);
+      } on QuestionImportException catch (e) {
+        return e.issues;
+      }
+      fail('phải từ chối file');
     }
+
+    void expectSkip(String bad, String issuePart) {
+      final issues = issuesOf('$bad\n\nĐúng?\nA. a\nB. b\nANSWER: A\n');
+      expect(issues.single.message, contains(issuePart));
+    }
+
+    test('đáp án viết sai kiểu', () {
+      for (final option in ['A) a', '(A) a', 'a. a', 'A.a', 'A: a']) {
+        expectSkip('Sai?\n$option\nB. b\nANSWER: A', 'dạng "A. nội dung"');
+      }
+      expectSkip('Sai?\nA. a\nB) b\nANSWER: A', 'dạng "B. nội dung"');
+    });
 
     test('ANSWER không có trong đáp án', () {
       expectSkip('Sai?\nA. a\nB. b\nANSWER: C', 'không có trong các đáp án');
@@ -122,16 +136,31 @@ void main() {
     });
   });
 
+  test('câu mở đầu trông như đáp án vẫn là nội dung', () {
+    final r = _parse(
+      'C. Mác sinh năm nào?\nA. 1818\nB. 1820\nANSWER: A\n'
+      '\nA. Einstein sinh ở đâu?\nA. Đức\nB. Mỹ\nANSWER: A',
+    );
+    expect(
+      [for (final q in r.questions) q.content],
+      ['C. Mác sinh năm nào?', 'A. Einstein sinh ở đâu?'],
+    );
+  });
+
   test('câu cuối thiếu ANSWER', () {
-    final r = _parse('Đúng?\nA. a\nB. b\nANSWER: A\nCuối?\nA. a\nB. b');
-    expect(r.questions, hasLength(1));
-    expect(r.issues.single.line, 5);
+    expect(
+      () => _parse('Đúng?\nA. a\nB. b\nANSWER: A\nCuối?\nA. a\nB. b'),
+      throwsA(
+        isA<QuestionImportException>()
+            .having((e) => e.message, 'message', contains('1 câu sai'))
+            .having((e) => e.issues.single.line, 'line', 5),
+      ),
+    );
   });
 
   test('file mẫu trong assets đọc được hết', () {
     final bytes = File('assets/import/cau_hoi_mau.txt').readAsBytesSync();
     final r = QuestionTxtParser.parseFile('cau_hoi_mau.txt', bytes);
-    expect(r.issues, isEmpty);
     expect(r.questions, hasLength(3));
   });
 }

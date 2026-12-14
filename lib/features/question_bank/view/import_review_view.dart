@@ -7,6 +7,9 @@ import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/fb_widgets.dart';
 import '../../../data/models/session_models.dart';
+import '../../../data/models/subject_model.dart';
+import '../../../data/repositories/subject_repository.dart';
+import '../../../di/locator.dart';
 import '../cubit/submission_form_cubit.dart';
 import '../import/question_txt_parser.dart';
 import '../widgets/qbank_widgets.dart';
@@ -79,6 +82,90 @@ class _ImportReviewViewState extends State<ImportReviewView> {
   late final _title = TextEditingController(text: widget.title);
   late int? _classId = widget.courseClassId;
   int _current = 0;
+  int? _subjectId;
+  List<SubjectTopic> _topics = const [];
+  bool _topicsLoading = false;
+  bool _topicsFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadTopics());
+  }
+
+  Future<void> _loadTopics() async {
+    if (!mounted) return;
+    final subjectId = context
+        .read<SubmissionFormCubit>()
+        .state
+        .classes
+        .where((c) => c.courseClassId == _classId)
+        .firstOrNull
+        ?.subjectId;
+    if (subjectId == _subjectId && !_topicsFailed) return;
+    final hadTopic = _items.any((i) => i.editor.topicId != null);
+    setState(() {
+      _subjectId = subjectId;
+      _topics = const [];
+      _topicsFailed = false;
+      _topicsLoading = subjectId != null;
+      for (final i in _items) {
+        i.editor.topicId = null;
+      }
+    });
+    if (hadTopic) {
+      AppFeedback.info(context, 'Đã bỏ chủ đề đã chọn vì đổi môn.');
+    }
+    if (subjectId == null) return;
+    try {
+      final topics = await getIt<SubjectRepository>().topics(subjectId);
+      if (!mounted || subjectId != _subjectId) return;
+      setState(() {
+        _topics = topics;
+        _topicsLoading = false;
+      });
+    } catch (_) {
+      if (!mounted || subjectId != _subjectId) return;
+      setState(() {
+        _topicsFailed = true;
+        _topicsLoading = false;
+      });
+    }
+  }
+
+  Widget? _topicField(_Item item) {
+    if (_topicsFailed) {
+      return Row(
+        children: [
+          const Expanded(child: Text('Không tải được danh sách chủ đề.')),
+          TextButton(onPressed: _loadTopics, child: const Text('Thử lại')),
+        ],
+      );
+    }
+    final ready = _subjectId != null && !_topicsLoading;
+    if (ready && _topics.isEmpty) return null;
+    return DropdownButtonFormField<int?>(
+      key: ValueKey((item.editor, item.editor.topicId, _topics.length)),
+      initialValue: ready ? item.editor.topicId : null,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Chủ đề (tuỳ chọn)'),
+      disabledHint: Text(
+        _subjectId == null ? 'Chọn lớp học phần trước' : 'Đang tải chủ đề...',
+      ),
+      items: [
+        if (ready)
+          const DropdownMenuItem(value: null, child: Text('Không chọn')),
+        for (final t in _topics)
+          DropdownMenuItem(
+            value: t.id,
+            child: Text(t.name, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: ready
+          ? (id) => setState(() => item.editor.topicId = id)
+          : null,
+    );
+  }
 
   @override
   void dispose() {
@@ -184,6 +271,9 @@ class _ImportReviewViewState extends State<ImportReviewView> {
     if (snap != null) {
       item.editor.dispose();
       item.editor = QuestionEditor.fromDraft(snap);
+      if (!_topics.any((t) => t.id == item.editor.topicId)) {
+        item.editor.topicId = null;
+      }
     }
     item
       ..snapshot = null
@@ -254,55 +344,61 @@ class _ImportReviewViewState extends State<ImportReviewView> {
       (c) => c.state.saving,
     );
     final blockers = _blockers;
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !saving) _confirmLeave();
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundSecondary,
-        appBar: AppBar(title: const Text('Duyệt câu import')),
-        body: GestureDetector(
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              QbankBlock(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CourseClassPicker(
-                      value: _classId,
-                      onChanged: (id) => setState(() => _classId = id),
-                    ),
-                    const SizedBox(height: 12),
-                    AppTextField(
-                      controller: _title,
-                      label: 'Tiêu đề phiên *',
-                      hint: 'VD: Ôn tập chương 3 - Cây nhị phân',
-                      maxLength: SubmissionLimits.maxTitleLength,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    if (widget.extraQuestions.isNotEmpty)
-                      Text(
-                        'Gửi kèm ${widget.extraQuestions.length} câu bạn đã '
-                        'soạn ở màn trước.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+    return BlocListener<SubmissionFormCubit, SubmissionFormState>(
+      listenWhen: (a, b) => a.classes != b.classes,
+      listener: (_, _) => _loadTopics(),
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !saving) _confirmLeave();
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.backgroundSecondary,
+          appBar: AppBar(title: const Text('Duyệt câu import')),
+          body: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                QbankBlock(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CourseClassPicker(
+                        value: _classId,
+                        onChanged: (id) {
+                          setState(() => _classId = id);
+                          _loadTopics();
+                        },
                       ),
-                  ],
+                      const SizedBox(height: 12),
+                      AppTextField(
+                        controller: _title,
+                        label: 'Tiêu đề phiên *',
+                        hint: 'VD: Ôn tập chương 3 - Cây nhị phân',
+                        maxLength: SubmissionLimits.maxTitleLength,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      if (widget.extraQuestions.isNotEmpty)
+                        Text(
+                          'Gửi kèm ${widget.extraQuestions.length} câu bạn đã '
+                          'soạn ở màn trước.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textSecondary),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SectionGap(),
-              _progress(context),
-              const SectionGap(),
-              _question(context),
-            ],
+                const SectionGap(),
+                _progress(context),
+                const SectionGap(),
+                _question(context),
+              ],
+            ),
           ),
+          bottomNavigationBar: _submitBar(context, blockers, saving),
         ),
-        bottomNavigationBar: _submitBar(context, blockers, saving),
       ),
     );
   }
@@ -318,7 +414,7 @@ class _ImportReviewViewState extends State<ImportReviewView> {
             children: [
               Expanded(
                 child: Text(
-                  'Đã duyệt $done/${_items.length}',
+                  'Đã xử lý $done/${_items.length}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -471,7 +567,7 @@ class _ImportReviewViewState extends State<ImportReviewView> {
               canRemove: false,
               onRemove: () {},
               editContent: item.editing,
-              showTopic: true,
+              topicField: _topicField(item),
               onChanged: () {
                 if (mounted) setState(() {});
               },
@@ -503,13 +599,22 @@ class _ImportReviewViewState extends State<ImportReviewView> {
     );
     const gap = SizedBox(width: 8);
     return switch (item.status) {
-      ImportReviewStatus.pending when item.editing => Row(
+      ImportReviewStatus.pending when item.editing => Column(
         children: [
-          btn('Huỷ sửa', Icons.undo, _cancelEdit, AppButtonVariant.neutral),
-          gap,
-          btn('Bỏ', Icons.delete_outline, _skip, AppButtonVariant.danger),
-          gap,
-          btn('Lưu & duyệt', Icons.check, _approve, AppButtonVariant.primary),
+          Row(
+            children: [
+              btn('Huỷ sửa', Icons.undo, _cancelEdit, AppButtonVariant.neutral),
+              gap,
+              btn('Bỏ', Icons.delete_outline, _skip, AppButtonVariant.danger),
+            ],
+          ),
+          const SizedBox(height: 8),
+          AppButton(
+            label: 'Lưu & duyệt',
+            icon: Icons.check,
+            small: true,
+            onPressed: _approve,
+          ),
         ],
       ),
       ImportReviewStatus.pending => Row(

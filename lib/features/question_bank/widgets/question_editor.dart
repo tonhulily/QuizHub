@@ -29,8 +29,8 @@ class QuestionEditor {
   final TextEditingController content;
   final TextEditingController explanation;
 
-  /// Chủ đề (tuỳ chọn, chỉ hiện ở màn duyệt câu import).
-  final TextEditingController topic;
+  /// Chủ đề đã chọn (chỉ ở màn duyệt câu import).
+  int? topicId;
   final List<TextEditingController> options;
 
   /// URL ảnh của từng phương án (null = phương án chỉ có chữ).
@@ -53,7 +53,7 @@ class QuestionEditor {
     List<String> mediaUrls = const [],
     String content = '',
     String explanation = '',
-    String topic = '',
+    this.topicId,
     List<String> options = const ['', '', '', ''],
     List<String?>? optionMedia,
     this.correct,
@@ -62,7 +62,6 @@ class QuestionEditor {
   }) : mediaUrls = [...mediaUrls],
        content = TextEditingController(text: content),
        explanation = TextEditingController(text: explanation),
-       topic = TextEditingController(text: topic),
        options = [for (final o in options) TextEditingController(text: o)],
        optionMedia =
            optionMedia ?? List.filled(options.length, null, growable: true);
@@ -97,7 +96,7 @@ class QuestionEditor {
       mediaUrls: d.mediaUrls,
       content: d.content,
       explanation: d.explanation ?? '',
-      topic: d.topic ?? '',
+      topicId: d.topicId,
       options: [for (final o in d.options) o.text],
       optionMedia: [for (final o in d.options) o.mediaUrl],
       correct: correct < 0 ? null : correct,
@@ -144,7 +143,7 @@ class QuestionEditor {
     content: content.text,
     mediaUrls: mediaUrls,
     explanation: explanation.text,
-    topic: topic.text,
+    topicId: topicId,
     source: source,
     confidence: confidence,
     options: [
@@ -161,7 +160,6 @@ class QuestionEditor {
   void dispose() {
     content.dispose();
     explanation.dispose();
-    topic.dispose();
     for (final c in options) {
       c.dispose();
     }
@@ -243,8 +241,8 @@ class QuestionEditorCard extends StatelessWidget {
   /// sửa); vẫn đặt được ảnh, lời giải, nguồn, độ tự tin, chủ đề.
   final bool editContent;
 
-  /// Hiện ô "Chủ đề" (chỉ màn duyệt câu import).
-  final bool showTopic;
+  /// Ô chọn chủ đề (chỉ màn duyệt câu import), null thì ẩn.
+  final Widget? topicField;
 
   const QuestionEditorCard({
     super.key,
@@ -256,7 +254,7 @@ class QuestionEditorCard extends StatelessWidget {
     required this.onChanged,
     required this.onEdited,
     this.editContent = true,
-    this.showTopic = false,
+    this.topicField,
   });
 
   String? _errorOf(DraftField f, {int? option}) {
@@ -371,13 +369,9 @@ class QuestionEditorCard extends StatelessWidget {
             label: 'Lời giải (tuỳ chọn)',
             maxLines: 3,
           ),
-          if (showTopic) ...[
+          if (topicField case final field?) ...[
             const SizedBox(height: 12),
-            AppTextField(
-              controller: e.topic,
-              label: 'Chủ đề (tuỳ chọn)',
-              hint: 'VD: Cây nhị phân',
-            ),
+            field,
           ],
           const SizedBox(height: 16),
           Text(

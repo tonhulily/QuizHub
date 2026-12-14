@@ -31,8 +31,8 @@ Future<PickedTextFile?> _pickWithFilePicker() async {
   return (name: file.name, bytes: bytes);
 }
 
-/// Chọn file .txt rồi đọc câu hỏi. Lỗi (sai đuôi, rỗng, sai mã hoá, không có
-/// câu hợp lệ...) được báo bằng hộp thoại tiếng Việt và trả về null.
+/// Chọn file .txt rồi đọc câu hỏi. Lỗi (sai đuôi, rỗng, sai mã hoá, có câu
+/// sai định dạng...) được báo bằng hộp thoại tiếng Việt và trả về null.
 Future<QuestionImportResult?> pickAndParseQuestionFile(
   BuildContext context,
 ) async {
@@ -87,28 +87,21 @@ Future<void> showImportError(
   ),
 );
 
-/// Hộp báo kết quả "Tải file thành công: X câu" (kèm các câu bị bỏ qua).
-Future<void> showImportSuccess(
-  BuildContext context, {
-  required int count,
-  List<ParseIssue> issues = const [],
-}) => showDialog<void>(
-  context: context,
-  builder: (ctx) => AlertDialog(
-    icon: const Icon(Icons.check_circle_outline, color: AppColors.success),
-    title: Text('Tải file thành công: $count câu'),
-    content: _DialogBody(
-      message: issues.isEmpty
-          ? 'Hãy kiểm tra lại các câu vừa thêm trước khi gửi.'
-          : 'Bỏ qua ${issues.length} câu sai định dạng. Hãy kiểm tra lại các '
-                'câu vừa thêm trước khi gửi.',
-      issues: issues,
-    ),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
-    ],
-  ),
-);
+Future<void> showImportSuccess(BuildContext context, {required int count}) =>
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.check_circle_outline, color: AppColors.success),
+        title: Text('Tải file thành công: $count câu'),
+        content: const Text('Hãy kiểm tra lại các câu vừa thêm trước khi gửi.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
 
 class _DialogBody extends StatelessWidget {
   final String message;

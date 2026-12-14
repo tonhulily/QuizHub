@@ -22,7 +22,7 @@ class ParsedQuestion {
   });
 }
 
-/// Một câu bị bỏ qua vì sai định dạng.
+/// Một câu sai định dạng.
 class ParseIssue {
   /// Dòng phát hiện lỗi (từ 1).
   final int line;
@@ -35,7 +35,7 @@ class ParseIssue {
 }
 
 /// Lỗi khiến cả file không dùng được (không phải .txt, rỗng, sai mã hoá,
-/// không có câu hợp lệ nào...). [message] là câu báo tiếng Việt cho người dùng.
+/// có câu sai định dạng...). [message] là câu báo tiếng Việt cho người dùng.
 class QuestionImportException implements Exception {
   final String message;
 
@@ -48,12 +48,11 @@ class QuestionImportException implements Exception {
   String toString() => message;
 }
 
-/// Kết quả đọc file: các câu hợp lệ và các câu bị bỏ qua.
+/// Kết quả đọc file.
 class QuestionImportResult {
   final List<ParsedQuestion> questions;
-  final List<ParseIssue> issues;
 
-  const QuestionImportResult(this.questions, this.issues);
+  const QuestionImportResult(this.questions);
 }
 
 /// Đọc file câu hỏi dạng .txt (xem `assets/import/cau_hoi_mau.txt`):
@@ -71,8 +70,8 @@ class QuestionImportResult {
 /// - Câu kết thúc ở dòng `ANSWER`; dòng trống giữa các câu được bỏ qua.
 /// - UTF-8 (kể cả có BOM), xuống dòng Windows hoặc Unix.
 ///
-/// Câu sai định dạng bị bỏ qua và ghi vào [QuestionImportResult.issues]; không
-/// còn câu hợp lệ nào thì ném [QuestionImportException].
+/// Có bất kỳ câu nào sai định dạng thì từ chối cả file: ném
+/// [QuestionImportException] kèm danh sách lỗi.
 class QuestionTxtParser {
   QuestionTxtParser._();
 
@@ -83,6 +82,9 @@ class QuestionTxtParser {
   static const int maxFileBytes = 1024 * 1024;
 
   static final _option = RegExp(r'^([A-Z])\.(?:\s+(.*))?$');
+  static final _badOption = RegExp(
+    r'^\(?([A-Za-z])(?:\)|\s*[:/]|\s+[.)]|(?<=^[a-z])\.|(?<=^[A-Z])\.(?=\S))',
+  );
   static final _answer = RegExp(r'^ANSWER\s*:\s*(.*)$', caseSensitive: false);
 
   /// Kiểm tra tên file rồi đọc [bytes].
@@ -150,7 +152,9 @@ class QuestionTxtParser {
       if (line.isEmpty) continue;
 
       final answer = _answer.firstMatch(line);
-      final option = answer == null ? _option.firstMatch(line) : null;
+      final option = answer == null && content != null
+          ? _option.firstMatch(line)
+          : null;
 
       if (skipping) {
         if (answer != null) skipping = false;
@@ -196,7 +200,7 @@ class QuestionTxtParser {
         continue;
       }
 
-      if (option != null && content != null) {
+      if (option != null) {
         final letter = option.group(1)!;
         final expected = _letter(options.length);
         if (options.length >= maxOptions) {
@@ -223,15 +227,21 @@ class QuestionTxtParser {
         continue;
       }
 
-      if (option != null) {
-        // Đáp án đứng một mình (chưa có dòng nội dung câu hỏi)
-        fail(lineNo, 'đáp án "${line[0]}." không thuộc câu hỏi nào.');
+      final c = content;
+      // Đáp án viết sai kiểu ("A)", "a.", "A.một"...)
+      final expected = _letter(options.length);
+      if (c != null &&
+          _badOption.firstMatch(line)?.group(1)?.toUpperCase() == expected) {
+        fail(
+          lineNo,
+          'đáp án phải viết dạng "$expected. nội dung": chữ in hoa, dấu chấm, '
+          'rồi dấu cách.',
+        );
         skipping = true;
         continue;
       }
 
       // Dòng thường: nội dung câu hỏi mới
-      final c = content;
       if (c != null) {
         if (options.isEmpty) {
           // Nội dung câu hỏi viết trên nhiều dòng
@@ -253,13 +263,17 @@ class QuestionTxtParser {
       fail(contentLine, 'câu "${_short(c)}" thiếu dòng ANSWER.');
     }
 
-    if (questions.isEmpty) {
+    if (issues.isNotEmpty || questions.isEmpty) {
       throw QuestionImportException(
-        'Không có câu hỏi hợp lệ nào trong file. Hãy kiểm tra lại định dạng.',
+        questions.isEmpty
+            ? 'Không có câu hỏi hợp lệ nào trong file. Hãy kiểm tra lại định '
+                  'dạng.'
+            : 'File có ${issues.length} câu sai định dạng. Hãy sửa hết rồi tải '
+                  'lại.',
         issues: issues,
       );
     }
-    return QuestionImportResult(questions, issues);
+    return QuestionImportResult(questions);
   }
 
   static String _letter(int i) => String.fromCharCode(65 + i);

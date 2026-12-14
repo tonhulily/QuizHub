@@ -221,6 +221,11 @@ class _FakeComments implements CommentRepository {
 
 class _FakeSubjects implements SubjectRepository {
   @override
+  Future<List<SubjectTopic>> topics(int subjectId) async => const [
+    SubjectTopic(id: 7, name: 'Cây nhị phân'),
+  ];
+
+  @override
   Future<List<EnrolledCourseClass>> enrolledClasses() async => const [
     EnrolledCourseClass(
       courseClassId: 100,
@@ -708,7 +713,7 @@ void main() {
         await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
         expect(find.text('Duyệt câu import'), findsOneWidget);
-        expect(find.text('Đã duyệt 0/2'), findsOneWidget);
+        expect(find.text('Đã xử lý 0/2'), findsOneWidget);
         expect(find.text('Câu một?'), findsOneWidget);
         expect(submissions.proposed, isEmpty);
       });
@@ -720,6 +725,37 @@ void main() {
         await tapImport(tester);
         expect(find.text('Tải file thất bại'), findsOneWidget);
         expect(find.textContaining('Hãy chọn file .txt'), findsOneWidget);
+      });
+
+      testWidgets('một câu sai thì không mở màn duyệt', (tester) async {
+        fakeFile(
+          'de.txt',
+          'Đúng?\nA. a\nB. b\nANSWER: A\n\nSai?\nA. a\nB. b\n',
+        );
+        await tapImport(tester);
+        expect(find.text('Tải file thất bại'), findsOneWidget);
+        expect(find.textContaining('1 câu sai định dạng'), findsOneWidget);
+        expect(find.textContaining('thiếu dòng ANSWER'), findsOneWidget);
+        expect(find.text('Duyệt câu import'), findsNothing);
+      });
+
+      testWidgets('câu soạn dở thì báo ngay, không mở hộp chọn file', (
+        tester,
+      ) async {
+        var opened = false;
+        pickTextFile = () async {
+          opened = true;
+          return null;
+        };
+        await tester.pumpWidget(app(const SubmissionFormView()));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).at(3), 'Câu dở dang?');
+        await tester.tap(find.byTooltip('Import từ file .txt'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.textContaining('sửa trước khi import'), findsOneWidget);
+        expect(opened, isFalse);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
       });
 
       testWidgets('lỗi: quá 50 câu thì báo rõ', (tester) async {
@@ -782,12 +818,12 @@ void main() {
         tester,
       ) async {
         await open(tester);
-        expect(find.text('Đã duyệt 0/5'), findsOneWidget);
+        expect(find.text('Đã xử lý 0/5'), findsOneWidget);
         expect(find.text('Còn 5 câu chưa duyệt.'), findsOneWidget);
         expect(sendEnabled(tester), isFalse);
 
         await tapText(tester, 'Duyệt');
-        expect(find.text('Đã duyệt 1/5'), findsOneWidget);
+        expect(find.text('Đã xử lý 1/5'), findsOneWidget);
         expect(find.text('Còn 4 câu chưa duyệt.'), findsOneWidget);
         expect(sendEnabled(tester), isFalse);
         expect(submissions.proposed, isEmpty);
@@ -815,10 +851,11 @@ void main() {
         );
         await tapText(tester, 'Lưu & duyệt');
         await tapText(tester, 'Bỏ'); // câu 3
+        expect(find.text('Đã xử lý 3/5'), findsOneWidget);
         await tapText(tester, 'Duyệt'); // câu 4
         await tapText(tester, 'Duyệt'); // câu 5
 
-        expect(find.text('Đã duyệt 5/5'), findsOneWidget);
+        expect(find.text('Đã xử lý 5/5'), findsOneWidget);
         expect(sendEnabled(tester), isTrue);
         await tapText(tester, 'Gửi đề xuất');
 
@@ -829,6 +866,23 @@ void main() {
           [for (final q in sent.questions) q.content],
           ['Câu số 1?', 'Câu số 2 đã sửa?', 'Câu số 4?', 'Câu số 5?'],
         );
+      });
+
+      testWidgets('chọn chủ đề của môn thì gửi topic_id', (tester) async {
+        await open(tester);
+        await tester.ensureVisible(find.text('Không chọn'));
+        await tester.pumpAndSettle();
+        await tapText(tester, 'Không chọn');
+        await tester.tap(find.text('Cây nhị phân').last);
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 5; i++) {
+          await tapText(tester, 'Duyệt');
+        }
+        await tapText(tester, 'Gửi đề xuất');
+
+        final sent = submissions.proposed.single.questions;
+        expect(sent.first.toProposeJson()['topic_id'], 7);
+        expect(sent.last.toProposeJson().containsKey('topic_id'), isFalse);
       });
 
       testWidgets('nhảy tới câu chưa duyệt', (tester) async {
