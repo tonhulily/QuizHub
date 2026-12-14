@@ -201,4 +201,63 @@ void main() {
     expect(p.game5, isNull);
     expect(p.game6, isNull);
   });
+
+  group('khoá camelCase như backend trả', () {
+    GamePrediction make(
+      String type,
+      Map<String, dynamic> prediction, [
+      Map<String, dynamic> actual = const {},
+    ]) => GamePrediction.fromJson({
+      'prediction_id': 1,
+      'game_type': type,
+      'prediction_data': prediction,
+      'actual_data': actual,
+      'status': 'RESOLVED',
+    });
+
+    test('Minigame 2', () {
+      final p = make('GAME_2_APPROVED_QUESTIONS', {
+        'predictedLlmCount': 2,
+        'predictedHumanCount': 3,
+      });
+      expect(p.predictionText, '2 câu AI · 3 câu tự soạn');
+    });
+
+    test('Minigame 3 gộp đúng theo questionId', () {
+      final r = make(
+        'GAME_3_AUTHOR_CONFIDENCE',
+        {
+          'questions': [
+            {'questionId': 9, 'declaredConfidence': 3},
+          ],
+        },
+        {
+          'questionResults': [
+            {'questionId': 9, 'averageRating': 2.5, 'ratingCount': 4},
+          ],
+          'matchedCount': 1,
+        },
+      ).game3!;
+      expect(r.matchedCount, 1);
+      expect(r.questions.single.confidence, 3);
+      expect(r.questions.single.averageRating, 2.5);
+      expect(r.questions.single.ratingCount, 4);
+    });
+
+    test('Minigame 5 và 6', () {
+      expect(
+        make('GAME_5_REPORT_ERROR', {'questionId': 7}).game5!.questionId,
+        7,
+      );
+      final six = make(
+        'GAME_6_LLM_IDENTIFICATION',
+        {
+          'selectedLlmQuestionIds': [1, 2],
+        },
+        {'correctCount': 1, 'totalCount': 2},
+      );
+      expect(six.predictionText, 'Chọn 2 câu do AI tạo');
+      expect(six.game6!.correctCount, 1);
+    });
+  });
 }

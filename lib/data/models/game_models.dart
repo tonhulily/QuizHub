@@ -111,13 +111,17 @@ class GamePrediction extends Equatable {
   /// Mô tả kết quả thực tế (null khi chưa tổng kết / server không gửi).
   String? get actualText => resolved ? _describe(actualData) : null;
 
+  static dynamic _value(Map<String, dynamic> d, String key) =>
+      d[key] ??
+      d[key.replaceAllMapped(RegExp(r'_([a-z])'), (m) => m[1]!.toUpperCase())];
+
   /// Đọc số liệu theo từng loại game. Server không chốt tên khoá trong
   /// Swagger (`object`) nên thử cả tên trong request lẫn tên rút gọn.
   String? _describe(Map<String, dynamic> d) {
     if (d.isEmpty) return null;
     int? pick(List<String> keys) {
       for (final k in keys) {
-        if (J.asInt(d[k]) case final v?) return v;
+        if (J.asInt(_value(d, k)) case final v?) return v;
       }
       return null;
     }
@@ -189,7 +193,7 @@ class GamePrediction extends Equatable {
 /// trường thử vài tên khoá; thiếu hết thì null và màn hình ẩn dòng đó.
 dynamic _pick(Map<String, dynamic> d, List<String> keys) {
   for (final k in keys) {
-    final v = d[k];
+    final v = GamePrediction._value(d, k);
     if (v != null && v != '') return v;
   }
   return null;
@@ -270,7 +274,7 @@ class Game3QuestionResult extends Equatable {
         ? _matchedFrom(verdictRaw)
         : J.asBool(matchedRaw);
     return Game3QuestionResult(
-      questionId: J.asInt(j['question_id']),
+      questionId: J.asInt(_pick(j, const ['question_id'])),
       questionCode: J.asString(_pick(j, const ['question_code', 'code'])),
       order: J.asInt(
         _pick(j, const ['order', 'question_order', 'order_index', 'position']),
