@@ -82,3 +82,24 @@ class EnrolledCourseClass extends Equatable {
     canPropose,
   ];
 }
+
+class SubjectTopic extends Equatable {
+  final int id;
+  final String name;
+  final bool active;
+
+  const SubjectTopic({
+    required this.id,
+    required this.name,
+    this.active = true,
+  });
+
+  factory SubjectTopic.fromJson(Map<String, dynamic> json) => SubjectTopic(
+    id: J.intOr(json['id'] ?? json['topic_id']),
+    name: J.stringOr(json['name']),
+    active: json['active'] != false,
+  );
+
+  @override
+  List<Object?> get props => [id, name, active];
+}

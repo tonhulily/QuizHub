@@ -11,6 +11,7 @@ import '../../../data/models/game_models.dart';
 import '../../../data/repositories/game_repository.dart';
 import '../../../di/locator.dart';
 import '../widgets/game_widgets.dart';
+import 'game3_result_view.dart';
 
 /// Lịch sử các lượt dự đoán minigame của tôi (`GET /games/my-predictions`).
 class MyPredictionsView extends StatelessWidget {
@@ -32,7 +33,16 @@ class MyPredictionsView extends StatelessWidget {
           title: 'Bạn chưa tham gia minigame nào',
           message: 'Các lượt dự đoán và kết quả sẽ hiện ở đây.',
         ),
-        itemBuilder: (context, p) => PredictionTile(prediction: p),
+        itemBuilder: (context, p) => PredictionTile(
+          prediction: p,
+          onTap: p.gameType == GameType.authorConfidence
+              ? () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Game3ResultView(prediction: p),
+                  ),
+                )
+              : null,
+        ),
       ),
     ),
   );

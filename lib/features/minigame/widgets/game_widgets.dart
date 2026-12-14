@@ -298,69 +298,131 @@ class _RewardChip extends StatelessWidget {
   );
 }
 
-/// Nhãn kết quả của một lượt dự đoán.
+/// Nhãn kết quả của một lượt dự đoán (mỗi loại game một kiểu nhãn).
 class PredictionResultChip extends StatelessWidget {
   final GamePrediction prediction;
   const PredictionResultChip({super.key, required this.prediction});
 
+  static const _waiting = QbankChip(
+    label: 'Chờ kết quả',
+    icon: AppIcons.joined,
+    color: AppColors.infoDark,
+    background: AppColors.infoLight,
+  );
+
+  static QbankChip _good(String label) => QbankChip(
+    label: label,
+    icon: AppIcons.success,
+    color: AppColors.successDark,
+    background: AppColors.successLight,
+  );
+
+  static QbankChip _bad(String label) => QbankChip(
+    label: label,
+    icon: AppIcons.error,
+    color: AppColors.errorDark,
+    background: AppColors.errorLight,
+  );
+
+  static QbankChip _neutral(String label) => QbankChip(
+    label: label,
+    icon: AppIcons.joined,
+    color: AppColors.warningDark,
+    background: AppColors.warningLight,
+  );
+
   @override
   Widget build(BuildContext context) {
     final p = prediction;
-    if (p.isReport) {
-      if (!p.resolved) {
-        return const QbankChip(
+    if (p.game5 case final g?) {
+      return switch (g.verdict) {
+        Game5Verdict.pending => const QbankChip(
           label: 'Chờ thẩm định',
           icon: AppIcons.joined,
           color: AppColors.infoDark,
           background: AppColors.infoLight,
-        );
-      }
-      return p.isCorrect
-          ? const QbankChip(
-              label: 'Được xác nhận lỗi',
-              icon: AppIcons.success,
-              color: AppColors.successDark,
-              background: AppColors.successLight,
-            )
-          : const QbankChip(
-              label: 'Bị từ chối',
-              icon: AppIcons.error,
-              color: AppColors.errorDark,
-              background: AppColors.errorLight,
-            );
+        ),
+        Game5Verdict.accepted => _good('Được xác nhận lỗi'),
+        Game5Verdict.rejected => _bad('Bị từ chối'),
+      };
     }
-    if (!p.resolved) {
-      return const QbankChip(
-        label: 'Chờ kết quả',
-        icon: AppIcons.joined,
-        color: AppColors.infoDark,
-        background: AppColors.infoLight,
-      );
+    if (!p.resolved) return _waiting;
+    if (p.game3 case final g?) {
+      return switch (g.outcome) {
+        Game3Outcome.won => _good(Game3Outcome.won.label),
+        Game3Outcome.lost => _bad(Game3Outcome.lost.label),
+        Game3Outcome.insufficientRatings => _neutral(
+          Game3Outcome.insufficientRatings.label,
+        ),
+        // Server không gửi outcome: dựa vào is_correct
+        null => p.isCorrect ? _good('Thắng') : _bad('Thua'),
+      };
     }
-    return p.isCorrect
-        ? const QbankChip(
-            label: 'Đoán trúng',
-            icon: AppIcons.success,
-            color: AppColors.successDark,
-            background: AppColors.successLight,
-          )
-        : const QbankChip(
-            label: 'Chưa trúng',
-            icon: AppIcons.error,
-            color: AppColors.errorDark,
-            background: AppColors.errorLight,
-          );
+    if (p.gameType == GameType.llmIdentification) {
+      return p.isCorrect ? _good('Đúng') : _bad('Sai');
+    }
+    return p.isCorrect ? _good('Đoán trúng') : _bad('Chưa trúng');
   }
 }
 
-/// Một dòng trong lịch sử dự đoán.
+/// Một dòng trong lịch sử dự đoán. Lượt Minigame 3 chạm được để xem từng câu
+/// ([onTap]).
 class PredictionTile extends StatelessWidget {
   final GamePrediction prediction;
 
   /// Tên đối tượng đã cược (lớp / môn / phiên) nếu biết.
   final String? targetLabel;
+  final VoidCallback? onTap;
 
-  const PredictionTile({super.key, required this.prediction, this.targetLabel});
+  const PredictionTile({
+    super.key,
+    required this.prediction,
+    this.targetLabel,
+    this.onTap,
+  });
+
+  /// Các dòng nội dung theo loại game; thiếu dữ liệu thì bỏ dòng đó.
+  List<String> _lines() {
+    final p = prediction;
+    if (p.game3 case final g?) {
+      return [
+        if (g.matchedCount != null || g.unmatchedCount != null)
+          [
+            if (g.matchedCount != null) 'Khớp ${g.matchedCount} câu',
+            if (g.unmatchedCount != null) 'Không khớp ${g.unmatchedCount} câu',
+          ].join(' · ')
+        else if (g.questions.isNotEmpty)
+          '${g.questions.length} câu',
+      ];
+    }
+    if (p.game5 case final g?) {
+      return [
+        if (g.questionCode != null) 'Câu đã báo lỗi: ${g.questionCode}',
+        if (g.questionContent != null) g.questionContent!,
+        'Bạn báo: ${g.reason ?? p.predictionText}',
+        if (g.verdict == Game5Verdict.accepted)
+          g.points == null
+              ? 'Bạn được cộng điểm (thông báo gần cuối kỳ).'
+              : 'Được cộng +${formatPoints(g.points!)} điểm cho người báo',
+        if (g.verdict != Game5Verdict.pending && g.lecturerNote != null)
+          'Giảng viên: ${g.lecturerNote}',
+      ];
+    }
+    if (p.game6 case final g?) {
+      return [
+        if (g.selectedCount != null) 'Đã chọn ${g.selectedCount} câu do AI tạo',
+        if (p.resolved && g.correctCount != null)
+          g.totalCount == null
+              ? 'Đoán đúng ${g.correctCount} câu'
+              : 'Đoán đúng ${g.correctCount}/${g.totalCount} câu',
+      ];
+    }
+    final actual = p.actualText;
+    return [
+      'Bạn đoán: ${p.predictionText}',
+      if (actual != null) 'Thực tế: $actual',
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -369,56 +431,62 @@ class PredictionTile extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: AppColors.textSecondary,
     );
-    final actual = p.actualText;
-    return QbankBlock(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  p.gameType.title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+    final lines = _lines();
+    final time = [
+      if (p.createdAt != null)
+        '${p.isReport ? 'Gửi' : 'Đặt'} ${TimeFormat.ago(p.createdAt)}',
+      if (p.resolvedAt != null) 'Tổng kết ${TimeFormat.dateTime(p.resolvedAt)}',
+    ].join(' · ');
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                p.gameType.title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              PredictionResultChip(prediction: p),
-            ],
-          ),
-          if (targetLabel != null) ...[
-            const SizedBox(height: 4),
-            Text(targetLabel!, style: muted),
-          ] else if (p.isReport && p.reportedQuestionId != null) ...[
-            const SizedBox(height: 4),
-            Text('Câu hỏi #${p.reportedQuestionId}', style: muted),
-          ],
-          const SizedBox(height: 8),
-          Text('${p.isReport ? 'Bạn báo' : 'Bạn đoán'}: ${p.predictionText}'),
-          if (actual != null) ...[
-            const SizedBox(height: 2),
-            Text('${p.isReport ? 'Giảng viên' : 'Thực tế'}: $actual'),
-          ],
-          if (p.isReport && p.resolved && p.isCorrect) ...[
-            const SizedBox(height: 2),
-            Text(
-              'Bạn được cộng điểm (thông báo gần cuối kỳ).',
-              style: muted?.copyWith(color: AppColors.successDark),
             ),
+            PredictionResultChip(prediction: p),
           ],
+        ),
+        if (targetLabel != null) ...[
+          const SizedBox(height: 4),
+          Text(targetLabel!, style: muted),
+        ] else if (p.isReport && p.reportedQuestionId != null) ...[
+          const SizedBox(height: 4),
+          Text('Câu hỏi #${p.reportedQuestionId}', style: muted),
+        ],
+        if (lines.isNotEmpty) const SizedBox(height: 8),
+        for (final l in lines)
+          Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(l)),
+        if (time.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(time, style: muted),
+        ],
+        if (onTap != null) ...[
           const SizedBox(height: 6),
           Text(
-            [
-              if (p.createdAt != null)
-                '${p.isReport ? 'Gửi' : 'Đặt'} ${TimeFormat.ago(p.createdAt)}',
-              if (p.resolvedAt != null)
-                'Tổng kết ${TimeFormat.dateTime(p.resolvedAt)}',
-            ].join(' · '),
-            style: muted,
+            'Xem từng câu ›',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: AppColors.primary600,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
-      ),
+      ],
+    );
+    return QbankBlock(
+      child: onTap == null
+          ? body
+          : InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(DesignTokens.radiusSM),
+              child: body,
+            ),
     );
   }
 }
