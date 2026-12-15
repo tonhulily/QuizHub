@@ -1,0 +1,26 @@
+Phiên QA local — 2026-12-15
+Commit: 9a48796bbb10b27eb75ef6de4a170deca95dc6ac
+Parents: 5104bd25967ed2fd795b1222fc4dc0758aefa42e 01139101ee36db0f86decffd01e33341ad1675fc
+
+Targeted Flutter tests: 86 passed; exit 0.
+  Evidence: qa-artifacts/2026-12-15-main/targeted/flutter-test.log
+Full Flutter tests: 518 passed; 5 test files BLOCKED at compilation; 0 assertion failures; exit 1.
+Blocked files:
+  test/core/notification_watcher_test.dart
+  test/features/blocking_test.dart
+  test/features/minigame_ui_test.dart
+  test/features/question_bank_ui_test.dart
+  test/qa/ui_layout_regression_test.dart
+Compilation could not resolve flutter_local_notifications and file_picker. This is an environment/package-resolution blocker, not a bug finding. Full run is separate; do not add the 86 targeted passes to 518.
+  Evidence: qa-artifacts/2026-12-15-main/full/flutter-test.log
+
+Analyzer: `flutter analyze --no-pub lib test qa/repro`; exit 1, 14 missing-package/symbol errors (`flutter_local_notifications`, `file_picker`). Earlier analyzer invocation omitted `--no-pub`, failed package resolution, exit 69; no packages installed.
+Formatter: `dart format --output=none --set-exit-if-changed lib test qa/repro`; exit 1; 20/287 files need formatting, 5 in touched scope.
+git diff --check HEAD^ HEAD: exit 2; 21 trailing-whitespace lines.
+
+Redacted log excerpts:
+  `Error: Couldn't resolve the package 'flutter_local_notifications'`
+  `Error: Couldn't resolve the package 'file_picker'`
+  `01:48 +518 -5: Some tests failed.`
+
+Environment: Linux, Flutter 3.47.9, Dart 3.13.7. No phone, real API, or APK/build. Targeted requests used local fakes. Logs are local ignored files, not published evidence URLs.
