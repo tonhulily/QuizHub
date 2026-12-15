@@ -361,6 +361,7 @@ class QuestionDraft extends Equatable {
 
   /// Độ tự tin của tác giả, 0.0 - 4.0 (xem [RatingLevel])
   final double? confidence;
+  final int? topicId;
 
   const QuestionDraft({
     this.questionId,
@@ -370,6 +371,7 @@ class QuestionDraft extends Equatable {
     this.explanation,
     this.source = QuestionSource.human,
     this.confidence,
+    this.topicId,
   });
 
   /// Mở lại câu đã nộp để sửa.
@@ -391,6 +393,7 @@ class QuestionDraft extends Equatable {
     'explanation': ?_clean(explanation),
     'llm_generated': source == QuestionSource.llm,
     if (confidence != null) 'confidence': confidence,
+    'topic_id': ?topicId,
   };
 
   /// `QuestionUpdateDto` của `PUT /sessions/my-submissions/{id}`.
@@ -413,6 +416,7 @@ class QuestionDraft extends Equatable {
     explanation,
     source,
     confidence,
+    topicId,
   ];
 }
 

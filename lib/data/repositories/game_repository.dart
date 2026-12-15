@@ -1,5 +1,6 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/utils/json_utils.dart';
 import '../models/cursor_page.dart';
 import '../models/game_models.dart';
@@ -15,6 +16,8 @@ import '../models/game_models.dart';
 /// - Game 4: 409 đã cược môn này (mỗi người MỘT lần).
 class GameRepository {
   final ApiClient _api;
+  static const String _game6ActiveSession = '/games/prediction/active-session';
+  static const String _game6Submit = '/games/prediction/submit';
 
   GameRepository(this._api);
 
@@ -97,6 +100,68 @@ class GameRepository {
     },
     parser: (d) => Leaderboard.fromJson(J.asMap(d) ?? const {}),
   );
+
+  Future<Game6Session?> game6ActiveSession() async {
+    try {
+      return await _api.get<Game6Session>(
+        _game6ActiveSession,
+        parser: (d) => Game6Session.fromJson(J.asMap(d) ?? const {}),
+      );
+    } on ApiException catch (e) {
+      if (e.isNoMoreData || e.type == ApiErrorType.notFound) return null;
+      rethrow;
+    }
+  }
+
+  Future<GamePrediction> submitGame6({
+    required int sessionId,
+    required List<int> llmQuestionIds,
+  }) => _api.post<GamePrediction>(
+    _game6Submit,
+    body: {
+      'minigame_session_id': sessionId,
+      'selected_llm_question_ids': llmQuestionIds,
+    },
+    parser: _prediction,
+  );
+
+  Future<CheckInStatus> checkInStatus() => _api.get<CheckInStatus>(
+    ApiEndpoints.checkIn,
+    parser: (d) => CheckInStatus.fromJson(J.asMap(d) ?? const {}),
+  );
+
+  Future<CheckInResult> checkIn() => _api.post<CheckInResult>(
+    ApiEndpoints.checkIn,
+    parser: (d) => CheckInResult.fromJson(J.asMap(d) ?? const {}),
+  );
+
+  /// GET /games/leaderboard/search
+  ///
+  /// Tìm kiếm người dùng trong bảng xếp hạng.
+  /// [subjectId] bắt buộc khi [period] = SUBJECT.
+  /// [after] là cursor trả về từ response trước.
+  Future<LeaderboardSearchResult> searchLeaderboard({
+    required String query,
+    LeaderboardPeriod period = LeaderboardPeriod.semester,
+    int? subjectId,
+    String? after,
+  }) {
+    assert(
+      period != LeaderboardPeriod.subject || subjectId != null,
+      'subjectId is required for SUBJECT leaderboard',
+    );
+
+    return _api.get<LeaderboardSearchResult>(
+      ApiEndpoints.leaderboardSearch,
+      query: {
+        'period': period.apiValue,
+        if (period == LeaderboardPeriod.subject) 'subject_id': subjectId,
+        'q': query,
+        'after': after,
+      },
+      parser: (d) => LeaderboardSearchResult.fromJson(J.asMap(d) ?? const {}),
+    );
+  }
 
   static GamePrediction _prediction(dynamic d) =>
       GamePrediction.fromJson(J.asMap(d) ?? const {});

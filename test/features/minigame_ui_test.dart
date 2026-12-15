@@ -15,6 +15,8 @@ import 'package:quizhub/features/minigame/view/game1_view.dart';
 import 'package:quizhub/features/minigame/view/game4_view.dart';
 import 'package:quizhub/features/minigame/view/leaderboard_view.dart';
 import 'package:quizhub/features/minigame/view/minigame_hub_view.dart';
+import 'package:quizhub/features/minigame/view/my_predictions_view.dart';
+import 'package:quizhub/features/minigame/widgets/game_widgets.dart';
 
 import '../helpers/fake_profile.dart';
 
@@ -113,6 +115,13 @@ class _FakeGames implements GameRepository {
   );
 
   @override
+  Future<CheckInStatus> checkInStatus() async =>
+      const CheckInStatus(currentStreak: 0, checkedInToday: false);
+
+  @override
+  Future<Game6Session?> game6ActiveSession() async => null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -172,6 +181,41 @@ void main() {
 
   tearDown(getIt.reset);
 
+  for (final (resolved, correct, chip) in [
+    (false, false, 'Chờ thẩm định'),
+    (true, true, 'Được xác nhận lỗi'),
+    (true, false, 'Bị từ chối'),
+  ]) {
+    testWidgets('lịch sử: báo lỗi hiện "$chip"', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: PredictionTile(
+              prediction: GamePrediction(
+                predictionId: 1,
+                gameType: GameType.reportError,
+                targetType: 'QUESTION',
+                targetId: 105,
+                predictionData: const {'description': 'Sai đáp án'},
+                resolved: resolved,
+                isCorrect: correct,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text(chip), findsOneWidget);
+      expect(find.text('Bạn báo: Sai đáp án'), findsOneWidget);
+      expect(find.text('Câu hỏi #105'), findsOneWidget);
+      expect(find.textContaining('Bạn đoán'), findsNothing);
+      expect(
+        find.textContaining('được cộng điểm'),
+        resolved && correct ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
   testWidgets('màn Minigame: thứ hạng + 3 game, mở được Game 1', (
     tester,
   ) async {
@@ -185,7 +229,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('MINIGAME 4'), 200);
     expect(find.text('MINIGAME 4'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('MINIGAME 1'), -200);
+    await tester.ensureVisible(find.text('Đoán số người đề xuất'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Đoán số người đề xuất'));
     await tester.pumpAndSettle();
     expect(find.byType(Game1View), findsOneWidget);
@@ -195,7 +240,7 @@ void main() {
   for (final scale in [1.0, 1.3]) {
     testWidgets('màn Minigame không tràn ở 360dp, chữ ×$scale', (tester) async {
       tester.view
-        ..physicalSize = const Size(360, 800)
+        ..physicalSize = const Size(360, 3000)
         ..devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.view.reset);
@@ -265,5 +310,79 @@ void main() {
     expect(find.text('Thử lại'), findsNothing);
     expect(find.text('IT3011'), findsOneWidget);
     expect(find.text('Chọn một môn học'), findsNothing);
+  });
+
+  testWidgets('Lịch sử dự đoán: Minigame 3, 5, 6 hiện đúng nhãn và kết quả', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    games.placed.addAll([
+      const GamePrediction(
+        predictionId: 3,
+        gameType: GameType.authorConfidence,
+        resolved: true,
+        actualData: {
+          'outcome': 'INSUFFICIENT_RATINGS',
+          'matched_count': 2,
+          'unmatched_count': 1,
+          'questions': [
+            {
+              'question_code': 'Q007',
+              'order': 1,
+              'confidence': 3,
+              'average_rating': 2.5,
+              'rating_count': 2,
+              'verdict': 'UNMATCHED',
+            },
+          ],
+        },
+      ),
+      const GamePrediction(
+        predictionId: 5,
+        gameType: GameType.reportError,
+        predictionData: {'question_code': 'Q009', 'reason': 'Sai đáp án'},
+      ),
+      const GamePrediction(
+        predictionId: 55,
+        gameType: GameType.reportError,
+        resolved: true,
+        isCorrect: true,
+        actualData: {'points': 3},
+      ),
+      const GamePrediction(
+        predictionId: 6,
+        gameType: GameType.llmIdentification,
+        resolved: true,
+        predictionData: {
+          'selected_llm_question_ids': [1, 2, 3],
+        },
+      ),
+    ]);
+    await tester.pumpWidget(_app(const MyPredictionsView()));
+    await tester.pumpAndSettle();
+
+    // Minigame 3
+    expect(find.text('Chưa đủ đánh giá'), findsOneWidget);
+    expect(find.text('Khớp 2 câu · Không khớp 1 câu'), findsOneWidget);
+    // Minigame 5
+    expect(find.text('Chờ thẩm định'), findsOneWidget);
+    expect(find.text('Câu đã báo lỗi: Q009'), findsOneWidget);
+    expect(find.text('Bạn báo: Sai đáp án'), findsOneWidget);
+    expect(find.text('Được xác nhận lỗi'), findsOneWidget);
+    expect(find.text('Được cộng +3 điểm cho người báo'), findsOneWidget);
+    // Minigame 6
+    expect(find.text('Đã chọn 3 câu do AI tạo'), findsOneWidget);
+    expect(find.text('Sai'), findsOneWidget);
+
+    // Chạm lượt Minigame 3 để xem từng câu
+    await tester.tap(find.text('Xem từng câu ›'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kết quả Minigame 3'), findsOneWidget);
+    expect(find.text('Q007'), findsOneWidget);
+    expect(find.text('Câu 1'), findsWidgets);
+    expect(find.text('2.5'), findsOneWidget);
+    expect(find.text('Không khớp'), findsWidgets);
   });
 }

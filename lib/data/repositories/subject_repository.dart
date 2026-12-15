@@ -25,6 +25,15 @@ class SubjectRepository {
     return list;
   }
 
+  Future<List<SubjectTopic>> topics(int subjectId) =>
+      _api.get<List<SubjectTopic>>(
+        '/subjects/$subjectId/topics',
+        parser: (d) => [
+          for (final t in J.list(d, SubjectTopic.fromJson))
+            if (t.active && t.id > 0) t,
+        ],
+      );
+
   /// `GET /sessions/my-enrolled-course-classes` - lớp học phần của mình (cả
   /// học kỳ cũ). Form đề xuất chỉ dùng lớp có `canPropose`.
   Future<List<EnrolledCourseClass>> enrolledClasses() =>

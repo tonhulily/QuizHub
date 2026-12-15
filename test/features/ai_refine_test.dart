@@ -197,6 +197,20 @@ void main() {
       expect(c.state.status, AiRefineStatus.idle);
     });
 
+    test('403 (mã 2006) báo chỉ giảng viên phụ trách lớp mới dùng', () async {
+      ai.error = const ApiException(
+        type: ApiErrorType.forbidden,
+        message: 'Access denied',
+        code: '2006',
+        statusCode: 403,
+      );
+      final c = cubit();
+      final e = await c.refine('Viết lại cho rõ');
+      expect(e?.message, aiForbiddenMessage);
+      expect(e?.type, ApiErrorType.forbidden);
+      expect(c.state.status, AiRefineStatus.idle);
+    });
+
     test('giảng viên: áp dụng / bỏ qua gọi ai-apply', () async {
       final c = cubit(lecturer: true);
       await c.refine('Viết lại cho rõ');

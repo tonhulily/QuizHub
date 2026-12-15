@@ -10,16 +10,20 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/fb_widgets.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../data/models/auth_session.dart';
 import '../../../data/models/question_models.dart';
 import '../../../data/models/session_models.dart';
 import '../../../data/repositories/submission_repository.dart';
 import '../../../di/locator.dart';
 import '../../../shared/widgets/link_text.dart';
 import '../../minigame/widgets/game2_action.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/ai_refine_cubit.dart';
 import '../cubit/load_cubit.dart';
 import '../widgets/qbank_widgets.dart';
 import '../widgets/question_social_bar.dart';
+import '../widgets/report_question.dart';
+import '../widgets/sticky_question_list.dart';
 
 /// Chi tiết một phiên CỦA TÔI: mọi câu kèm đáp án đúng, độ tự tin, người
 /// duyệt. Sửa / xoá chỉ khi phiên còn chờ duyệt.
@@ -107,6 +111,11 @@ class _DetailBody extends StatelessWidget {
       builder: (context, state) {
         final d = state.data;
         final editable = d != null && _status(d).editable;
+        // Backend chỉ cho giảng viên phụ trách lớp gọi ai-refine: sinh viên
+        // bấm sẽ bị 403 (mã 2006) nên không hiện nút AI.
+        final canAi = canApplyAi(
+          context.select<ProfileCubit, UserRole?>((c) => c.state.profile?.role),
+        );
         return Scaffold(
           backgroundColor: AppColors.backgroundSecondary,
           appBar: AppBar(
@@ -136,25 +145,31 @@ class _DetailBody extends StatelessWidget {
               onRefresh: () => context.read<LoadCubit<SubmissionDetail>>().load(
                 silent: true,
               ),
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 96),
-                children: [
+              // Đầu câu ("Câu N" + nội dung) dính khi cuộn qua đáp án
+              child: StickyQuestionList(
+                bottomPadding: 96,
+                header: [
                   _InfoBlock(detail: d!, status: _status(d)),
                   if (canPredictGame2(_status(d)) &&
                       d.questions.isNotEmpty) ...[
                     const SectionGap(),
                     Game2Block(key: ValueKey(d.sessionId), detail: d),
                   ],
-                  for (var i = 0; i < d.questions.length; i++) ...[
-                    const SectionGap(),
+                ],
+                questions: [
+                  for (var i = 0; i < d.questions.length; i++)
                     _QuestionBlock(
                       index: i,
                       question: d.questions[i],
-                      onAiRefine: editable
+                      onAiRefine: editable && canAi
                           ? () => _aiRefine(context, d, i)
                           : null,
-                    ),
-                  ],
+                      // Báo lỗi chỉ cho câu đã được duyệt (server trả 403
+                      // với câu chưa duyệt)
+                      canReport:
+                          !canAi &&
+                          d.questions[i].status == QuestionStatus.approved,
+                    ).toSticky(context),
                 ],
               ),
             ),
@@ -262,81 +277,80 @@ class _InfoBlock extends StatelessWidget {
   }
 }
 
-class _QuestionBlock extends StatelessWidget {
+class _QuestionBlock {
   final int index;
   final SubmissionQuestion question;
 
   /// null = không cho nhờ AI (phiên đã duyệt / chưa rõ trạng thái).
   final VoidCallback? onAiRefine;
 
+  /// Hiện nút "Báo lỗi câu hỏi" (câu đã duyệt, người xem là sinh viên).
+  final bool canReport;
+
   const _QuestionBlock({
     required this.index,
     required this.question,
     this.onAiRefine,
+    this.canReport = false,
   });
 
-  @override
-  Widget build(BuildContext context) {
+  StickyQuestion toSticky(BuildContext context) {
     final theme = Theme.of(context);
     final q = question;
     final level = RatingLevel.fromValue(q.confidence);
-    return QbankBlock(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return StickyQuestion(
+      key: ValueKey(q.questionId),
+      label: 'Câu ${index + 1}',
+      content: q.content,
+      imageUrls: q.imageUrls,
+      badges: [SourceChip(source: q.source)],
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Text(
-                'Câu ${index + 1}',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: AppColors.primary600,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 8),
-              SourceChip(source: q.source),
-              const Spacer(),
-              QuestionStatusChip(status: q.status),
-              if (onAiRefine != null)
-                TextButton.icon(
-                  onPressed: onAiRefine,
-                  icon: const Icon(AppIcons.bolt, size: 16),
-                  label: const Text('AI gợi ý'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          QuestionBody(content: q.content, imageUrls: q.imageUrls),
-          const SizedBox(height: 12),
-          for (final o in q.options) ...[
-            OptionTile(
-              option: o,
-              look: o.isCorrect == true ? OptionLook.correct : OptionLook.idle,
+          QuestionStatusChip(status: q.status),
+          if (onAiRefine != null)
+            TextButton.icon(
+              onPressed: onAiRefine,
+              icon: const Icon(AppIcons.bolt, size: 16),
+              label: const Text('AI gợi ý'),
             ),
-            const SizedBox(height: 8),
-          ],
-          if (q.explanation != null && q.explanation!.trim().isNotEmpty) ...[
-            const SizedBox(height: 4),
-            ExplanationBox(title: 'Lời giải', text: q.explanation!),
-          ],
-          const SizedBox(height: 10),
-          Text(
-            [
-              if (level != null) 'Độ tự tin: ${level.value} - ${level.label}',
-              '${q.ratingCount} đánh giá',
-            ].join(' · '),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          QuestionSocialBar(
-            questionId: q.questionId,
-            reactCount: q.reactCount,
-            commentCount: q.commentCount,
-            reactedByMe: q.reactedByMe,
-          ),
         ],
       ),
+      body: [
+        for (final o in q.options) ...[
+          OptionTile(
+            option: o,
+            look: o.isCorrect == true ? OptionLook.correct : OptionLook.idle,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (q.explanation != null && q.explanation!.trim().isNotEmpty) ...[
+          const SizedBox(height: 4),
+          ExplanationBox(title: 'Lời giải', text: q.explanation!),
+        ],
+        const SizedBox(height: 10),
+        Text(
+          [
+            if (level != null)
+              'Độ tự tin: ${level.value} - ${level.confidenceLabel}',
+            '${q.ratingCount} đánh giá',
+          ].join(' · '),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        QuestionSocialBar(
+          questionId: q.questionId,
+          reactCount: q.reactCount,
+          commentCount: q.commentCount,
+          reactedByMe: q.reactedByMe,
+        ),
+        if (canReport)
+          Align(
+            alignment: Alignment.centerRight,
+            child: ReportQuestionButton(questionId: q.questionId),
+          ),
+      ],
     );
   }
 }
