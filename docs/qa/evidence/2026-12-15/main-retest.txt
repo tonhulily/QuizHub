@@ -1,0 +1,46 @@
+Retest evidence — 2026-12-15
+Tested SHA: 12b4d0326fd4cbaa9cc76a145d748b97ab767b06
+Integrated main: 01139101ee36db0f86decffd01e33341ad1675fc
+Environment: Linux; Flutter 3.47.9; Dart 3.13.7
+
+Setup: flutter pub get --enforce-lockfile — exit 0
+pubspec.lock SHA-256 before/after: unchanged, bb98fee708f2cd0c50ead54369a910d4af1a099b2d717b369f55d808865c717e
+
+Static command: flutter analyze --no-pub lib test qa/repro
+Static exit: 0 — No issues found (ran in 22.1s)
+Static log: qa-artifacts/2026-12-15-main/retest-static/flutter-analyze-no-pub.log
+
+Full suite command:
+PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --concurrency=3 --reporter expanded
+Exit: 1 — 594 passed, 3 failed.
+Log: qa-artifacts/2026-12-15-main/retest-full/flutter-test.log
+
+Isolated command:
+PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded test/qa/ui_layout_regression_test.dart
+Exit: 1 — 4 passed, 3 failed; all three full-suite assertions reproduced.
+Log: qa-artifacts/2026-12-15-main/retest-isolated/flutter-test.log
+
+Observed cases (local regression tests; no app/API/device confirmation):
+1. comments: long root/reply text and input fit narrow sheet — expected hit-testable “Xem 1 phản hồi”; finder returned 0. Full log around line 2535; isolated around line 14.
+2. closing comments sheet while reaction is pending is safe — expected sheet close to remain safe while reaction is pending; actual StateError “Bad state: No element” in scrollUntilVisible/dragUntilVisible. Test line 363; full log around line 2604; isolated around line 63.
+3. QH-QA-019 / EX-GEN-SUBJECT-SCROLL — Exam; owner Dũng; Open; local widget only. `exam generator: required-field feedback remains reachable` — expected auto-scroll to required subject field and visible “Hãy chọn môn học.” after empty submit. Full/isolated run: tap at Offset(175.0,642.8) missed the 320x640 viewport and feedback was absent. Test lines 415–417; full log around line 2660; isolated around line 96.
+
+Diagnostic setup/settings: Flutter 3.47.9, `--no-pub --reporter expanded`, loopback permission; copied diagnostic tests use physical viewport 320x640, DPR 1, text scale 2 and fake repositories. The temporary diagnostic changes scroll/settle and tap sequencing for measurement; follow-up adds a manual scroll to top after submit. These are diagnostic-test-only changes, not an app fix. They live under ignored `qa-artifacts/2026-12-15-main/diagnostic/`; source app and official test were not modified.
+
+Diagnostic command:
+XDG_CONFIG_HOME="$PWD/qa-artifacts/2026-12-15-main/diagnostic/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'comments: long|exam generator' qa-artifacts/2026-12-15-main/diagnostic/ui_layout_regression_diagnostic_test.dart
+Exit: 1 (the temporary diagnostic preserves the auto-scroll expectation). Comments “Xem 1 phản hồi” became hit-testable after extra scrollUntilVisible + settle. Exam “Sinh đề” had rect Rect(16,548..304,592), enabled=true, inkOnTap=true; list offset before/after tap 912.8/912.8; subjectFieldCount=0; error absent/lazy item not built.
+Log: qa-artifacts/2026-12-15-main/diagnostic/diagnostic-test.log
+
+Exam follow-up command:
+XDG_CONFIG_HOME="$PWD/qa-artifacts/2026-12-15-main/diagnostic/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'exam generator' qa-artifacts/2026-12-15-main/diagnostic/ui_layout_regression_exam_followup_test.dart
+Exit: 0. After tapping valid enabled button, test manually scrolled to top; “Hãy chọn môn học.” appeared at Rect(36,112.8..284,148.8), hit-testable. This confirms the local widget failure and field error after manual scroll; it does not show auto-scroll works or a fix.
+Log: qa-artifacts/2026-12-15-main/diagnostic/exam-followup.log
+
+`exam_generator_view.dart:83-115` maps missing subject to `_Field.subject`, sets issue state, then calls `Scrollable.ensureVisible` on `_subjectKey` after frame. Observed list offset remains 912.8 through submit and error only appears after manual return to top. Root cause hypothesis: ensureVisible’s context/scrollable does not move the outer list while the keyed subject field is lazy/off-screen; hypothesis only.
+
+The official test’s original `tap(find.text('Sinh đề'))` resolved to y=642.8, outside the 320x640 viewport. The temporary diagnostic scrolls the button into view and taps the enabled `AppButton` at y=548..592; despite this valid tap, list offset remains 912.8 and no subject field/error is built. The follow-up then manually scrolls to top and passes, with the required error visible. Distinguish the official test’s off-screen tap from the diagnostic’s valid tap and the follow-up’s manual scroll.
+
+The official comments regression also expects a visible “Thích” control, intentionally hidden by the change at `comments_sheet.dart:246`; related `test/shared/comment_reactions_test.dart:238` is obsolete. Do not treat that obsolete expectation as a newly confirmed defect.
+
+QA owner: Sơn. QH-QA-019 is confirmed from local widget evidence only; no API/native confirmation. No APK, API, or phone testing in this retest.
