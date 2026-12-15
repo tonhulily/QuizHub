@@ -1,0 +1,9 @@
+Phép toán nào cho kết quả đúng?
+A. 2 + 2 = 4
+B. 2 + 2 = 5
+A. 2 + 2 = 3
+ANSWER: A
+
+Ngôn ngữ nào chạy trực tiếp trên máy ảo Java?
+A. Kotlin
+B. Swift

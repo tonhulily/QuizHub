@@ -1,0 +1,10 @@
+Mảng nào dùng nguyên tắc FIFO?
+A. Hàng đợi (Queue)
+B. Ngăn xếp (Stack)
+ANSWER: A
+
+Trong HTML, thẻ nào tạo liên kết?
+A. <p>
+B. <a>
+C. <img>
+ANSWER: B

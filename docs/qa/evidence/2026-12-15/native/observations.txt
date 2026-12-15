@@ -1,0 +1,26 @@
+Native QA observations — 2026-12-15 (Asia/Bangkok)
+
+Device: real RMX3370, Android 13, 1080x2400, density 480 (logical 360dp), scale 1.0.
+App: QuizHub QA debug ARM64, package vn.edu.hust.quizhub.qa.retest, version 1.2.0 (2003).
+Source SHA: 01139101ee36db0f86decffd01e33341ad1675fc
+APK SHA-256: 91373078c46c971dd8ceb3feb7eeb87dea1b308385f0e27ea025e70bafb556a7
+API configured: https://snsqb.duckdns.org/api/v1 (real API). No API-level assertions were made.
+
+QH-QA-020 / QB-PRACTICE-LABELS — Open / Minor / Low / Dũng
+Student > Ngân hàng đề > IT4409 Chương 1 > HTTP, answered session 4/4.
+At Q1 and Q2 explanation area, labels render clipped as “Đánh g…” and “Thống …” at 360dp/default text. Expected full “Đánh giá” and “Thống kê”. Both controls still open their intended screens. Screenshot evidence: practice-first.png and sticky-context.png (failure proof).
+
+Other observed UI checks (not tracker closure or API acceptance):
+- N-FEED: feed share action absent.
+- N-COMMENT: comment actions show Phản hồi and Báo cáo; Thích absent.
+- N-SHELL: five-tab navigation hides while scrolling up and returns while scrolling down.
+- N-GAME: hub check-in showed +1; no points mutation submitted/verified. Checked on Tuesday 2026-12-15, no Game 6 session; UI says sessions open on Saturdays. Game 3 and Game 5 “Xem kết quả” both opened shared history, which showed Game 1 data only.
+- N-SEARCH: leaderboard lookup for unique QHzz0113910 was empty; an existing MSSV match was observed. Identity was redacted in this report, not in the app.
+- N-TXT: invalid fixture rejected; UI identified lines 4 and 7. Valid fixture showed 2 questions pending. Locally approved Q2 then skipped Q1: 2/2, 1 duyệt, 1 bỏ, 0 pending. Submit remained blocked by missing class/title/minimum 3 approved questions. Exit discarded draft. Both device fixtures removed.
+- N-PRACTICE: sticky label stayed at y=476 before/after scroll; full question opened. Report form opened and showed a 500-character maximum (not an asserted minimum). Rating choices 0–4 visible. Statistics showed 7 attempts and 29% and opened.
+
+No manual report, rating, submission, points, or other mutation was submitted. No API-level result is asserted. The QA app was left installed at the user's request.
+
+NOT RUN: lecturer flows; real-time trigger; Game 3/5/6 history; points mutations; actual reports/ratings. No claim is made about QH-QA-019.
+
+Operational evidence: QA build verification and launch/install details are in qa-artifacts/2026-12-15-apk/BUILD-VERIFICATION.txt. Device was RMX3370 Android 13. `adb -d shell 'wm size; wm density; settings get system font_scale'` returned exit 0. `adb -d push` of both fixtures to `/sdcard/Download/QuizHub-QA-0113910/` returned exit 0. Fixture cleanup (`rm QH15valid.txt QH15invalid.txt`, then `rmdir`) returned exit 0. Mobile MCP calls do not expose numeric exit codes. This was a real-device UI run against the configured real API, without API assertions. Selected unchanged screenshots are retained here; bulk artifacts remain under ignored qa-artifacts/.
