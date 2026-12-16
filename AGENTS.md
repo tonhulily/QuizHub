@@ -20,6 +20,12 @@ This checkout is Sơn's long-lived QA workspace on `qa/khanhson2005`.
 - The canonical bug and progress tracker is the [TESTING LỖI tab](https://docs.google.com/spreadsheets/d/1URTpbSX2k_04dvurVlJUbkP2iDILs618CKItSpDxjq4/edit#gid=2122578546). The coordinator is authorized to update this tab for QA bug/progress tracking without re-asking; this does not authorize writes to other tabs or services. Update an existing issue by its stable issue key; record confirmed bugs with tested SHA, environment, reproduction steps, expected/actual result, owner, and evidence. Update status, retest result, last-updated date, and notes only from observed checks. Do not mark Fixed/Closed without an observed fix and passing retest. Keep static candidates and unclear business rules waiting; preserve the sheet structure, validations, and other team tabs; do not create duplicate issue rows.
 - After the QA commit is pushed, put verified GitHub report and evidence URLs pinned to that commit in the tracker’s Evidence/LogURL field; do not use local or ignored paths. Label passing screenshots as context rather than bug proof, retain redacted failing screenshots when they exist, and state whether evidence is from a local repro, real API, or native-device run without claiming evidence that was not captured.
 
+## Post-QA cleanup
+
+- After each QA run, ask Sơn “Bạn có muốn dọn tệp sau đợt QA này không? Nếu có, bạn muốn dọn đến mức nào?” unless he has already specified cleanup scope for that run.
+- Before asking, list eligible generated files, their approximate sizes, and whether rebuilding them would be needed. Offer skip cleanup, remove only reproducible build intermediates from this run, or remove specific additional generated files Sơn chooses.
+- Wait for Sơn’s explicit choice. Remove only generated files that choice authorizes. Protect source files, APKs, logs, screenshots and other evidence, shared SDKs, dependencies and caches, project files, and active builds. Preserve the native QA app uninstall rule above.
+
 ## Delegation and edits
 
 - The main session coordinates QA and spawns delegates; it does not implement task changes itself. Delegation to `gpt-6-luna` at low reasoning effort is authorized by this QA workflow and need not be re-approved for each worker. Assign independent tasks with disjoint file ownership.
