@@ -20,6 +20,9 @@ class AppButton extends StatelessWidget {
   /// Đăng nhập. Các màn còn lại dùng kiểu phẳng giống Facebook.
   final bool classic;
 
+  /// Lề trái/phải bên trong nút; null = theo [small].
+  final double? horizontalPadding;
+
   const AppButton({
     super.key,
     required this.label,
@@ -30,9 +33,36 @@ class AppButton extends StatelessWidget {
     this.expand = true,
     this.small = false,
     this.classic = false,
+    this.horizontalPadding,
   });
 
+  static const double _iconSize = 22;
+  static const double _iconGap = 8;
+
   bool get _enabled => onPressed != null && !loading;
+
+  double get _padding => horizontalPadding ?? (small ? 16 : 24);
+
+  TextStyle? _labelStyle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .labelLarge
+      ?.copyWith(fontSize: small ? 13 : 15, fontWeight: FontWeight.w700);
+
+  /// Bề ngang tối thiểu để nhãn hiện trọn một dòng, theo cỡ chữ của máy. Dùng
+  /// khi cần quyết định xếp các nút ngang hay dọc.
+  double widthForFullLabel(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _labelStyle(context)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final text = painter.width;
+    painter.dispose();
+    // 2: viền 1 px mỗi bên của kiểu outline
+    return (text + (icon == null ? 0 : _iconSize + _iconGap) + _padding * 2 + 2)
+        .ceilToDouble();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,19 +121,15 @@ class AppButton extends StatelessWidget {
           )
         else ...[
           if (icon != null) ...[
-            Icon(icon, size: 22, color: fg),
-            const SizedBox(width: 8),
+            Icon(icon, size: _iconSize, color: fg),
+            const SizedBox(width: _iconGap),
           ],
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: fg,
-                fontSize: small ? 13 : 15,
-                fontWeight: FontWeight.w700,
-              ),
+              style: _labelStyle(context)?.copyWith(color: fg),
             ),
           ),
         ],
@@ -132,7 +158,7 @@ class AppButton extends StatelessWidget {
               borderRadius: radius,
               onTap: _enabled ? onPressed : null,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: small ? 16 : 24),
+                padding: EdgeInsets.symmetric(horizontal: _padding),
                 child: content,
               ),
             ),
