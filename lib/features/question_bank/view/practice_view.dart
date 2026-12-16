@@ -383,22 +383,25 @@ class _ActionBar extends StatelessWidget {
                         : () => cubit.goTo(state.index - 1),
                   ),
                   Expanded(
-                    child: AppButton(
-                      label: q.rated ? 'Đã chấm' : 'Đánh giá',
-                      icon: AppIcons.points,
-                      small: true,
-                      variant: AppButtonVariant.outline,
-                      onPressed: q.rated ? null : () => _rate(context),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: AppButton(
-                      label: 'Thống kê',
-                      icon: AppIcons.leaderboard,
-                      small: true,
-                      variant: AppButtonVariant.outline,
-                      onPressed: () => _stats(context, q),
+                    child: _PracticeActions(
+                      actions: [
+                        AppButton(
+                          label: q.rated ? 'Đã chấm' : 'Đánh giá',
+                          icon: AppIcons.points,
+                          small: true,
+                          horizontalPadding: 8,
+                          variant: AppButtonVariant.outline,
+                          onPressed: q.rated ? null : () => _rate(context),
+                        ),
+                        AppButton(
+                          label: 'Thống kê',
+                          icon: AppIcons.leaderboard,
+                          small: true,
+                          horizontalPadding: 8,
+                          variant: AppButtonVariant.outline,
+                          onPressed: () => _stats(context, q),
+                        ),
+                      ],
                     ),
                   ),
                   HeaderIconButton(
@@ -419,4 +422,33 @@ class _ActionBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Các nút chia đều một hàng; màn quá hẹp hoặc chữ quá to khiến nhãn bị cắt
+/// thì xếp dọc.
+class _PracticeActions extends StatelessWidget {
+  static const double _gap = 8;
+
+  final List<AppButton> actions;
+
+  const _PracticeActions({required this.actions});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final each =
+          (constraints.maxWidth - _gap * (actions.length - 1)) / actions.length;
+      final fits = actions.every((a) => a.widthForFullLabel(context) <= each);
+      return fits
+          ? Row(
+              spacing: _gap,
+              children: [for (final a in actions) Expanded(child: a)],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: _gap,
+              children: actions,
+            );
+    },
+  );
 }
