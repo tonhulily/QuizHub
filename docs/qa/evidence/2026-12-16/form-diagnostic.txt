@@ -1,0 +1,63 @@
+# Chẩn đoán overflow form đề xuất câu hỏi
+
+- SHA: `63a9175929809c0fbc54b35a6009aeaddd6ce171`; branch `qa/khanhson2005`.
+- Môi trường: Linux; Flutter 3.47.9 / Dart 3.13.7; widget test; viewport 320×640 dp, text scale 2.0. Không dùng điện thoại/API.
+- Tệp test diagnostic là bản tạm sao chép từ `test/qa/ui_layout_regression_test.dart` trong `qa-artifacts/2026-12-16-main/regression/diag/`. Chỉ bỏ assertion `tester.takeException()` khỏi test question form, để framework báo lỗi render đầy đủ. Bản Roboto tải font như `test/features/practice_action_bar_test.dart` và thêm log cùng thao tác gửi từ cuối trang.
+
+## Lệnh và quan sát
+
+1. `PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'question form' qa-artifacts/2026-12-16-main/regression/diag/form_diagnostic_test.dart` — exit **1** (đã chạy với quyền loopback). Diagnostic xác định `A RenderFlex overflowed by 50 pixels on the bottom`. Flutter chỉ đúng widget `Column` tại `lib/features/question_bank/widgets/question_editor.dart:662`; constraints `76×76`, `Column` dọc có `Icon`, spacer 4 px và nhãn `Thêm ảnh` ở dòng 669. Overflow xuất hiện ở lượt dựng/layout ban đầu, trước tap; test throw trước khi đến assertion sau submit.
+2. `PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'question form' qa-artifacts/2026-12-16-main/regression/diag/form_roboto_diagnostic_test.dart` — exit **0**. Nạp Roboto-Regular/Medium/Bold từ Flutter SDK. Trước submit đã có `A RenderFlex overflowed by 18 pixels on the bottom`; do đó font fallback làm tăng mức tràn, nhưng lỗi vẫn tồn tại với Roboto.
+
+Kết quả chính xác từ log Roboto:
+
+```text
+DIAG pre-submit exception=A RenderFlex overflowed by 18 pixels on the bottom.
+DIAG label=Gửi count=1 rect=Rect.fromLTRB(219.7, 8.0, 304.0, 48.0)
+DIAG label=Gửi error=1
+DIAG label=Gửi exception=null
+DIAG label=Gửi đề xuất count=1 rect=Rect.fromLTRB(81.9, 396.5, 238.1, 439.5)
+DIAG label=Gửi đề xuất error=1
+DIAG label=Gửi đề xuất exception=null
+DIAG post-submit exception=null
+00:02 +1: All tests passed!
+```
+
+Nút `Gửi đề xuất` được `scrollUntilVisible` đưa vào viewport trước tap. Cả nút `Gửi` trên AppBar lẫn `Gửi đề xuất` trong nội dung được gọi; log chỉ xác nhận widget validation `Hãy chọn lớp học phần.` tồn tại trong tree, không kiểm tra `hitTestable()` hay khả năng nhìn thấy. Không phát sinh exception mới sau từng lần submit. Overflow trong layout vẫn được framework phát hiện trước thao tác. Đây là lỗi bố cục thật ở điều kiện 320 dp / scale 2 theo render engine, do nội dung nút thêm ảnh vượt ô vuông 76 dp; không phải assertion false-positive sau submit. Mức độ thực tế trên thiết bị Android cần xác nhận native, chưa chạy native.
+
+## Đối chiếu test auto-scroll
+
+- `test/features/exam_ui_test.dart`: `sinh đề: màn hẹp, chữ 200% tự cuộn tới trường lỗi` — **PASS** trong full suite (`+481`), kiểm tra submit từ cuối danh sách với subject và class validation.
+- `test/features/question_bank_ui_test.dart`: `form: bấm gửi ở cuối trang thì tự cuộn tới trường lỗi` — **PASS** (`+500`), kiểm tra cả nhãn `Gửi` và `Gửi đề xuất` từ cuối trang ở viewport 384×640 với font mặc định.
+- QA case `test/qa/ui_layout_regression_test.dart:381`, `question form: submit error scrolls to required field`, chỉ xác nhận lỗi hiện ra ở viewport hẹp; không kiểm tra rằng field được scroll vào vùng nhìn thấy. Case này thu overflow từ question editor khi gọi `takeException()`.
+- Failure QA exam generator tại cùng test file dùng locator `ListView` dù màn hiện tại không còn `ListView`; `Bad state: No element` tại helper cuộn test. Đây là lỗi/stale locator của regression test, không được tính là evidence của app regression. Case auto-scroll exam generator trong `exam_ui_test.dart` bên trên pass.
+
+## Vị trí mã liên quan
+
+- `lib/features/question_bank/widgets/question_editor.dart:629-673`: `_ImageStrip`, ô thêm ảnh `SizedBox` 76×76 và `Column` chứa icon/nhãn.
+- `lib/features/question_bank/view/submission_form_view.dart:285-296`: form đặt trong `SingleChildScrollView` và trường lớp học phần.
+- `lib/features/question_bank/view/submission_form_view.dart:115-137`: `_showIssue` đặt lỗi rồi gọi `Scrollable.ensureVisible`.
+- Full diagnostic output: `qa-artifacts/2026-12-16-main/regression/diag/plain.log`, `qa-artifacts/2026-12-16-main/regression/diag/roboto.log`.
+
+## QH-QA-021 — evidence overflow Roboto
+
+- Case ID `QH-QA-021`: overflow của ô thêm ảnh ở form đề xuất câu hỏi, 320×640 dp / scale 2.0.
+- Bản capture cuối nạp Roboto và tất cả font family từ `build/unit_test_assets/FontManifest.json`, dùng Flutter `RenderRepaintBoundary.toImage`, và cuộn text `Thêm ảnh` đến `Rect(16,250..92,314)`. Inspection xác nhận glyph ảnh, dấu cộng và dấu x hiển thị; đường cảnh báo sọc đỏ đen cắt qua nhãn “Thêm ảnh” là overflow. Ảnh đã chọn: [form-overflow.png](form-overflow.png). Raw PNG được giữ riêng trong `qa-artifacts/2026-12-16-main/regression/diag/form-overflow-fonts.png`. Lệnh capture: `PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'question form' qa-artifacts/2026-12-16-main/regression/diag/form_roboto_diagnostic_test.dart` — exit **0**; log `qa-artifacts/2026-12-16-main/regression/diag/roboto-fonts-capture.log`.
+- Log ngoại lệ đầy đủ cũng được giữ từ test diagnostic Roboto bỏ `takeException()`, để framework ghi lỗi render:
+  `PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'question form' qa-artifacts/2026-12-16-main/regression/diag/form_roboto_stack_test.dart`
+  Exit **1**, như dự kiến vì render exception không được thu lại. Log đầy đủ: `qa-artifacts/2026-12-16-main/regression/diag/roboto-stack.log`.
+
+```text
+DIAG imageTile rect=Rect.fromLTRB(16.0, 56.0, 92.0, 120.0) hitTestable=1
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+A RenderFlex overflowed by 18 pixels on the bottom.
+The relevant error-causing widget was:
+  Column
+  Column:file:lib/features/question_bank/widgets/question_editor.dart:662:24
+The specific RenderFlex in question is: RenderFlex#992e3 OVERFLOWING:
+  constraints: BoxConstraints(w=76.0, h=76.0)
+  size: Size(76.0, 76.0)
+  direction: vertical
+```
+
+Bản Roboto trước đó chỉ ghi `find.text(...).evaluate().length` (widget có mặt trong tree) cho label validation; nó không kiểm tra `hitTestable()`/khả năng nhìn thấy label đó. Vì vậy kết luận trước được giới hạn: cả hai nút gọi submit và widget lỗi được dựng, nhưng không chứng minh nội dung validation nhìn thấy sau mỗi submit. Bằng chứng QH-QA-021 gồm ảnh viewport Flutter đã chọn và log render exception từ widget test; chưa có xác nhận trên thiết bị.

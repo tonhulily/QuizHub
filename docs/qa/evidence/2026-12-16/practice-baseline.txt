@@ -1,0 +1,21 @@
+QH-QA-020 — kiểm tra độ nhạy baseline
+
+Nguồn app: git archive 01139101ee36db0f86decffd01e33341ad1675fc (main cũ).
+Overlay duy nhất: test/features/practice_action_bar_test.dart từ ff04c4aa779b32f66808c205db1107fafb0db829.
+Xác minh overlay: blob Git và bản sao đều bc3748ba92d703564782f83a901c56e861ad175b (khớp byte).
+Bản sao: $REPO/qa-artifacts/2026-12-16-main/baseline/ (ignored, tạm).
+Môi trường: Flutter 3.47.9; widget test desktop, offline; không thiết bị/API. Case QH-QA-020, 360 dp, scale chữ 1.0.
+
+Lệnh (chạy từ thư mục baseline):
+HOME=/tmp/quizhub-flutter-home FLUTTER_ROOT=$REPO/.qa-tools/sdk-3.47.9/flutter $REPO/.qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded test/features/practice_action_bar_test.dart --plain-name 'luyện tập: đọc trọn Đánh giá, Thống kê ở 360 dp, chữ 1.0'
+Mã thoát: 1 (test thất bại như kỳ vọng trên baseline cũ).
+
+Trích kết quả:
+Expected: a value greater than or equal to <52.03828048706055>
+Actual: <52.0>
+nhãn "Đánh giá" bị cắt
+#4 main.expectFullLabel (.../baseline/test/features/practice_action_bar_test.dart:99)
+#5 main.<anonymous closure> (.../baseline/test/features/practice_action_bar_test.dart:127)
+00:01 +0 -1: luyện tập: đọc trọn Đánh giá, Thống kê ở 360 dp, chữ 1.0 [E]
+
+Lần chạy ban đầu không được cấp loopback bị chặn trước khi test khởi chạy; lần trên chạy với loopback cục bộ. Không sửa runtime, nhánh, thiết bị/API hoặc dịch vụ ngoài.

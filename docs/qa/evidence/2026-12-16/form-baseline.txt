@@ -1,0 +1,25 @@
+QH-QA-021 — baseline lỗi layout form câu hỏi
+
+Nguồn app: archive main cũ 01139101ee36db0f86decffd01e33341ad1675fc.
+Test gốc: test/qa/ui_layout_regression_test.dart, blob b6ad793c86e36cfd40559e48f287e35df5c6d83a. Bản chạy tạm trong $REPO/qa-artifacts/2026-12-16-main/baseline/test/qa/; import helpers tương ứng được chép vào archive.
+Case được giữ: `question form`. Bản test tạm đặt viewport 320×640 dp, scale chữ 2.0, kéo ListView từng 220px đến khi tile “Thêm ảnh” được dựng và gọi `pumpAndSettle`. Không gọi `takeException`, để lỗi framework cùng stack được ghi nhận.
+Môi trường: Flutter 3.47.9, widget test desktop, offline, không thiết bị/API.
+
+Lệnh chạy tại $REPO/qa-artifacts/2026-12-16-main/baseline:
+HOME=/tmp/quizhub-flutter-home FLUTTER_ROOT=$REPO/.qa-tools/sdk-3.47.9/flutter $REPO/.qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded test/qa/ui_layout_regression_test.dart --plain-name 'question form'
+
+Lần 1 — font mặc định, không setUpAll nạp font. Exit 1 (lỗi framework dự kiến).
+Trích log:
+ADD_IMAGE_RECT: Rect.fromLTRB(16.0, 899.8, 92.0, 995.8)
+A RenderFlex overflowed by 50 pixels on the bottom.
+Column:file:///.../baseline/lib/features/question_bank/widgets/question_editor.dart:662:24
+constraints: BoxConstraints(w=76.0, h=76.0)
+
+Lần 2 — `setUpAll(_loadRoboto)` nạp Roboto Regular/Medium/Bold từ Flutter SDK trước case. Exit 1 (lỗi framework dự kiến).
+Trích log:
+ADD_IMAGE_RECT: Rect.fromLTRB(16.0, 939.8, 92.0, 1003.8)
+A RenderFlex overflowed by 18 pixels on the bottom.
+Column:file:///.../baseline/lib/features/question_bank/widgets/question_editor.dart:662:24
+constraints: BoxConstraints(w=76.0, h=76.0)
+
+`ADD_IMAGE_RECT` có y lớn hơn đáy viewport 640 dp: tile đã được dựng nhưng vẫn nằm ngoài vùng nhìn thấy tại thời điểm log, không phải xác nhận tile đã hiện trên màn hình. Lỗi layout phát sinh khi cuộn làm tile được dựng. Cả hai stack xác định `Column` trong `question_editor.dart:662` với kích thước bị giới hạn 76×76 dp. Đây là local baseline cũ, không phải kiểm tra thiết bị/API.

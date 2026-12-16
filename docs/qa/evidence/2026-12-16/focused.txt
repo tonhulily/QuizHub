@@ -1,0 +1,24 @@
+# Retest tập trung — 16/12/2026
+
+- SHA đã kiểm thử: `63a9175929809c0fbc54b35a6009aeaddd6ce171`
+- Branch: `qa/khanhson2005`
+- Môi trường: Linux, Flutter 3.47.9 / Dart 3.13.7, Flutter widget-test host; fake repositories, không API/thiết bị.
+- Môi trường chạy: `PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config"`
+
+## Test tập trung
+
+Lệnh cho từng file: `.qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded <file>` — cả ba exit 0, tổng 71 test pass.
+
+- `test/features/exam_ui_test.dart`: 13 pass. Dòng case liên quan: `màn hình sinh đề: chưa chọn môn thì báo lỗi, không gọi API` (+7); `màn hình sinh đề: màn hẹp, chữ 200% tự cuộn tới trường lỗi` (+8). Dòng cuối: `+13: All tests passed!`.
+- `test/features/question_bank_ui_test.dart`: 49 pass. Case liên quan: `màn hình form: bấm gửi ở cuối trang thì tự cuộn tới trường lỗi` (+17); `+49: All tests passed!`.
+- `test/features/practice_action_bar_test.dart`: 9 pass. Chín dòng log chính xác: `+0 luyện tập: đọc trọn Đánh giá, Thống kê ở 320 dp, chữ 1.0`; `+1 ... 320 dp, chữ 1.3`; `+2 ... 320 dp, chữ 2.0`; `+3 ... 360 dp, chữ 1.0`; `+4 ... 360 dp, chữ 1.3`; `+5 ... 360 dp, chữ 2.0`; `+6 ... 411 dp, chữ 1.0`; `+7 ... 411 dp, chữ 1.3`; `+8 ... 411 dp, chữ 2.0`. Dòng cuối: `+9: All tests passed!`.
+
+## QH-QA-019 / EX-GEN-SUBJECT-SCROLL
+
+Diagnostic ban đầu dùng locator cũ và exit 1 trước submit (`Bad state: No element` khi tìm scrollable descendant của `ListView`). Sau đó chạy diagnostic tạm (bản copy của diagnostic cũ, chỉ thay locator `examList` thành `find.byType(Scrollable).first` theo cấu trúc merged view, và thêm assert `requiredError.hitTestable()`):
+
+`.qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'exam generator' qa-artifacts/2026-12-16-main/focused/ui_layout_regression_diagnostic_test.dart` — exit 0, 1 test pass.
+
+Trên viewport 320×640, DPR 1, text scale 2: trước scroll nút `Sinh đề` rect `(70.0,1461.3)-(280.0,1504.3)`, hit=0; sau drag rect `(70.0,1361.3)-(280.0,1404.3)`, hit=0; sau `scrollUntilVisible` rect `(70.0,548.5)-(280.0,591.5)`, hit=1. `AppButton` rect `(16.0,548.0)-(304.0,592.0)`, enabled=true, InkWell onTap=true. Tap hợp lệ đưa list offset từ `912.8` về `0.0`; field môn được dựng (`subjectFieldCount=1`) và `errorText=Hãy chọn môn học.`. Lỗi có rect `(36.0,152.8)-(284.0,188.8)`, hit=1 ngay sau settle. Không cuộn tay sau submit.
+
+Kết quả này cho thấy ở diagnostic local, khi submit bằng tap hợp lệ sau khi đưa nút vào viewport, lỗi được cuộn tới và hiển thị/hit-testable ngay sau settle. Đây là widget test dùng fake repositories, không phải API hay native-device evidence. Log: `qa-artifacts/2026-12-16-main/focused/diagnostic.log`; log ba test tập trung cùng thư mục.

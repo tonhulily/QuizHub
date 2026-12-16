@@ -1,0 +1,49 @@
+QuizHub local regression evidence
+Tested SHA: 63a9175929809c0fbc54b35a6009aeaddd6ce171
+Branch: qa/khanhson2005
+Environment: Linux; Flutter 3.47.9; Dart 3.13.7; widget/unit tests only; no phone/API.
+
+Commands and results:
+1) PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --concurrency=3 --reporter expanded — exit 1; 604 passed, 4 failed. Full log: qa-artifacts/2026-12-16-main/regression/flutter-test.log
+2) PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter analyze --no-pub lib test qa/repro — exit 0; No issues found. Full log: qa-artifacts/2026-12-16-main/regression/flutter-analyze.log
+
+Passing exact test lines:
+01:32 +481: test/features/exam_ui_test.dart: màn hình sinh đề: màn hẹp, chữ 200% tự cuộn tới trường lỗi
+01:33 +500: test/features/question_bank_ui_test.dart: màn hình form: bấm gửi ở cuối trang thì tự cuộn tới trường lỗi
+01:04 +356: test/features/practice_action_bar_test.dart: luyện tập: đọc trọn Đánh giá, Thống kê ở 320 dp, chữ 1.0
+01:05 +360: test/features/practice_action_bar_test.dart: luyện tập: đọc trọn Đánh giá, Thống kê ở 320 dp, chữ 2.0
+01:05 +362: test/features/practice_action_bar_test.dart: luyện tập: đọc trọn Đánh giá, Thống kê ở 360 dp, chữ 1.0
+01:06 +364: test/features/practice_action_bar_test.dart: luyện tập: đọc trọn Đánh giá, Thống kê ở 360 dp, chữ 1.3
+01:07 +365: test/features/practice_action_bar_test.dart: luyện tập: đọc trọn Đánh giá, Thống kê ở 360 dp, chữ 2.0
+01:07 +366: test/features/practice_action_bar_test.dart: luyện tập: đọc trọn Đánh giá, Thống kê ở 411 dp, chữ 1.0
+
+Failures (4):
+01:54 +601: test/qa/ui_layout_regression_test.dart: comments: long root/reply text and input fit narrow sheet
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "Xem 1 phản hồi" (considering only
+  comments: long root/reply text and input fit narrow sheet
+01:54 +601 -1: test/qa/ui_layout_regression_test.dart: comments: long root/reply text and input fit narrow sheet [E]
+  Test failed. See exception logs above.
+  The test description was: comments: long root/reply text and input fit narrow sheet
+01:54 +601 -1: test/qa/ui_layout_regression_test.dart: closing comments sheet while reaction is pending is safe
+Bad state: No element
+  closing comments sheet while reaction is pending is safe
+01:55 +601 -2: test/qa/ui_layout_regression_test.dart: closing comments sheet while reaction is pending is safe [E]
+  Test failed. See exception logs above.
+  The test description was: closing comments sheet while reaction is pending is safe
+01:56 +604 -2: test/qa/ui_layout_regression_test.dart: question form: submit error scrolls to required field
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 50 pixels on the bottom.>
+  question form: submit error scrolls to required field
+01:56 +604 -3: test/qa/ui_layout_regression_test.dart: question form: submit error scrolls to required field [E]
+  Test failed. See exception logs above.
+  The test description was: question form: submit error scrolls to required field
+01:56 +604 -3: test/qa/ui_layout_regression_test.dart: exam generator: required-field feedback remains reachable
+Bad state: No element
+  exam generator: required-field feedback remains reachable
+01:56 +604 -4: test/qa/ui_layout_regression_test.dart: exam generator: required-field feedback remains reachable [E]
+  Test failed. See exception logs above.
+  The test description was: exam generator: required-field feedback remains reachable
+  test/qa/ui_layout_regression_test.dart: exam generator: required-field feedback remains reachable
+
+Totals: 604 pass / 4 fail. Two comments test failures from 2026-12-15 recur. The exam-generator failure uses a stale ListView locator in this QA test and is not evidence of an app regression. The question-form RenderFlex overflow is an additional local UI finding; see form-diagnostic.txt.
