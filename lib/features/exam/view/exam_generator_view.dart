@@ -197,186 +197,193 @@ class _GeneratorFormState extends State<_GeneratorForm> {
               ),
             LoadStatus.loaded => GestureDetector(
               onTap: () => FocusScope.of(context).unfocus(),
-              child: ListView(
+              // Không dùng ListView: nó huỷ trường nằm ngoài màn hình, khiến
+              // _showIssue mất context và không cuộn tới trường lỗi được.
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.only(bottom: 32),
-                children: [
-                  QbankBlock(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        DropdownButtonFormField<int>(
-                          key: _subjectKey,
-                          initialValue: _subjectId,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: 'Môn học *',
-                            prefixIcon: const Icon(AppIcons.subject),
-                            errorText: _errorOf(_Field.subject),
-                          ),
-                          items: [
-                            for (final s in state.teachingSubjects)
-                              DropdownMenuItem(
-                                value: s.subjectId,
-                                child: Text(
-                                  s.label,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                          onChanged: (id) => _pickSubject(id, state),
-                        ),
-                        if (_subjectId != null) ...[
-                          const SizedBox(height: 16),
-                          Text(
-                            key: _classesKey,
-                            'Lớp học phần áp dụng *',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: AppColors.textSecondary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    QbankBlock(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DropdownButtonFormField<int>(
+                            key: _subjectKey,
+                            initialValue: _subjectId,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'Môn học *',
+                              prefixIcon: const Icon(AppIcons.subject),
+                              errorText: _errorOf(_Field.subject),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final c in state.classesOf(_subjectId))
-                                FilterChip(
-                                  label: Text(
-                                    [
-                                      c.classCode,
-                                      if (c.semesterName != null)
-                                        c.semesterName!,
-                                      '${c.totalStudents} SV',
-                                    ].join(' · '),
+                            items: [
+                              for (final s in state.teachingSubjects)
+                                DropdownMenuItem(
+                                  value: s.subjectId,
+                                  child: Text(
+                                    s.label,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  selected: _classIds.contains(c.courseClassId),
-                                  onSelected: (v) {
-                                    _clearIssue(_Field.classes);
-                                    setState(
-                                      () => v
-                                          ? _classIds.add(c.courseClassId)
-                                          : _classIds.remove(c.courseClassId),
-                                    );
-                                  },
                                 ),
                             ],
+                            onChanged: (id) => _pickSubject(id, state),
                           ),
-                          if (_errorOf(_Field.classes) case final m?) ...[
-                            const SizedBox(height: 6),
+                          if (_subjectId != null) ...[
+                            const SizedBox(height: 16),
                             Text(
-                              m,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.error,
+                              key: _classesKey,
+                              'Lớp học phần áp dụng *',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: AppColors.textSecondary,
                               ),
                             ),
-                          ],
-                        ],
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: _title,
-                          label: 'Tên đề (tuỳ chọn)',
-                          hint: 'Bỏ trống để hệ thống tự đặt tên',
-                        ),
-                        const SizedBox(height: 12),
-                        AppTextField(
-                          key: _countKey,
-                          controller: _count,
-                          errorText: _errorOf(_Field.count),
-                          onChanged: (_) => _clearIssue(_Field.count),
-                          label:
-                              'Số câu (${ExamLimits.minQuestions} - '
-                              '${ExamLimits.maxQuestions}) *',
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SectionGap(),
-                  QbankBlock(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Tuỳ chỉnh tỉ lệ độ khó'),
-                          subtitle: Text(
-                            _customDifficulty
-                                ? 'Phần còn lại là câu chưa phân loại.'
-                                : 'Tắt: bốc ngẫu nhiên mọi độ khó.',
-                          ),
-                          value: _customDifficulty,
-                          onChanged: (v) =>
-                              setState(() => _customDifficulty = v),
-                        ),
-                        if (_customDifficulty) ...[
-                          _RatioSlider(
-                            difficulty: Difficulty.easy,
-                            value: _easy,
-                            onChanged: (v) => setState(() => _easy = v),
-                          ),
-                          _RatioSlider(
-                            difficulty: Difficulty.medium,
-                            value: _medium,
-                            onChanged: (v) => setState(() => _medium = v),
-                          ),
-                          _RatioSlider(
-                            difficulty: Difficulty.hard,
-                            value: _hard,
-                            onChanged: (v) => setState(() => _hard = v),
-                          ),
-                          const SizedBox(height: 4),
-                          _unclassified < 0
-                              ? ExplanationBox(
-                                  title:
-                                      'Tổng đang là '
-                                      '${100 - _unclassified}%, vượt 100%',
-                                  text: 'Giảm bớt một mức độ khó.',
-                                  icon: AppIcons.error,
-                                  color: AppColors.errorDark,
-                                  background: AppColors.errorLight,
-                                )
-                              : Text(
-                                  'Chưa phân loại: $_unclassified%',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textSecondary,
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final c in state.classesOf(_subjectId))
+                                  FilterChip(
+                                    label: Text(
+                                      [
+                                        c.classCode,
+                                        if (c.semesterName != null)
+                                          c.semesterName!,
+                                        '${c.totalStudents} SV',
+                                      ].join(' · '),
+                                    ),
+                                    selected: _classIds.contains(
+                                      c.courseClassId,
+                                    ),
+                                    onSelected: (v) {
+                                      _clearIssue(_Field.classes);
+                                      setState(
+                                        () => v
+                                            ? _classIds.add(c.courseClassId)
+                                            : _classIds.remove(c.courseClassId),
+                                      );
+                                    },
                                   ),
+                              ],
+                            ),
+                            if (_errorOf(_Field.classes) case final m?) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                m,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.error,
                                 ),
+                              ),
+                            ],
+                          ],
+                          const SizedBox(height: 16),
+                          AppTextField(
+                            controller: _title,
+                            label: 'Tên đề (tuỳ chọn)',
+                            hint: 'Bỏ trống để hệ thống tự đặt tên',
+                          ),
+                          const SizedBox(height: 12),
+                          AppTextField(
+                            key: _countKey,
+                            controller: _count,
+                            errorText: _errorOf(_Field.count),
+                            onChanged: (_) => _clearIssue(_Field.count),
+                            label:
+                                'Số câu (${ExamLimits.minQuestions} - '
+                                '${ExamLimits.maxQuestions}) *',
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SectionGap(),
-                  QbankBlock(
-                    child: Column(
-                      children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Trộn thứ tự phương án'),
-                          value: _shuffle,
-                          onChanged: (v) => setState(() => _shuffle = v),
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Kèm bảng đáp án'),
-                          value: _answerKey,
-                          onChanged: (v) => setState(() => _answerKey = v),
-                        ),
-                      ],
+                    const SectionGap(),
+                    QbankBlock(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Tuỳ chỉnh tỉ lệ độ khó'),
+                            subtitle: Text(
+                              _customDifficulty
+                                  ? 'Phần còn lại là câu chưa phân loại.'
+                                  : 'Tắt: bốc ngẫu nhiên mọi độ khó.',
+                            ),
+                            value: _customDifficulty,
+                            onChanged: (v) =>
+                                setState(() => _customDifficulty = v),
+                          ),
+                          if (_customDifficulty) ...[
+                            _RatioSlider(
+                              difficulty: Difficulty.easy,
+                              value: _easy,
+                              onChanged: (v) => setState(() => _easy = v),
+                            ),
+                            _RatioSlider(
+                              difficulty: Difficulty.medium,
+                              value: _medium,
+                              onChanged: (v) => setState(() => _medium = v),
+                            ),
+                            _RatioSlider(
+                              difficulty: Difficulty.hard,
+                              value: _hard,
+                              onChanged: (v) => setState(() => _hard = v),
+                            ),
+                            const SizedBox(height: 4),
+                            _unclassified < 0
+                                ? ExplanationBox(
+                                    title:
+                                        'Tổng đang là '
+                                        '${100 - _unclassified}%, vượt 100%',
+                                    text: 'Giảm bớt một mức độ khó.',
+                                    icon: AppIcons.error,
+                                    color: AppColors.errorDark,
+                                    background: AppColors.errorLight,
+                                  )
+                                : Text(
+                                    'Chưa phân loại: $_unclassified%',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SectionGap(),
-                  QbankBlock(
-                    child: AppButton(
-                      label: 'Sinh đề',
-                      icon: AppIcons.bolt,
-                      loading: state.generating,
-                      onPressed: _generate,
+                    const SectionGap(),
+                    QbankBlock(
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Trộn thứ tự phương án'),
+                            value: _shuffle,
+                            onChanged: (v) => setState(() => _shuffle = v),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Kèm bảng đáp án'),
+                            value: _answerKey,
+                            onChanged: (v) => setState(() => _answerKey = v),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SectionGap(),
+                    QbankBlock(
+                      child: AppButton(
+                        label: 'Sinh đề',
+                        icon: AppIcons.bolt,
+                        loading: state.generating,
+                        onPressed: _generate,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           },
