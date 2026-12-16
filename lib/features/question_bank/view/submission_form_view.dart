@@ -282,119 +282,122 @@ class _FormState extends State<_Form> {
         ),
         body: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
-          child: ListView(
+          child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.only(bottom: 32),
-            children: [
-              QbankBlock(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CourseClassPicker(
-                      key: _classKey,
-                      value: _classId,
-                      errorText: _errorOf(DraftField.courseClass),
-                      onChanged: (id) {
-                        setState(() => _classId = id);
-                        _edited();
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    AppTextField(
-                      key: _titleKey,
-                      controller: _title,
-                      label: 'Tiêu đề phiên *',
-                      hint: 'VD: Ôn tập chương 3 - Cây nhị phân',
-                      maxLength: SubmissionLimits.maxTitleLength,
-                      errorText: _errorOf(DraftField.title),
-                      onChanged: (_) => _edited(),
-                    ),
-                    const SizedBox(height: 12),
-                    AppTextField(
-                      controller: _content,
-                      label: 'Mô tả (tuỳ chọn)',
-                      maxLines: 3,
-                    ),
-                    const SizedBox(height: 12),
-                    AppTextField(
-                      key: _sourceKey,
-                      controller: _source,
-                      label: 'Link nguồn tham khảo (tuỳ chọn)',
-                      keyboardType: TextInputType.url,
-                      errorText: _errorOf(DraftField.source),
-                      onChanged: (_) => _edited(),
-                    ),
-                  ],
-                ),
-              ),
-              for (var i = 0; i < _questions.length; i++) ...[
-                const SectionGap(),
-                QuestionEditorCard(
-                  key: ObjectKey(_questions[i]),
-                  index: i,
-                  editor: _questions[i],
-                  issue: _issue?.question == i ? _issue : null,
-                  canRemove: _questions.length > 1,
-                  onRemove: () => _removeQuestion(i),
-                  onChanged: () {
-                    if (!mounted) return;
-                    setState(() {});
-                    _edited();
-                  },
-                  onEdited: _edited,
-                ),
-              ],
-              const SectionGap(),
-              QbankBlock(
-                key: _questionsKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_errorOf(DraftField.questions) case final m?) ...[
-                      DraftErrorLine(m),
-                      const SizedBox(height: 8),
-                    ],
-                    AppButton(
-                      label: 'Thêm câu hỏi',
-                      icon: AppIcons.add,
-                      variant: AppButtonVariant.outline,
-                      onPressed: _addQuestion,
-                    ),
-                    const SizedBox(height: 12),
-                    if (!isEdit) ...[
-                      AppButton(
-                        label: 'Import từ file .txt',
-                        icon: Icons.upload_file,
-                        variant: AppButtonVariant.outline,
-                        onPressed: saving ? null : _importFromTxt,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                QbankBlock(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CourseClassPicker(
+                        key: _classKey,
+                        value: _classId,
+                        errorText: _errorOf(DraftField.courseClass),
+                        onChanged: (id) {
+                          setState(() => _classId = id);
+                          _edited();
+                        },
                       ),
-                      Center(
-                        child: TextButton(
-                          onPressed: () => showImportFormatSheet(context),
-                          child: const Text('Xem định dạng mẫu'),
+                      const SizedBox(height: 12),
+                      AppTextField(
+                        key: _titleKey,
+                        controller: _title,
+                        label: 'Tiêu đề phiên *',
+                        hint: 'VD: Ôn tập chương 3 - Cây nhị phân',
+                        maxLength: SubmissionLimits.maxTitleLength,
+                        errorText: _errorOf(DraftField.title),
+                        onChanged: (_) => _edited(),
+                      ),
+                      const SizedBox(height: 12),
+                      AppTextField(
+                        controller: _content,
+                        label: 'Mô tả (tuỳ chọn)',
+                        maxLines: 3,
+                      ),
+                      const SizedBox(height: 12),
+                      AppTextField(
+                        key: _sourceKey,
+                        controller: _source,
+                        label: 'Link nguồn tham khảo (tuỳ chọn)',
+                        keyboardType: TextInputType.url,
+                        errorText: _errorOf(DraftField.source),
+                        onChanged: (_) => _edited(),
+                      ),
+                    ],
+                  ),
+                ),
+                for (var i = 0; i < _questions.length; i++) ...[
+                  const SectionGap(),
+                  QuestionEditorCard(
+                    key: ObjectKey(_questions[i]),
+                    index: i,
+                    editor: _questions[i],
+                    issue: _issue?.question == i ? _issue : null,
+                    canRemove: _questions.length > 1,
+                    onRemove: () => _removeQuestion(i),
+                    onChanged: () {
+                      if (!mounted) return;
+                      setState(() {});
+                      _edited();
+                    },
+                    onEdited: _edited,
+                  ),
+                ],
+                const SectionGap(),
+                QbankBlock(
+                  key: _questionsKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_errorOf(DraftField.questions) case final m?) ...[
+                        DraftErrorLine(m),
+                        const SizedBox(height: 8),
+                      ],
+                      AppButton(
+                        label: 'Thêm câu hỏi',
+                        icon: AppIcons.add,
+                        variant: AppButtonVariant.outline,
+                        onPressed: _addQuestion,
+                      ),
+                      const SizedBox(height: 12),
+                      if (!isEdit) ...[
+                        AppButton(
+                          label: 'Import từ file .txt',
+                          icon: Icons.upload_file,
+                          variant: AppButtonVariant.outline,
+                          onPressed: saving ? null : _importFromTxt,
+                        ),
+                        Center(
+                          child: TextButton(
+                            onPressed: () => showImportFormatSheet(context),
+                            child: const Text('Xem định dạng mẫu'),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                      ] else
+                        const SizedBox(height: 12),
+                      AppButton(
+                        label: isEdit ? 'Lưu thay đổi' : 'Gửi đề xuất',
+                        loading: saving,
+                        onPressed: _submit,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Phiên sẽ ở trạng thái "Chờ duyệt". Bạn chỉ sửa hoặc xoá '
+                        'được khi giảng viên chưa mở duyệt.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                    ] else
-                      const SizedBox(height: 12),
-                    AppButton(
-                      label: isEdit ? 'Lưu thay đổi' : 'Gửi đề xuất',
-                      loading: saving,
-                      onPressed: _submit,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Phiên sẽ ở trạng thái "Chờ duyệt". Bạn chỉ sửa hoặc xoá '
-                      'được khi giảng viên chưa mở duyệt.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

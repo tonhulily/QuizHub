@@ -640,6 +640,31 @@ void main() {
         home: home,
       ),
     );
+    testWidgets('form: bấm gửi ở cuối trang thì tự cuộn tới trường lỗi', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(384, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(const SubmissionFormView()));
+      await tester.pumpAndSettle();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final error = find.text('Hãy chọn lớp học phần.');
+
+      for (final label in ['Gửi', 'Gửi đề xuất']) {
+        for (var i = 0; i < 10 && position.extentAfter > 0; i++) {
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pumpAndSettle();
+        }
+        expect(position.pixels, greaterThan(640));
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(error.hitTestable(), findsOneWidget, reason: label);
+      }
+      expect(submissions.proposed, isEmpty);
+    });
 
     testWidgets('form: gửi khi thiếu dữ liệu thì báo lỗi, không gọi API', (
       tester,
