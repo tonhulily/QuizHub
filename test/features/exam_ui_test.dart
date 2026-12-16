@@ -250,6 +250,54 @@ void main() {
       expect(exams.generated, isEmpty);
     });
 
+    // QH-QA-019: trường lỗi nằm ngoài màn hình vẫn phải được cuộn tới
+    testWidgets('sinh đề: màn hẹp, chữ 200% tự cuộn tới trường lỗi', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(app(const ExamGeneratorView()));
+      await tester.pumpAndSettle();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final button = find.widgetWithText(AppButton, 'Sinh đề');
+
+      Future<void> submitFromBottom() async {
+        for (var i = 0; i < 10 && position.extentAfter > 0; i++) {
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pumpAndSettle();
+        }
+        expect(position.pixels, greaterThan(640));
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await submitFromBottom();
+      expect(find.text('Hãy chọn môn học.').hitTestable(), findsOneWidget);
+
+      // Có môn nhưng bỏ chọn hết lớp: cuộn tới phần lớp học phần
+      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('IT3011').last);
+      await tester.pumpAndSettle();
+      for (final code in ['171146', '171150']) {
+        final chip = find.widgetWithText(FilterChip, '$code · 0 SV');
+        await tester.ensureVisible(chip);
+        await tester.pumpAndSettle();
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+      }
+      await submitFromBottom();
+      expect(find.text('Lớp học phần áp dụng *').hitTestable(), findsOneWidget);
+      expect(exams.generated, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('đề của tôi: lọc theo môn mình dạy', (tester) async {
       await tester.pumpWidget(
         app(const MyExamsView(), role: UserRole.lecturer),
