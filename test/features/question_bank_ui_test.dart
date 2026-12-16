@@ -640,6 +640,47 @@ void main() {
         home: home,
       ),
     );
+    // QH-QA-021
+    for (final scale in [1.0, 1.3, 2.0]) {
+      testWidgets('form: ô Thêm ảnh không tràn ở 320 dp, chữ $scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(app(const SubmissionFormView()));
+        await tester.pumpAndSettle();
+
+        final label = find.text('Thêm ảnh');
+        await tester.ensureVisible(label);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final tile = tester.getRect(
+          find.ancestor(of: label, matching: find.byType(InkWell)).first,
+        );
+        final text = tester.getRect(label);
+        expect(tile.expandToInclude(text), tile, reason: 'nhãn ra ngoài ô');
+        expect(tile.width, greaterThanOrEqualTo(76));
+        expect(tile.height, greaterThanOrEqualTo(76));
+        expect(tile.right, lessThanOrEqualTo(320));
+
+        // Phần còn lại của form cũng không tràn
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+        for (var y = 0.0; y < position.maxScrollExtent; y += 300) {
+          position.jumpTo(y);
+          await tester.pump();
+        }
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('form: bấm gửi ở cuối trang thì tự cuộn tới trường lỗi', (
       tester,
     ) async {
