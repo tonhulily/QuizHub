@@ -1,0 +1,70 @@
+# Full local regression — QA checkout
+
+- SHA kiểm thử: `76bab85d0eb3462c705294f985b8e78de6b55d69` trên `qa/khanhson2005`; tích hợp main `5dfdf875dfcbd19fbd160799a225c74047b3a8ce`.
+- Môi trường: Linux widget/unit tests, Flutter 3.47.9, Dart 3.13.7; không chạy điện thoại hoặc API thật.
+- Case IDs: ba failure dưới đây được định danh bằng tên test QA nguyên văn (chưa gắn QH issue key trong report 16/12). QH-QA-021 / form case cũng được đối chiếu vì là failure thứ tư của lượt 16/12.
+
+## Lệnh và kết quả
+
+Lệnh chạy trên checkout QA chính với quyền mở loopback; pipeline dùng `pipefail`:
+
+```sh
+set -o pipefail; PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --concurrency=3 --reporter expanded 2>&1 | tee qa-artifacts/2026-12-17-main/regression/flutter-test-retry.log
+```
+
+Exit **1**; kết quả **608 passed, 3 failed**. Raw log đầy đủ: `qa-artifacts/2026-12-17-main/regression/flutter-test-retry.log`.
+
+Trước đó, lượt full-suite trong snapshot archive `qa-artifacts/2026-12-17-main/regression/source/` bị sandbox chặn loopback khi khởi tạo test servers (`Failed to create server socket`, `Operation not permitted`, errno 1); 69 test load-fail, nên lượt đó không cho kết quả test hợp lệ. Log cũ được giữ nguyên tại `qa-artifacts/2026-12-17-main/regression/flutter-test.log`. Lượt hiện tại trên checkout QA chính được chạy có quyền loopback.
+
+Lượt trước chạy trên snapshot archive; `$REPO` là gốc checkout QA chính, cwd là `$REPO/qa-artifacts/2026-12-17-main/regression/source`, với `PUB_CACHE=$REPO/.qa-tools/pub-cache` và `XDG_CONFIG_HOME=$REPO/.qa-tools/config`:
+
+- `$REPO/.qa-tools/sdk-3.47.9/flutter/bin/flutter analyze --no-pub lib test qa/repro` — exit **0** (`No issues found!`, 3 items; log: `qa-artifacts/2026-12-17-main/regression/flutter-analyze.log`).
+- `$REPO/.qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --concurrency=3 --reporter expanded` — exit **1**, loopback bị sandbox chặn, **0 test executed**; test processes không mở được server socket (log cũ: `qa-artifacts/2026-12-17-main/regression/flutter-test.log`). Đây không phải kết quả test suite hợp lệ. Full regression hợp lệ được chạy sau đó trên checkout QA chính với quyền loopback như lệnh phía trên.
+
+Đường dẫn tuyệt đối trong các excerpt bên dưới đã được rút gọn thành `$REPO` (gốc checkout QA chính).
+
+## Các failure còn lại — trích log
+
+Tên test được giữ làm case ID cục bộ; đây là kết quả widget test và không tự xác nhận defect sản phẩm.
+
+```text
+01:49 +597: $REPO/test/qa/ui_layout_regression_test.dart: comments: long root/reply text and input fit narrow sheet
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with text "Xem 1 phản hồi" (considering only
+  hit-testable widgets with a RenderBox): []>
+   Which: means none were found but one was expected
+#4      main.<anonymous closure> (file://$REPO/test/qa/ui_layout_regression_test.dart:327:5)
+01:49 +597 -1: $REPO/test/qa/ui_layout_regression_test.dart: comments: long root/reply text and input fit narrow sheet [E]
+```
+
+Widget test không tìm thấy nút `Xem 1 phản hồi` hit-testable. Đây là failure locator/khả năng tương tác của case local; không có xác minh thiết bị.
+
+```text
+01:50 +597: $REPO/test/qa/ui_layout_regression_test.dart: closing comments sheet while reaction is pending is safe
+The following StateError was thrown running a test:
+Bad state: No element
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#2      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2489:38)
+#6      main.<anonymous closure> (file://$REPO/test/qa/ui_layout_regression_test.dart:363:5)
+01:50 +597 -2: $REPO/test/qa/ui_layout_regression_test.dart: closing comments sheet while reaction is pending is safe [E]
+```
+
+Test dừng ở `dragUntilVisible` do không có element; test không tới assertion về trạng thái reaction khi đóng sheet.
+
+```text
+01:51 +604: $REPO/test/qa/ui_layout_regression_test.dart: exam generator: required-field feedback remains reachable
+The following StateError was thrown running a test:
+Bad state: No element
+#0      Iterable.first (dart:core/iterable.dart:663:7)
+#1      _FirstFinderMixin.filter (package:flutter_test/src/finders.dart:1383:28)
+#8      _DescendantFinderMixin.allCandidates (package:flutter_test/src/finders.dart:1782:10)
+#17     main.<anonymous closure> (file://$REPO/test/qa/ui_layout_regression_test.dart:410:18)
+01:51 +604 -3: $REPO/test/qa/ui_layout_regression_test.dart: exam generator: required-field feedback remains reachable [E]
+```
+
+QA locator không tìm thấy descendant để cuộn tại line 410; đây là failure test harness, không phải quan sát validation UI.
+
+## So với 16/12 và case form
+
+Lượt 16/12 có bốn lỗi trong suite: hai case comments ở trên, exam generator trên đây, và QH-QA-021 form. Lượt hôm nay không có failure ở `question form: submit error scrolls to required field`; nó chạy qua ở mức `+599`, `+600`, `+601` mà không có `[E]`. Riêng targeted retest QH-QA-021 đã ghi nhận 52/52 `question_bank_ui_test.dart`, case form regression 1/1, và diagnostic Roboto 1/1 đạt tại [form retest](form-retest.txt). Các kết quả này là widget/local test, chưa phải native/device hoặc API verification.

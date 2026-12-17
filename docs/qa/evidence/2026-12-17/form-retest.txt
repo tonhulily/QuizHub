@@ -1,0 +1,36 @@
+# QH-QA-021 retest — ô Thêm ảnh trong form đề xuất câu hỏi
+
+- SHA kiểm thử: `76bab85d0eb3462c705294f985b8e78de6b55d69`; QA đã tích hợp main `5dfdf875dfcbd19fbd160799a225c74047b3a8ce`; branch `qa/khanhson2005`.
+- Môi trường: Linux, Flutter 3.47.9, Dart 3.13.7, widget test, Roboto từ SDK; viewport 320×640 dp, text scale 2.0. Không dùng thiết bị/API.
+- Case IDs: QH-QA-021; `question form: submit error scrolls to required field`; `màn hình form: ô Thêm ảnh không tràn ở 320 dp, chữ 2.0`.
+
+## Lệnh và kết quả
+
+1. `PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded test/features/question_bank_ui_test.dart` — exit **0**, 52/52 passed.
+2. `PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'question form: submit error scrolls to required field' test/qa/ui_layout_regression_test.dart` — exit **0**, 1/1 passed.
+3. `set -o pipefail; PUB_CACHE="$PWD/.qa-tools/pub-cache" XDG_CONFIG_HOME="$PWD/.qa-tools/config" .qa-tools/sdk-3.47.9/flutter/bin/flutter test --no-pub --reporter expanded --name 'question form' qa-artifacts/2026-12-17-main/focused/form_roboto_retest_test.dart 2>&1 | tee qa-artifacts/2026-12-17-main/focused/form-roboto-retest.log` — exit **0**, 1/1 passed. Raw stdout: `qa-artifacts/2026-12-17-main/focused/form-roboto-retest.log`.
+
+## Log diagnostic nguyên văn
+
+```text
+DIAG imageTile rect=Rect.fromLTRB(24.0, 250.0, 125.2, 282.0) hitTestable=1
+DIAG pre-submit exception=null
+DIAG tile rect=Rect.fromLTRB(16.0, 212.0, 133.2, 290.0)
+DIAG add-icon rect=Rect.fromLTRB(61.6, 220.0, 87.6, 246.0) hitTestable=1
+DIAG label rect=Rect.fromLTRB(24.0, 250.0, 125.2, 282.0) hitTestable=1
+DIAG screenshot=qa-artifacts/2026-12-17-main/focused/form-overflow-roboto.png bytes=26938
+DIAG label=Gửi count=1 rect=Rect.fromLTRB(219.7, 8.0, 304.0, 48.0)
+DIAG label=Gửi error=1
+DIAG label=Gửi exception=null
+DIAG label=Gửi visibleError=1
+DIAG label=Gửi đề xuất count=1 rect=Rect.fromLTRB(81.9, 396.5, 238.1, 439.5)
+DIAG label=Gửi đề xuất error=1
+DIAG label=Gửi đề xuất exception=null
+DIAG label=Gửi đề xuất visibleError=1
+DIAG after-submit error=1
+DIAG post-submit exception=null
+00:02 +1: (tearDownAll)
+00:09 +1: All tests passed!
+```
+
+Assertions xác nhận icon và nhãn nằm gọn trong InkWell của ô “Thêm ảnh”, cả hai hit-testable và không có exception trước/sau submit; lỗi lớp học phần nhìn thấy sau cả hai nút. Ảnh [form-retest.png](form-retest.png) là minh hoạ từ widget test local, không phải ảnh thiết bị thật. Thanh trên ảnh có một số glyph hiện thành ô vuông; ghi nhận giới hạn render của ảnh/test, không đánh giá nội dung đó trong QH-QA-021. Kết luận chỉ áp dụng phạm vi widget test đã chạy; không suy ra kết quả từ các phạm vi retest khác.
