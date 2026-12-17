@@ -656,10 +656,15 @@ class _ImageStrip extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(DesignTokens.radiusSM),
               onTap: onAdd,
-              child: SizedBox(
-                width: _Thumb.size,
-                height: _Thumb.size,
+              // Tối thiểu bằng ô ảnh, tự giãn khi máy đặt cỡ chữ lớn
+              child: Container(
+                constraints: const BoxConstraints(
+                  minWidth: _Thumb.size,
+                  minHeight: _Thumb.size,
+                ),
+                padding: const EdgeInsets.all(8),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(AppIcons.photos, color: AppColors.textSecondary),
@@ -668,6 +673,7 @@ class _ImageStrip extends StatelessWidget {
                       urls.isEmpty
                           ? 'Thêm ảnh'
                           : '${urls.length}/${SubmissionLimits.maxImagesPerQuestion}',
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),
