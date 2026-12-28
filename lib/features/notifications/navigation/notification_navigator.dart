@@ -54,6 +54,13 @@ class NotificationNavigator {
         ).pushNamed(AppRoutes.qbankSubmission, arguments: id);
         return true;
 
+      case 'QUESTION_ERROR_REPORTED':
+        if (id == null || id <= 0) return _unsupported(context);
+        await Navigator.of(
+          context,
+        ).pushNamed(AppRoutes.qbankQuestionReports, arguments: id);
+        return true;
+
       case 'QUESTION_ERROR_PENALTY':
         if (id == null || id <= 0) return _unsupported(context);
         // Backend không có api lấy thông tin session từ questionId,
@@ -70,8 +77,8 @@ class NotificationNavigator {
         return true;
 
       case 'EARNED_BADGE':
-        // Chưa có tab BADGE trong ứng dụng; không điều hướng sai đích.
-        return _unsupported(context, 'Mục Huy hiệu chưa được triển khai.');
+        await Navigator.of(context).pushNamed(AppRoutes.badges);
+        return true;
 
       default:
         switch (target?.type.toUpperCase()) {
@@ -107,7 +114,8 @@ class NotificationNavigator {
             );
             return true;
           case 'BADGE':
-            return _unsupported(context, 'Mục Huy hiệu chưa được triển khai.');
+            await Navigator.of(context).pushNamed(AppRoutes.badges);
+            return true;
           default:
             return _unsupported(context);
         }
@@ -188,6 +196,15 @@ class NotificationNavigator {
                   ),
                 ),
               )
+            : null;
+      case 'lecturer':
+        final questionId = int.tryParse(
+          uri.queryParameters['questionId'] ?? '',
+        );
+        return uri.queryParameters['tab'] == 'errors' &&
+                questionId != null &&
+                questionId > 0
+            ? _NotificationRoute(AppRoutes.qbankQuestionReports, questionId)
             : null;
       case 'gamification':
         // Chưa có màn BADGE, không điều hướng tới một trang không tương ứng.
@@ -270,7 +287,8 @@ class NotificationNavigator {
         return true;
 
       case 'BADGE':
-        return _unsupported(context, 'Mục Huy hiệu chưa được triển khai.');
+        await Navigator.of(context).pushNamed(AppRoutes.badges);
+        return true;
 
       default:
         return _unsupported(context);

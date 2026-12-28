@@ -85,6 +85,12 @@ class AppColors {
   // Gradients (brand)
   static const Color gradientStart = Color(0xFFE0344D);
   static const Color gradientEnd = Color(0xFF9E1530);
+  // Huy hiệu theo cấp bậc
+  static const Color badgeBronze = Color(0xFFB7791F);
+  static const Color badgeSilver = Color(0xFF8A94A6);
+  static const Color badgeGold = Color(0xFFE69B12);
+  static const Color badgePlatinum = Color(0xFF3B82C4);
+
   static const Color goldGradientStart = Color(0xFFFFC53D);
   static const Color goldGradientEnd = Color(0xFFE69B12);
   static const Color successGradientStart = Color(0xFF34D399);

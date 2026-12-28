@@ -120,6 +120,9 @@ class MenuTab extends StatelessWidget {
   static void _openMinigame(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.minigameHub);
 
+  static void _openBadges(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.badges);
+
   static void _openLeaderboard(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.leaderboard);
 
@@ -152,6 +155,7 @@ class MenuTab extends StatelessWidget {
       icon: AppIcons.badge,
       color: AppColors.success,
       label: 'Huy hiệu',
+      onTap: _openBadges,
     ),
     MenuShortcut(
       icon: AppIcons.exam,

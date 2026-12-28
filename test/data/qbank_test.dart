@@ -359,25 +359,47 @@ void main() {
       },
     );
 
-    test(
-      'thẩm định: gửi đúng tên trường is_comfirmed (theo Swagger)',
-      () async {
-        backend.routes['POST /questions/7/ratings/55/review-error'] = (o) =>
-            _ok('OK');
-        await bank.reviewError(
-          7,
-          55,
-          confirmed: true,
-          notes: ' thiếu dữ kiện ',
-        );
-        await bank.reviewError(7, 55, confirmed: false, notes: '  ');
-        expect(backend.requests[0].data, {
-          'is_comfirmed': true,
-          'notes': 'thiếu dữ kiện',
-        });
-        expect(backend.requests[1].data, {'is_comfirmed': false});
-      },
-    );
+    test('phiếu báo lỗi: đọc danh sách và gửi report_key khi xét', () async {
+      backend.routes['GET /games/error-reports/7'] = (o) => _ok({
+        'question_id': 7,
+        'content': 'Câu 7?',
+        'options': [
+          {'key': 'A', 'text': 'x', 'is_correct': false},
+          {'key': 'B', 'text': 'y', 'is_correct': true},
+        ],
+        'reports': [
+          {
+            'report_key': 'abc',
+            'description': 'câu hỏi sai',
+            'created_at': '2026-12-28T13:37:27Z',
+            'status': 'PENDING',
+          },
+          {
+            'report_key': 'def',
+            'description': 'đáp án sai',
+            'status': 'REJECTED',
+            'review_note': 'Không đúng',
+          },
+        ],
+      });
+      backend.routes['POST /games/error-reports/7/review'] = (o) => _ok(null);
+
+      final detail = await bank.errorReports(7);
+      expect(detail.content, 'Câu 7?');
+      expect(detail.options.where((o) => o.isCorrect == true).single.key, 'B');
+      final list = detail.reports;
+      expect(list.map((t) => t.reportKey), ['abc', 'def']);
+      expect(list[0].decision, isNull);
+      expect(list[1].decision, isFalse);
+      expect(list[1].reviewNote, 'Không đúng');
+
+      await bank.reviewErrorReport(7, 'abc', confirmed: true, notes: ' ok ');
+      expect(backend.requests.last.data, {
+        'report_key': 'abc',
+        'confirmed': true,
+        'notes': 'ok',
+      });
+    });
 
     test('lượt đánh giá: nhận ra báo lỗi và tên người báo', () {
       final flagged = RatingItem.fromJson({

@@ -38,10 +38,7 @@ void main() {
         h,
         _notification(
           type: 'UNKNOWN',
-          target: const NotificationTarget(
-            type: 'UNKNOWN',
-            url: '/users/23',
-          ),
+          target: const NotificationTarget(type: 'UNKNOWN', url: '/users/23'),
         ),
       );
 
@@ -165,6 +162,46 @@ void main() {
       await _popAndExpectResult(tester, h, true);
     });
 
+    testWidgets('question error reported opens the question reports', (
+      tester,
+    ) async {
+      final h = await _pumpHarness(tester);
+      await _tapOpen(
+        tester,
+        h,
+        _notification(
+          type: 'QUESTION_ERROR_REPORTED',
+          target: const NotificationTarget(
+            type: 'QUESTION',
+            targetId: 1642,
+            url: '/lecturer/sessions?tab=errors&questionId=1642',
+          ),
+        ),
+      );
+
+      expect(h.routes.last.name, AppRoutes.qbankQuestionReports);
+      expect(h.routes.last.arguments, 1642);
+      await _popAndExpectResult(tester, h, true);
+    });
+
+    testWidgets('push with lecturer errors url opens the question reports', (
+      tester,
+    ) async {
+      final h = await _pumpHarness(tester);
+      await _tapOpenPush(
+        tester,
+        h,
+        const PushNotificationPayload(
+          targetType: 'QUESTION',
+          targetId: 1642,
+          targetUrl: '/lecturer/sessions?tab=errors&questionId=1642',
+        ),
+      );
+
+      expect(h.routes.last.name, AppRoutes.qbankQuestionReports);
+      expect(h.routes.last.arguments, 1642);
+    });
+
     testWidgets('question error penalty opens my submissions', (tester) async {
       final h = await _pumpHarness(tester);
       await _tapOpen(
@@ -217,9 +254,7 @@ void main() {
       }
     });
 
-    testWidgets('returns false and shows a message for unsupported badge', (
-      tester,
-    ) async {
+    testWidgets('earned badge opens the badges screen', (tester) async {
       final h = await _pumpHarness(tester);
       await _tapOpen(
         tester,
@@ -230,9 +265,9 @@ void main() {
         ),
       );
 
-      expect(h.routes, isEmpty);
-      expect(await h.pending, isFalse);
-      expect(find.text('Mục Huy hiệu chưa được triển khai.'), findsOneWidget);
+      expect(h.routes.last.name, AppRoutes.badges);
+      expect(h.routes.last.arguments, isNull);
+      await _popAndExpectResult(tester, h, true);
     });
 
     testWidgets('returns false for missing or invalid required id', (
@@ -250,7 +285,10 @@ void main() {
 
       expect(h.routes, isEmpty);
       expect(await h.pending, isFalse);
-      expect(find.text('Chưa thể mở nội dung của thông báo này.'), findsOneWidget);
+      expect(
+        find.text('Chưa thể mở nội dung của thông báo này.'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -300,7 +338,7 @@ void main() {
       }
     });
 
-    testWidgets('rejects invalid push target and unsupported badge', (
+    testWidgets('rejects invalid push target and opens badges for BADGE', (
       tester,
     ) async {
       final h = await _pumpHarness(tester);
@@ -319,9 +357,7 @@ void main() {
         h2,
         const PushNotificationPayload(targetType: 'BADGE', targetId: 5),
       );
-      expect(h2.routes, isEmpty);
-      expect(await h2.pending, isFalse);
-      expect(find.text('Mục Huy hiệu chưa được triển khai.'), findsOneWidget);
+      expect(h2.routes.last.name, AppRoutes.badges);
     });
 
     testWidgets('rejects external URL and falls back to safe target type', (

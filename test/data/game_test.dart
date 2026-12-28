@@ -382,7 +382,12 @@ void main() {
       expect(mine.predictionText, 'Đáp án C mới đúng');
       expect(mine.resolved, isFalse);
 
-      await bank.reviewError(101, 1, confirmed: true, notes: 'Đã sửa');
+      await bank.reviewErrorReport(
+        101,
+        'u1',
+        confirmed: true,
+        notes: 'Đã sửa',
+      );
       items = (await games.myPredictions()).items;
       final done = items.firstWhere((p) => p.isReport);
       expect(done.resolved, isTrue);

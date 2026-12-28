@@ -308,11 +308,14 @@ class _QuestionPage extends StatelessWidget {
                               icon: const Icon(AppIcons.flag, size: 16),
                               label: const Text('Báo lỗi của câu hỏi'),
                             )
-                          : ReportQuestionButton(
+                          : q.canReport
+                          ? ReportQuestionButton(
                               key: ValueKey(q.questionId),
                               questionId: q.questionId,
                               reported: q.reported,
-                            ),
+                              reportDescription: q.reportDescription,
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ],
                 ),

@@ -711,6 +711,57 @@ class PreviewQbank {
   ) {
     final seg = path.split('/'); // ['', 'sessions', '12', 'questions']
 
+    if (seg.length >= 4 && seg[1] == 'games' && seg[2] == 'error-reports') {
+      final id = int.tryParse(seg[3]);
+      final question = _questions[id];
+      if (id == null || question == null) return null;
+      final list = _ratings[id] ?? const <Map<String, dynamic>>[];
+      if (seg.length == 4 && m == 'GET') {
+        return {
+          'question_id': id,
+          'subject_name': _subject(question['subject_id'] as int? ?? 1)['name'],
+          'class_code': '171146',
+          'content': question['content'],
+          'options': question['options'],
+          'explanation': question['explanation'],
+          'reports': [
+            for (final r in list)
+              if (r['is_error'] == true)
+                {
+                  'report_key': 'u${r['user_id']}',
+                  'description': r['comment'],
+                  'created_at': r['created_at'],
+                  'status': r['is_comfirmed'] == null
+                      ? 'PENDING'
+                      : (r['is_comfirmed'] == true ? 'CONFIRMED' : 'REJECTED'),
+                  'review_note': r['review_note'],
+                },
+          ],
+        };
+      }
+      if (seg.length == 5 && seg[4] == 'review' && m == 'POST') {
+        final key = J.stringOr(body['report_key']);
+        for (final r in list) {
+          if (r['is_error'] != true || 'u${r['user_id']}' != key) continue;
+          final confirmed = J.asBool(body['confirmed']);
+          r['is_comfirmed'] = confirmed;
+          r['review_note'] = J.asString(body['notes']);
+          _games.resolveReport(
+            id,
+            confirmed: confirmed,
+            notes: J.asString(body['notes']),
+          );
+          return null;
+        }
+        throw const ApiException(
+          type: ApiErrorType.validation,
+          statusCode: 404,
+          code: '1004',
+          message: 'Không tìm thấy phiếu báo lỗi',
+        );
+      }
+    }
+
     if (path.startsWith('/games/')) {
       return _games.route(m, path, q, body);
     }
@@ -831,37 +882,6 @@ class PreviewQbank {
     }
 
     // ---- Tương tác với một câu hỏi ----
-    // ['', 'questions', '101', 'ratings', '7', 'review-error']
-    if (seg.length == 6 &&
-        seg[1] == 'questions' &&
-        seg[3] == 'ratings' &&
-        seg[5] == 'review-error' &&
-        m == 'POST') {
-      final id = int.tryParse(seg[2]);
-      final userId = int.tryParse(seg[4]);
-      final list = _ratings[id];
-      if (list == null) return null;
-      for (final r in list) {
-        if (r['user_id'] != userId) continue;
-        if (r['is_error'] != true) {
-          throw const ApiException(
-            type: ApiErrorType.validation,
-            statusCode: 400,
-            code: '1003',
-            message: 'Đánh giá này không phải là báo lỗi',
-          );
-        }
-        r['is_comfirmed'] = J.asBool(body['is_comfirmed']);
-        _games.resolveReport(
-          id!,
-          confirmed: J.asBool(body['is_comfirmed']),
-          notes: J.asString(body['notes']),
-        );
-        return 'OK';
-      }
-      return null;
-    }
-
     if (seg.length == 4 && seg[1] == 'questions') {
       final id = int.tryParse(seg[2]);
       final question = _questions[id];
