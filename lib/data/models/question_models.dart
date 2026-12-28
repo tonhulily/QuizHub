@@ -217,6 +217,8 @@ class PracticeQuestion extends Equatable {
 
   /// Đã báo lỗi câu này (`my_interaction.reported`).
   final bool reported;
+  final bool canReport;
+  final String? reportDescription;
   final String? correctAnswer;
   final String? explanation;
   final int reactCount;
@@ -236,6 +238,8 @@ class PracticeQuestion extends Equatable {
     this.answered = false,
     this.rated = false,
     this.reported = false,
+    this.canReport = true,
+    this.reportDescription,
     this.correctAnswer,
     this.explanation,
     this.reactCount = 0,
@@ -259,6 +263,8 @@ class PracticeQuestion extends Equatable {
       answered: J.asBool(mine['answered']),
       rated: J.asBool(mine['rated']),
       reported: J.asBool(mine['reported']),
+      canReport: J.asBool(mine['can_report'], true),
+      reportDescription: J.asString(mine['report_description']),
       correctAnswer: J.asString(hidden['correct_answer']),
       explanation: J.asString(hidden['explanation']),
       reactCount: J.intOr(json['react_count']),
@@ -286,6 +292,8 @@ class PracticeQuestion extends Equatable {
     answered: answered ?? this.answered,
     rated: rated ?? this.rated,
     reported: reported,
+    canReport: canReport,
+    reportDescription: reportDescription,
     correctAnswer: correctAnswer ?? this.correctAnswer,
     explanation: explanation ?? this.explanation,
     reactCount: reactCount,
@@ -315,6 +323,8 @@ class PracticeQuestion extends Equatable {
     answered,
     rated,
     reported,
+    canReport,
+    reportDescription,
     correctAnswer,
     explanation,
     reactCount,
@@ -487,5 +497,100 @@ class QuestionStatistics extends Equatable {
     avgRating,
     totalRatings,
     ratingDistribution,
+  ];
+}
+
+enum ErrorReportStatus {
+  pending,
+  confirmed,
+  rejected;
+
+  static ErrorReportStatus parse(dynamic v) =>
+      switch (J.asString(v)?.toUpperCase()) {
+        'CONFIRMED' => confirmed,
+        'REJECTED' => rejected,
+        _ => pending,
+      };
+}
+
+class ErrorReportTicket extends Equatable {
+  final String reportKey;
+  final String description;
+  final DateTime? createdAt;
+  final ErrorReportStatus status;
+  final String? reviewNote;
+
+  bool? get decision => switch (status) {
+    ErrorReportStatus.confirmed => true,
+    ErrorReportStatus.rejected => false,
+    ErrorReportStatus.pending => null,
+  };
+
+  const ErrorReportTicket({
+    required this.reportKey,
+    required this.description,
+    this.createdAt,
+    this.status = ErrorReportStatus.pending,
+    this.reviewNote,
+  });
+
+  factory ErrorReportTicket.fromJson(Map<String, dynamic> json) =>
+      ErrorReportTicket(
+        reportKey: J.stringOr(json['report_key']),
+        description: J.stringOr(json['description']),
+        createdAt: J.asDate(json['created_at']),
+        status: ErrorReportStatus.parse(json['status']),
+        reviewNote: J.asString(json['review_note']),
+      );
+
+  @override
+  List<Object?> get props => [
+    reportKey,
+    description,
+    createdAt,
+    status,
+    reviewNote,
+  ];
+}
+
+class ErrorReportDetail extends Equatable {
+  final int questionId;
+  final String content;
+  final List<QuestionOption> options;
+  final String? explanation;
+  final String? subjectName;
+  final String? classCode;
+  final List<ErrorReportTicket> reports;
+
+  const ErrorReportDetail({
+    required this.questionId,
+    required this.content,
+    this.options = const [],
+    this.explanation,
+    this.subjectName,
+    this.classCode,
+    this.reports = const [],
+  });
+
+  factory ErrorReportDetail.fromJson(Map<String, dynamic> json) =>
+      ErrorReportDetail(
+        questionId: J.intOr(json['question_id']),
+        content: J.stringOr(json['content']),
+        options: J.list(json['options'], QuestionOption.fromJson),
+        explanation: J.asString(json['explanation']),
+        subjectName: J.asString(json['subject_name']),
+        classCode: J.asString(json['class_code']),
+        reports: J.list(json['reports'], ErrorReportTicket.fromJson),
+      );
+
+  @override
+  List<Object?> get props => [
+    questionId,
+    content,
+    options,
+    explanation,
+    subjectName,
+    classCode,
+    reports,
   ];
 }

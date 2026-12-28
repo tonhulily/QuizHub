@@ -55,6 +55,7 @@ class AppRoutes {
 
   // Đề thi (chỉ giảng viên)
   static const examMyExams = '/exam/my-exams';
+  static const badges = '/badges';
   static const examGenerator = '/exam/generate';
   // arguments: int examId, hoặc ExamDetail (đề vừa sinh -> màn xem trước)
   static const examDetail = '/exam/detail';

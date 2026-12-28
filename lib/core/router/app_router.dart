@@ -11,6 +11,7 @@ import '../../data/models/search_models.dart';
 import '../../features/post/create_post_view.dart';
 import '../../features/post/post_detail_view.dart';
 import '../../features/profile/widgets/friend_actions.dart';
+import '../../features/badge/view/badges_view.dart';
 import '../../features/exam/view/exam_detail_view.dart';
 import '../../features/exam/view/exam_generator_view.dart';
 import '../../features/exam/view/my_exams_view.dart';
@@ -115,6 +116,8 @@ class AppRouter {
             : _NotFoundView(name: settings.name);
       case AppRoutes.changePassword:
         page = const ChangePasswordView();
+      case AppRoutes.badges:
+        page = BadgesView(userId: args is int ? args : null);
       case AppRoutes.examMyExams:
         page = const MyExamsView();
       case AppRoutes.examGenerator:

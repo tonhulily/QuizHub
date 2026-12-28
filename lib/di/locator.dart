@@ -30,6 +30,7 @@ import '../data/repositories/game_repository.dart';
 import '../data/repositories/media_repository.dart';
 import '../data/repositories/post_repository.dart';
 import '../data/repositories/like_state_store.dart';
+import '../data/repositories/badge_repository.dart';
 import '../data/repositories/question_report_store.dart';
 import '../data/repositories/question_bank_repository.dart';
 import '../data/repositories/reaction_repository.dart';
@@ -208,6 +209,9 @@ Future<void> setupLocator({
   );
   getIt.registerLazySingleton<ClassRepository>(
     () => ClassRepository(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<BadgeRepository>(
+    () => BadgeRepository(getIt<ApiClient>()),
   );
   getIt.registerLazySingleton<ExamRepository>(
     () => ExamRepository(getIt<ApiClient>()),

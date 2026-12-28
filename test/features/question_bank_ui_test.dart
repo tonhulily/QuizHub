@@ -153,15 +153,32 @@ class _FakeBank implements QuestionBankRepository {
     reports.add((questionId, description.trim()));
   }
 
-  final List<(int, int, bool, String?)> reviews = [];
+  List<ErrorReportTicket> tickets = const [];
 
   @override
-  Future<void> reviewError(
+  Future<ErrorReportDetail> errorReports(int questionId) async =>
+      ErrorReportDetail(
+        questionId: questionId,
+        content: 'Nội dung câu bị báo',
+        options: const [
+          QuestionOption(key: 'A', text: 'Phương án sai'),
+          QuestionOption(key: 'B', text: 'Phương án đúng', isCorrect: true),
+        ],
+        explanation: 'Vì B đúng',
+        subjectName: 'Lập trình di động',
+        classCode: '171149',
+        reports: tickets,
+      );
+
+  final List<(int, String, bool, String?)> ticketReviews = [];
+
+  @override
+  Future<void> reviewErrorReport(
     int questionId,
-    int ratingUserId, {
+    String reportKey, {
     required bool confirmed,
     String? notes,
-  }) async => reviews.add((questionId, ratingUserId, confirmed, notes));
+  }) async => ticketReviews.add((questionId, reportKey, confirmed, notes));
 
   List<RatingItem> ratingItems = const [];
 
@@ -1173,6 +1190,59 @@ void main() {
         expect(find.text('Cập nhật báo lỗi'), findsOneWidget);
       });
 
+      testWidgets('server cho biết report_description thì điền sẵn khi sửa', (
+        tester,
+      ) async {
+        getIt.registerSingleton<QuestionBankRepository>(
+          _FakeBank([
+            PracticeQuestion.fromJson({
+              'question_id': 1,
+              'content': 'Câu 1',
+              'options': [
+                {'key': 'A', 'text': 'Đúng'},
+              ],
+              'my_interaction': {
+                'answered': true,
+                'reported': true,
+                'report_description': 'Đáp án B mới đúng',
+              },
+            }),
+          ]),
+        );
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(app(const PracticeView(sessionId: 7)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Đã báo lỗi · Sửa'));
+        await tester.pumpAndSettle();
+        expect(find.text('Đáp án B mới đúng'), findsOneWidget);
+      });
+
+      testWidgets('can_report = false thì không hiện nút báo lỗi', (
+        tester,
+      ) async {
+        getIt.registerSingleton<QuestionBankRepository>(
+          _FakeBank([
+            PracticeQuestion.fromJson({
+              'question_id': 1,
+              'content': 'Câu 1',
+              'options': [
+                {'key': 'A', 'text': 'Đúng'},
+              ],
+              'my_interaction': {'answered': true, 'can_report': false},
+            }),
+          ]),
+        );
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(app(const PracticeView(sessionId: 7)));
+        await tester.pumpAndSettle();
+        expect(find.text('Báo lỗi câu hỏi'), findsNothing);
+        expect(find.text('Đã báo lỗi · Sửa'), findsNothing);
+      });
+
       testWidgets('câu chưa duyệt: 403 báo rõ ràng, không đánh dấu đã báo', (
         tester,
       ) async {
@@ -1220,19 +1290,12 @@ void main() {
         expect(find.text('Báo lỗi câu hỏi'), findsNothing);
       });
 
-      testWidgets('giảng viên: chỉ thấy báo lỗi, xác nhận kèm ghi chú', (
+      testWidgets('giảng viên: xem phiếu báo lỗi, xác nhận kèm ghi chú', (
         tester,
       ) async {
         final bank = _FakeBank(const [])
-          ..ratingItems = const [
-            RatingItem(userId: 5, rating: 4, comment: 'Hay'),
-            RatingItem(
-              userId: 55,
-              reviewerName: 'Nguyễn An',
-              rating: 0,
-              isError: true,
-              comment: 'Thiếu dữ kiện',
-            ),
+          ..tickets = const [
+            ErrorReportTicket(reportKey: 'k1', description: 'Thiếu dữ kiện'),
           ];
         getIt.registerSingleton<QuestionBankRepository>(bank);
         await tester.pumpWidget(
@@ -1243,9 +1306,17 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Nguyễn An'), findsOneWidget);
         expect(find.text('Thiếu dữ kiện'), findsOneWidget);
-        expect(find.text('Hay'), findsNothing);
+        expect(find.text('Nội dung câu bị báo'), findsOneWidget);
+        expect(find.text('Phương án sai'), findsOneWidget);
+        expect(find.text('Phương án đúng'), findsOneWidget);
+        expect(find.text('Vì B đúng'), findsOneWidget);
+        expect(find.text('Lập trình di động · Lớp 171149'), findsOneWidget);
+        expect(find.text('Nội dung câu bị báo'), findsOneWidget);
+        expect(find.text('Phương án sai'), findsOneWidget);
+        expect(find.text('Phương án đúng'), findsOneWidget);
+        expect(find.text('Vì B đúng'), findsOneWidget);
+        expect(find.text('Lập trình di động · Lớp 171149'), findsOneWidget);
 
         await tester.tap(find.widgetWithText(AppButton, 'Xác nhận lỗi'));
         await tester.pumpAndSettle();
@@ -1253,14 +1324,14 @@ void main() {
         await tester.tap(find.widgetWithText(AppButton, 'Xác nhận lỗi').last);
         await tester.pumpAndSettle();
 
-        expect(bank.reviews, [(9, 55, true, 'Đúng là thiếu')]);
+        expect(bank.ticketReviews, [(9, 'k1', true, 'Đúng là thiếu')]);
         expect(find.text('Đã xác nhận lỗi'), findsOneWidget);
       });
 
       testWidgets('giảng viên: từ chối báo lỗi', (tester) async {
         final bank = _FakeBank(const [])
-          ..ratingItems = const [
-            RatingItem(userId: 55, rating: 0, isError: true, comment: 'Sai'),
+          ..tickets = const [
+            ErrorReportTicket(reportKey: 'k2', description: 'Sai'),
           ];
         getIt.registerSingleton<QuestionBankRepository>(bank);
         await tester.pumpWidget(
@@ -1276,8 +1347,34 @@ void main() {
         await tester.tap(find.widgetWithText(AppButton, 'Từ chối').last);
         await tester.pumpAndSettle();
 
-        expect(bank.reviews, [(9, 55, false, '')]);
+        expect(bank.ticketReviews, [(9, 'k2', false, '')]);
         expect(find.text('Đã từ chối'), findsOneWidget);
+      });
+
+      testWidgets('giảng viên: phiếu đã xét hiện trạng thái, không còn nút', (
+        tester,
+      ) async {
+        final bank = _FakeBank(const [])
+          ..tickets = const [
+            ErrorReportTicket(
+              reportKey: 'k3',
+              description: 'Đáp án sai',
+              status: ErrorReportStatus.confirmed,
+              reviewNote: 'Đã sửa',
+            ),
+          ];
+        getIt.registerSingleton<QuestionBankRepository>(bank);
+        await tester.pumpWidget(
+          app(
+            const QuestionReportsView(questionId: 9),
+            role: UserRole.lecturer,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Đã xác nhận lỗi'), findsOneWidget);
+        expect(find.text('Ghi chú: Đã sửa'), findsOneWidget);
+        expect(find.widgetWithText(AppButton, 'Từ chối'), findsNothing);
       });
     });
 

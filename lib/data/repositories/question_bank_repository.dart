@@ -151,20 +151,28 @@ class QuestionBankRepository {
     parser: (_) {},
   );
 
-  /// `POST /questions/{id}/ratings/{ratingUserId}/review-error` - giảng viên
-  /// thẩm định báo lỗi của [ratingUserId]. Swagger đặt tên trường là
-  /// `is_comfirmed` (sai chính tả): phải gửi đúng như vậy.
-  Future<void> reviewError(
+  /// `GET /games/error-reports/{id}` - nội dung câu hỏi và các phiếu báo lỗi
+  /// (giảng viên phụ trách).
+  Future<ErrorReportDetail> errorReports(int questionId) =>
+      _api.get<ErrorReportDetail>(
+        ApiEndpoints.errorReports(questionId),
+        parser: (d) => ErrorReportDetail.fromJson(J.asMap(d) ?? const {}),
+      );
+
+  /// `POST /games/error-reports/{id}/review` - xác nhận hoặc từ chối một
+  /// phiếu theo `report_key`.
+  Future<void> reviewErrorReport(
     int questionId,
-    int ratingUserId, {
+    String reportKey, {
     required bool confirmed,
     String? notes,
   }) {
     final n = notes?.trim();
     return _api.post<void>(
-      ApiEndpoints.questionReviewError(questionId, ratingUserId),
+      ApiEndpoints.errorReportReview(questionId),
       body: {
-        'is_comfirmed': confirmed,
+        'report_key': reportKey,
+        'confirmed': confirmed,
         if (n != null && n.isNotEmpty) 'notes': n,
       },
       parser: (_) {},

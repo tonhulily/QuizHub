@@ -128,10 +128,14 @@ class ReportQuestionButton extends StatefulWidget {
   /// điền sẵn chỉ có nếu đã gửi từ máy này.
   final bool reported;
 
+  /// Nội dung đã báo lỗi do server trả về (`report_description`).
+  final String? reportDescription;
+
   const ReportQuestionButton({
     super.key,
     required this.questionId,
     this.reported = false,
+    this.reportDescription,
   });
 
   @override
@@ -160,7 +164,7 @@ class _ReportQuestionButtonState extends State<ReportQuestionButton> {
     final local = id == null
         ? null
         : getIt<QuestionReportStore>().get(id, widget.questionId);
-    _sent = local ?? (widget.reported ? '' : null);
+    _sent = local ?? widget.reportDescription ?? (widget.reported ? '' : null);
   }
 
   /// Câu dễ hiểu cho lỗi server theo Swagger của `PUT .../report`.

@@ -79,8 +79,10 @@ class ApiEndpoints {
   static String questionRatings(int id) => '/questions/$id/ratings';
   static String questionStatistics(int id) => '/questions/$id/statistics';
   static String questionReport(int id) => '/questions/$id/report';
-  static String questionReviewError(int id, int ratingUserId) =>
-      '/questions/$id/ratings/$ratingUserId/review-error';
+  static String errorReports(int questionId) =>
+      '/games/error-reports/$questionId';
+  static String errorReportReview(int questionId) =>
+      '/games/error-reports/$questionId/review';
   static String mySubmission(int id) => '/sessions/my-submissions/$id';
   static const String lecturerReviewable = '/lecturer/sessions/reviewable';
   static String lecturerSession(int id) => '/lecturer/sessions/$id';
@@ -117,6 +119,8 @@ class ApiEndpoints {
 
   // ---- 22-23. Badges / Cosmetics ----
   static const String badgesMe = '/badges/me';
+  static const String badgesCatalog = '/badges';
+  static String badgesOfUser(int id) => '/badges/users/$id';
   static const String cosmeticsShop = '/cosmetics/shop';
   static const String cosmeticsInventory = '/cosmetics/my-inventory';
 

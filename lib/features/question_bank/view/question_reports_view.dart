@@ -18,24 +18,6 @@ import '../cubit/load_cubit.dart';
 import '../widgets/qbank_widgets.dart';
 import '../widgets/report_question.dart';
 
-/// Tải mọi lượt đánh giá của câu rồi giữ lại các báo lỗi (API không có bộ
-/// lọc riêng). Dừng ở [maxPages] trang để không lặp vô hạn nếu server lỗi.
-Future<List<RatingItem>> loadQuestionReports(
-  QuestionBankRepository repo,
-  int questionId, {
-  int maxPages = 20,
-}) async {
-  final out = <RatingItem>[];
-  String? after;
-  for (var i = 0; i < maxPages; i++) {
-    final page = await repo.ratings(questionId, after: after, limit: 50);
-    out.addAll(page.items.where((r) => r.isReport));
-    if (!page.hasNext || page.after == null || page.after == after) break;
-    after = page.after;
-  }
-  return out;
-}
-
 /// Giảng viên: danh sách báo lỗi của một câu hỏi (người báo, mô tả, giờ),
 /// chọn Xác nhận lỗi hoặc Từ chối kèm ghi chú.
 class QuestionReportsView extends StatefulWidget {
@@ -48,14 +30,12 @@ class QuestionReportsView extends StatefulWidget {
 }
 
 class _QuestionReportsViewState extends State<QuestionReportsView> {
-  late final _cubit = LoadCubit<List<RatingItem>>(
-    () =>
-        loadQuestionReports(getIt<QuestionBankRepository>(), widget.questionId),
+  late final _cubit = LoadCubit<ErrorReportDetail>(
+    () => getIt<QuestionBankRepository>().errorReports(widget.questionId),
   )..load();
 
-  /// Kết quả vừa thẩm định trên màn này (server có thể không trả lại trạng
-  /// thái trong danh sách): userId -> xác nhận / từ chối.
-  final Map<int, bool> _decided = {};
+  /// Kết quả vừa thẩm định trên màn này: reportKey -> xác nhận / từ chối.
+  final Map<String, bool> _decided = {};
   bool _busy = false;
 
   @override
@@ -65,13 +45,13 @@ class _QuestionReportsViewState extends State<QuestionReportsView> {
   }
 
   static Object _explain(ApiException e) => switch (e.statusCode) {
-    400 => 'Lượt này không phải báo lỗi nên không thẩm định được.',
+    400 => 'Phiếu này không thẩm định được.',
     403 => 'Bạn không có quyền thẩm định câu hỏi này.',
     404 => 'Không tìm thấy báo lỗi hoặc câu hỏi.',
     _ => e,
   };
 
-  Future<void> _decide(RatingItem r, bool confirmed) async {
+  Future<void> _decide(ErrorReportTicket r, bool confirmed) async {
     if (_busy) return;
     final notes = await showModalBottomSheet<String>(
       context: context,
@@ -84,15 +64,15 @@ class _QuestionReportsViewState extends State<QuestionReportsView> {
     setState(() => _busy = true);
     try {
       await AppFeedback.withLoading(
-        () => getIt<QuestionBankRepository>().reviewError(
+        () => getIt<QuestionBankRepository>().reviewErrorReport(
           widget.questionId,
-          r.userId,
+          r.reportKey,
           confirmed: confirmed,
           notes: notes,
         ),
       );
       if (!mounted) return;
-      setState(() => _decided[r.userId] = confirmed);
+      setState(() => _decided[r.reportKey] = confirmed);
       AppFeedback.success(
         context,
         confirmed ? 'Đã xác nhận lỗi.' : 'Đã từ chối báo lỗi.',
@@ -112,47 +92,100 @@ class _QuestionReportsViewState extends State<QuestionReportsView> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.backgroundSecondary,
     appBar: AppBar(title: const Text('Báo lỗi của câu hỏi')),
-    body: BlocBuilder<LoadCubit<List<RatingItem>>, LoadState<List<RatingItem>>>(
-      bloc: _cubit,
-      builder: (context, state) {
-        final items = state.data;
-        if (items == null) {
-          return state.status == LoadStatus.failure
-              ? ErrorView(error: state.error, onRetry: _cubit.load)
-              : const LoadingView();
-        }
-        return RefreshIndicator(
-          onRefresh: () => _cubit.load(silent: true),
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              const _Intro(),
-              if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 48),
-                  child: EmptyView(
-                    icon: AppIcons.flag,
-                    title: 'Chưa có báo lỗi',
-                    compact: true,
-                  ),
-                )
-              else
-                for (final r in items) ...[
+    body:
+        BlocBuilder<LoadCubit<ErrorReportDetail>, LoadState<ErrorReportDetail>>(
+          bloc: _cubit,
+          builder: (context, state) {
+            final detail = state.data;
+            final items = detail?.reports;
+            if (detail == null || items == null) {
+              return state.status == LoadStatus.failure
+                  ? ErrorView(error: state.error, onRetry: _cubit.load)
+                  : const LoadingView();
+            }
+            return RefreshIndicator(
+              onRefresh: () => _cubit.load(silent: true),
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 24),
+                children: [
+                  const _Intro(),
                   const SizedBox(height: ComponentTokens.postGap),
-                  _ReportTile(
-                    item: r,
-                    decided: _decided[r.userId] ?? r.errorConfirmed,
-                    busy: _busy,
-                    onConfirm: () => _decide(r, true),
-                    onReject: () => _decide(r, false),
-                  ),
+                  _QuestionCard(detail: detail),
+                  if (items.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 48),
+                      child: EmptyView(
+                        icon: AppIcons.flag,
+                        title: 'Chưa có báo lỗi',
+                        compact: true,
+                      ),
+                    )
+                  else
+                    for (final r in items) ...[
+                      const SizedBox(height: ComponentTokens.postGap),
+                      _ReportTile(
+                        item: r,
+                        decided: _decided[r.reportKey] ?? r.decision,
+                        busy: _busy,
+                        onConfirm: () => _decide(r, true),
+                        onReject: () => _decide(r, false),
+                      ),
+                    ],
                 ],
-            ],
-          ),
-        );
-      },
-    ),
+              ),
+            );
+          },
+        ),
   );
+}
+
+class _QuestionCard extends StatelessWidget {
+  final ErrorReportDetail detail;
+  const _QuestionCard({required this.detail});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final where = [
+      if ((detail.subjectName ?? '').isNotEmpty) detail.subjectName!,
+      if ((detail.classCode ?? '').isNotEmpty) 'Lớp ${detail.classCode}',
+    ].join(' · ');
+    return QbankBlock(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (where.isNotEmpty) ...[
+            Text(
+              where,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+          Text(
+            detail.content,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final o in detail.options) ...[
+            OptionTile(
+              option: o,
+              look: o.isCorrect == true ? OptionLook.correct : OptionLook.idle,
+            ),
+            const SizedBox(height: 8),
+          ],
+          if ((detail.explanation ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            ExplanationBox(title: 'Lời giải', text: detail.explanation!),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _Intro extends StatelessWidget {
@@ -171,7 +204,7 @@ class _Intro extends StatelessWidget {
 }
 
 class _ReportTile extends StatelessWidget {
-  final RatingItem item;
+  final ErrorReportTicket item;
 
   /// true = đã xác nhận, false = đã từ chối, null = chưa thẩm định.
   final bool? decided;
@@ -190,9 +223,6 @@ class _ReportTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = (item.reviewerName ?? '').trim().isNotEmpty
-        ? item.reviewerName!
-        : 'Người dùng #${item.userId}';
     return QbankBlock(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,7 +231,7 @@ class _ReportTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  name,
+                  'Sinh viên báo lỗi',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
@@ -220,11 +250,20 @@ class _ReportTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            (item.comment ?? '').trim().isEmpty
+            item.description.trim().isEmpty
                 ? '(Không có mô tả)'
-                : item.comment!,
+                : item.description,
             style: theme.textTheme.bodyMedium,
           ),
+          if ((item.reviewNote ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Ghi chú: ${item.reviewNote}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           if (decided != null)
             Align(
