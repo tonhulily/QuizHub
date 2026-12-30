@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quizhub/core/design_system/app_colors.dart';
+import 'package:quizhub/core/design_system/app_icons.dart';
+import 'package:quizhub/core/design_system/app_theme.dart';
+import 'package:quizhub/features/minigame/widgets/game_widgets.dart';
+
+void main() {
+  testWidgets('Game 2 reward/action row fits a normal 360x800 viewport', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(1),
+          ),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              GameCard(
+                number: 2,
+                title: 'Đoán số câu được duyệt',
+                description:
+                    'Đoán chính xác số câu AI sinh và tự soạn trong phiên của '
+                    'bạn sẽ được giảng viên chọn.',
+                reward: 'Điểm cộng khi đoán chính xác',
+                icon: AppIcons.shieldCheck,
+                color: AppColors.secondary600,
+                actionLabel: 'Chọn phiên',
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('MINIGAME 2'), findsOneWidget);
+    expect(find.text('Điểm cộng khi đoán chính xác'), findsOneWidget);
+    expect(find.text('Chọn phiên'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

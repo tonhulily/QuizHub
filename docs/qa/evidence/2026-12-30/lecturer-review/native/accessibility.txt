@@ -1,0 +1,4 @@
+Merged UI [0,278][1080,590] line count 5 markers ['Đang duyệt', '0 đã duyệt', '0 từ chối', '3 chờ duyệt']
+Merged UI [0,614][1080,2216] line count 15 markers ['Câu 1', 'Chờ duyệt', 'Giống câu #ID - ngân hàng câu hỏi (94%)', 'Giống câu #ID - ngân hàng câu hỏi (92%)']
+Question semantics option keys ['A', 'B', 'C', 'D']
+screen_reader_correct_answer []
